@@ -449,7 +449,7 @@ Worker 级的 Access 是 Cloudflare 在 2025 年 10 月加的。下面的步骤�
 
 上游自己的实例从 `release` 分支部署（[19](19-decisions.md) 的 C24），那是维护者的发布流程；fork 出来的仓库用默认的 `master` 就行，「同步上游版本」合进的也是它，不用另建 `release`。
 
-Workers Builds 的设置：只构建正式分支；构建监视路径排除 `apps/mobile/**`、`apps/site/**`、`docs/**` 和 `*.md`。Markdown 文件不参与构建，只改 README、CHANGELOG 时不用重新部署。`apps/site` 是项目官网，单独部署（[19](19-decisions.md) 的 D36），自己的实例用不到它。
+Workers Builds 的设置：只构建正式分支；构建监视路径排除 `apps/mobile/**`、`apps/site/**`、`apps/desktop/**`、`docs/**` 和 `*.md`。在 Cloudflare 换过连接的仓库之后，监视路径要重新填，构建变量也要核对。Markdown 文件不参与构建，只改 README、CHANGELOG 时不用重新部署。`apps/site` 是项目官网，单独部署（[19](19-decisions.md) 的 D36），自己的实例用不到它。
 
 ### 6.1.1 部署自己改过的版本
 
