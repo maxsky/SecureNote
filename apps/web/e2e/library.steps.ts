@@ -1174,7 +1174,24 @@ export function registerLibraryTests(ctx: LibraryContext): void {
             expect(archive.status(), await archive.text()).toBe(200);
             await page().reload();
             // 拖到目标的正中：放进它里面（上下边缘 8px 以内是放在它前后）
-            const drag = (name: string, target: string) => folderNode(name).dragTo(folderNode(target));
+            const drag = async (name: string, target: string) => {
+                // 上一次拖完，树还在展开、重排：这时开始拖会被打断。等两头都停稳
+                for (const node of [folderNode(name), folderNode(target)]) {
+                    let last = '';
+                    await expect
+                        .poll(
+                            async () => {
+                                const now = JSON.stringify(await node.boundingBox());
+                                const still = now === last;
+                                last = now;
+                                return still;
+                            },
+                            { intervals: [300] },
+                        )
+                        .toBe(true);
+                }
+                await folderNode(name).dragTo(folderNode(target));
+            };
             await drag('项目甲', '归档');
             await expect.poll(() => parentOf('项目甲')).toBe(archiveId);
             await expect(folderNode('项目甲')).toBeVisible();
