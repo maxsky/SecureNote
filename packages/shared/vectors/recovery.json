@@ -1,0 +1,244 @@
+{
+    "description": "恢复密钥显示格式的测试向量：32 字节 ↔ 显示字符串，以及应当接受的宽松写法和应当拒绝的反例。规范见 docs/06-crypto-spec.md 第 4.1、8 节。TypeScript 和 Dart 的测试读同一份文件。",
+    "provenance": "由 packages/crypto/scripts/generate-vectors.ts 用 Web 端的实现（libsodium-wrappers-sumo 加 WebCrypto）生成。M6 阶段 1 入库的这一版另用一个与它无关的 Go 程序（golang.org/x/crypto 的 chacha20poly1305、argon2、hkdf，信封、Base32 和分块按规范另写一遍）逐条核对一致；那个程序是一次性的验证代码，不入库，重新生成向量后需要再核对。密钥、nonce、盐都由固定标签的 SHA-256 得出，只是测试数据。",
+    "conventions": {
+        "encoding": "*_hex 是小写十六进制。encoded、display、input 是字符串本身",
+        "payload": "payload_hex = key_hex ‖ checksum_hex，共 34 字节。checksum 是对 32 字节的密钥做 SHA-256 后取前 2 字节",
+        "base32": "把 34 字节（272 位）看成一串比特，高位在前，每 5 位取 format.alphabet 里的一个字符。272 不是 5 的倍数：第 55 个字符只有高 2 位是数据，低 3 位补 0（与 RFC 4648 相同）。所以第 55 个字符只可能是 0、8、G、R",
+        "display": "display 是 encoded 每 5 个字符一组、用短横线连接的写法（11 组，共 65 个字符），字母一律大写",
+        "parsing": "解码时：忽略所有空白和 ASCII 短横线（U+002D），出现在哪里都忽略；不分大小写；O 当作 0，I 和 L 当作 1。其它字符（包括 U、下划线、全角字母）一律拒绝。「空白」指 ECMAScript 正则 \\s 匹配的字符（空格、制表符、换行、回车、U+00A0、U+3000 等；Dart 的 RegExp 语义相同）。大小写和易混字符只按 ASCII 处理，不做 Unicode 的大小写折算",
+        "rejecting": "去掉可忽略的字符后不是 55 个字符、3 个填充位不全是 0、校验和对不上，都必须拒绝。invalid 里的 reason 是 Web 端报的原因（character、length、checksum），仅供参考；判定标准是「必须拒绝」",
+        "valid": "valid：key_hex 编码后应当等于 display，display 解码后应当等于 key_hex",
+        "accepted_inputs": "accepted_inputs：input 解码后应当等于 key_hex。它们是同一把密钥的不同写法",
+        "invalid": "invalid：input 必须被拒绝。它们都是从 accepted_inputs 里那把密钥的标准写法改出来的"
+    },
+    "format": {
+        "key_bytes": 32,
+        "checksum_bytes": 2,
+        "alphabet": "0123456789ABCDEFGHJKMNPQRSTVWXYZ",
+        "chars": 55,
+        "padding_bits": 3,
+        "group_chars": 5,
+        "groups": 11,
+        "separator": "-"
+    },
+    "valid": [
+        {
+            "name": "all-zero",
+            "note": "32 个 0x00",
+            "key_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+            "checksum_hex": "6668",
+            "payload_hex": "00000000000000000000000000000000000000000000000000000000000000006668",
+            "encoded": "0000000000000000000000000000000000000000000000000006CT0",
+            "display": "00000-00000-00000-00000-00000-00000-00000-00000-00000-00000-06CT0"
+        },
+        {
+            "name": "all-ff",
+            "note": "32 个 0xff",
+            "key_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "checksum_hex": "af96",
+            "payload_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffaf96",
+            "encoded": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZTZ5G",
+            "display": "ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZZZZZ-ZTZ5G"
+        },
+        {
+            "name": "sequential",
+            "note": "0x00 到 0x1f 依次排列",
+            "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+            "checksum_hex": "630d",
+            "payload_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f630d",
+            "encoded": "000G40R40M30E209185GR38E1W8124GK2GAHC5RR34D1P70X3RFP638",
+            "display": "000G4-0R40M-30E20-9185G-R38E1-W8124-GK2GA-HC5RR-34D1P-70X3R-FP638"
+        },
+        {
+            "name": "random-ending-0",
+            "note": "随机密钥，最后一个字符是 0",
+            "key_hex": "52d98b9609b1468b8022627012a51c609f51e8a96e3c47eee887025deb669cf9",
+            "checksum_hex": "f284",
+            "payload_hex": "52d98b9609b1468b8022627012a51c609f51e8a96e3c47eee887025deb669cf9f284",
+            "encoded": "ABCRQ5G9P538Q012C9R1598WC2FN3T59DRY4FVQ8GW15VTV6KKWZ510",
+            "display": "ABCRQ-5G9P5-38Q01-2C9R1-598WC-2FN3T-59DRY-4FVQ8-GW15V-TV6KK-WZ510"
+        },
+        {
+            "name": "random-ending-8",
+            "note": "随机密钥，最后一个字符是 8",
+            "key_hex": "0cbd2901a7453ed2ee7535a0880c66eaf46f7aa58e88b82358a652f6167d56d6",
+            "checksum_hex": "6f1d",
+            "payload_hex": "0cbd2901a7453ed2ee7535a0880c66eaf46f7aa58e88b82358a652f6167d56d66f1d",
+            "encoded": "1JYJJ0D78MZD5VKN6PG8G336XBT6YYN5HT4BG8TRMS9FC5KXAVB6Y78",
+            "display": "1JYJJ-0D78M-ZD5VK-N6PG8-G336X-BT6YY-N5HT4-BG8TR-MS9FC-5KXAV-B6Y78"
+        },
+        {
+            "name": "random-ending-g",
+            "note": "随机密钥，最后一个字符是 G",
+            "key_hex": "7e406d17904455fbbba19c39d841b64dc57335e3eea2ee4908731fec47aaf113",
+            "checksum_hex": "b612",
+            "payload_hex": "7e406d17904455fbbba19c39d841b64dc57335e3eea2ee4908731fec47aaf113b612",
+            "encoded": "FS06T5WG8HAZQEX1KGWXGGDP9Q2Q6DF3XTHEWJ88ECFYRHXAY49VC4G",
+            "display": "FS06T-5WG8H-AZQEX-1KGWX-GGDP9-Q2Q6D-F3XTH-EWJ88-ECFYR-HXAY4-9VC4G"
+        },
+        {
+            "name": "random-ending-r",
+            "note": "随机密钥，最后一个字符是 R",
+            "key_hex": "41d64493353e98607ade21bf4dbcba43f758aab98a9a55faaa4b989a9e5d5abf",
+            "checksum_hex": "a48f",
+            "payload_hex": "41d64493353e98607ade21bf4dbcba43f758aab98a9a55faaa4b989a9e5d5abfa48f",
+            "encoded": "87B494SN7TC60YPY46ZMVF5T8FVNHANSHAD5BYNA9EC9N7JXBAZT93R",
+            "display": "87B49-4SN7T-C60YP-Y46ZM-VF5T8-FVNHA-NSHAD-5BYNA-9EC9N-7JXBA-ZT93R"
+        }
+    ],
+    "accepted_inputs": [
+        {
+            "name": "canonical",
+            "note": "标准写法",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7R",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "lowercase",
+            "note": "全部小写",
+            "input": "cspbb-1a4pa-gyk7q-xpj9n-xn46c-01egr-q23sv-fyk5b-54p0m-vb788-kjp7r",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "no-separators",
+            "note": "没有短横线",
+            "input": "CSPBB1A4PAGYK7QXPJ9NXN46C01EGRQ23SVFYK5B54P0MVB788KJP7R",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "spaces-as-separators",
+            "note": "用空格代替短横线",
+            "input": "CSPBB 1A4PA GYK7Q XPJ9N XN46C 01EGR Q23SV FYK5B 54P0M VB788 KJP7R",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "surrounding-whitespace",
+            "note": "首尾有空格和换行",
+            "input": "  CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7R\n",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "mixed-whitespace",
+            "note": "组与组之间混着制表符、换行、回车、不间断空格（U+00A0）和全角空格（U+3000）",
+            "input": "CSPBB\t1A4PA\nGYK7Q\r\nXPJ9N\u00a0XN46C\u300001EGR - Q23SV\tFYK5B\n54P0M\r\nVB788\u00a0KJP7R\u3000",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "groups-of-four",
+            "note": "短横线不在标准位置：每 4 个字符一组",
+            "input": "CSPB-B1A4-PAGY-K7QX-PJ9N-XN46-C01E-GRQ2-3SVF-YK5B-54P0-MVB7-88KJ-P7R",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "letter-o-for-zero",
+            "note": "把 0 写成大写字母 O",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-O1EGR-Q23SV-FYK5B-54POM-VB788-KJP7R",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "letter-i-for-one",
+            "note": "把 1 写成大写字母 I",
+            "input": "CSPBB-IA4PA-GYK7Q-XPJ9N-XN46C-0IEGR-Q23SV-FYK5B-54P0M-VB788-KJP7R",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "letter-l-for-one",
+            "note": "把 1 写成大写字母 L",
+            "input": "CSPBB-LA4PA-GYK7Q-XPJ9N-XN46C-0LEGR-Q23SV-FYK5B-54P0M-VB788-KJP7R",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        },
+        {
+            "name": "lowercase-confusables",
+            "note": "全部小写，并把 0 写成小写 o、1 写成小写 l",
+            "input": "cspbb-la4pa-gyk7q-xpj9n-xn46c-olegr-q23sv-fyk5b-54pom-vb788-kjp7r",
+            "key_hex": "666cb58544b2a1e99efdb4935ed4866002e862e21e76ff4cab292c0a6d674227"
+        }
+    ],
+    "invalid": [
+        {
+            "name": "one-character-changed",
+            "note": "第 8 个字符换成了字符表里的下一个：校验和不对",
+            "input": "CSPBB-1A5PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7R",
+            "reason": "checksum"
+        },
+        {
+            "name": "adjacent-characters-swapped",
+            "note": "相邻的两个字符抄反了：校验和不对",
+            "input": "CSPBB-1A4PA-YGK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7R",
+            "reason": "checksum"
+        },
+        {
+            "name": "checksum-bits-in-last-character-changed",
+            "note": "最后一个字符的 2 位数据变了（填充位仍是 0）：校验和不对",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP70",
+            "reason": "checksum"
+        },
+        {
+            "name": "padding-bit-set-lowest",
+            "note": "最后一个字符的最低位被置 1：数据位没变，但 3 个填充位不全是 0，必须拒绝",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7S",
+            "reason": "checksum"
+        },
+        {
+            "name": "padding-bit-set-highest",
+            "note": "最后一个字符的第 3 位（填充位里最高的一位）被置 1：必须拒绝",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7W",
+            "reason": "checksum"
+        },
+        {
+            "name": "too-short",
+            "note": "少了最后一个字符（54 个）",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7",
+            "reason": "length"
+        },
+        {
+            "name": "one-group-missing",
+            "note": "少了最后一组（50 个字符）",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788",
+            "reason": "length"
+        },
+        {
+            "name": "too-long",
+            "note": "多了一个字符（56 个）",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-XN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7R-0",
+            "reason": "length"
+        },
+        {
+            "name": "empty",
+            "note": "空串",
+            "input": "",
+            "reason": "length"
+        },
+        {
+            "name": "separators-only",
+            "note": "只有空白和短横线",
+            "input": " - - \n",
+            "reason": "length"
+        },
+        {
+            "name": "letter-u",
+            "note": "出现了字母 U：Crockford 字符表里没有它，也不折算成别的字符",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-UN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7R",
+            "reason": "character"
+        },
+        {
+            "name": "punctuation",
+            "note": "出现了字符表以外的符号",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-*N46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7R",
+            "reason": "character"
+        },
+        {
+            "name": "underscore-separator",
+            "note": "用下划线当分隔符：只有空白和短横线可以忽略",
+            "input": "CSPBB_1A4PA_GYK7Q_XPJ9N_XN46C_01EGR_Q23SV_FYK5B_54P0M_VB788_KJP7R",
+            "reason": "character"
+        },
+        {
+            "name": "fullwidth-letter",
+            "note": "出现了全角字母 Ａ（U+FF21）：不折算成半角",
+            "input": "CSPBB-1A4PA-GYK7Q-XPJ9N-ＡN46C-01EGR-Q23SV-FYK5B-54P0M-VB788-KJP7R",
+            "reason": "character"
+        }
+    ]
+}

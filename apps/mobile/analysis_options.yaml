@@ -1,0 +1,13 @@
+# 代码检查：Flutter 官方的规则集。格式：行宽 120（dart format 读这里的设置），缩进 2 格是 dart format 定死的。
+include: package:flutter_lints/flutter.yaml
+
+formatter:
+  page_width: 120
+
+analyzer:
+  exclude:
+    - build/**
+    # 生成的代码（gen-l10n、build_runner）不归这里的规则管
+    - lib/l10n/app_localizations*.dart
+    - '**/*.g.dart'
+    - android/**

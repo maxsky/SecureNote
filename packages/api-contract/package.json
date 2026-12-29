@@ -1,0 +1,32 @@
+{
+    "name": "@securenote/api-contract",
+    "version": "0.1.0",
+    "private": true,
+    "license": "AGPL-3.0-or-later",
+    "author": {
+        "name": "Max Sky",
+        "email": "maxosky@gmail.com",
+        "url": "https://maxsky.cc"
+    },
+    "type": "module",
+    "description": "接口契约：从服务端导出的 OpenAPI 文档，以及由它生成的 TypeScript 类型和接口客户端。Web 和 App 的接口客户端都由这份文档生成。",
+    "exports": {
+        ".": "./src/index.ts",
+        "./openapi.json": "./openapi.json"
+    },
+    "scripts": {
+        "generate": "openapi-typescript ./openapi.json --output ./src/generated/openapi.ts",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "openapi-fetch": "0.17.0"
+    },
+    "devDependencies": {
+        "@types/node": "26.6.12",
+        "openapi-typescript": "7.13.0",
+        "typescript": "6.0.3",
+        "vite": "8.4.6",
+        "vitest": "5.1.2"
+    }
+}

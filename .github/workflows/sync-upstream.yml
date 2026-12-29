@@ -1,0 +1,109 @@
+# 同步上游版本：把上游最新的正式发布版本（v* 标签）合并进这个仓库，见 https://securenote.maxsky.cc/zh/help/upgrade/。
+#
+# - 只跟随打了标签的发布版本，不跟主干上没发布的提交（docs/05-threat-model.md 第 3 节）。
+# - 合并进运行时选的那个分支（「Use workflow from」），应当是 Workers Builds 部署的分支；推送后它自动部署。
+# - 有冲突时什么都不推，列出冲突的文件，要在自己的电脑上合并。
+# - 新版本改了 .github/workflows/ 下的文件时，默认的 GITHUB_TOKEN 推不上去（GitHub 的限制），
+#   要加一个仓库机密 SYNC_TOKEN：细粒度令牌，只给这个仓库的 Contents 和 Workflows 写权限。
+# - 用 GITHUB_TOKEN 推送的提交不会触发别的工作流（CI），Workers Builds 不受影响。
+name: Sync upstream release
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream:
+        description: 上游仓库 / Upstream repository (owner/name)
+        required: true
+        default: maxsky/SecureNote
+      include_rc:
+        description: 也接受预发布版本 / Include pre-releases (-beta, -rc)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: 合并上游的发布版本
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      # 输入只经环境变量进脚本，不直接拼进命令
+      - name: 找到最新的发布版本并合并
+        env:
+          UPSTREAM: ${{ inputs.upstream }}
+          INCLUDE_RC: ${{ inputs.include_rc }}
+          BRANCH: ${{ github.ref_name }}
+          HAS_SYNC_TOKEN: ${{ secrets.SYNC_TOKEN != '' }}
+        run: |
+          set -euo pipefail
+
+          if ! [[ "$UPSTREAM" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+            echo "::error::upstream must look like owner/name, got: $UPSTREAM"
+            exit 1
+          fi
+          lower() { tr '[:upper:]' '[:lower:]' <<< "$1"; }
+          if [[ "$(lower "$GITHUB_REPOSITORY")" == "$(lower "$UPSTREAM")" ]]; then
+            echo "This repository is the upstream itself, nothing to sync."
+            exit 0
+          fi
+
+          url="https://github.com/${UPSTREAM}.git"
+          git remote add upstream "$url"
+
+          # 正式版本是 vX.Y.Z；勾了 include_rc 时也接受预发布的 vX.Y.Z-beta.N、vX.Y.Z-rc.N。
+          # 两个 versionsort.suffix 让同号的 beta 排在 rc 前面、rc 排在正式版前面（不设时带后缀的被当成更新的）
+          if [[ "$INCLUDE_RC" == "true" ]]; then
+            pattern='^v[0-9]+\.[0-9]+\.[0-9]+(-(beta|rc)\.[0-9]+)?$'
+          else
+            pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          fi
+          tag=$(git -c versionsort.suffix=-beta -c versionsort.suffix=-rc ls-remote --tags --refs --sort=-v:refname upstream 'v*' \
+            | sed 's#.*refs/tags/##' | grep -E "$pattern" | head -n 1 || true)
+          if [[ -z "$tag" ]]; then
+            echo "::error::No release tag found in $UPSTREAM (include_rc=$INCLUDE_RC)"
+            exit 1
+          fi
+          echo "Latest upstream release: $tag"
+
+          git fetch --no-tags upstream "refs/tags/$tag"
+          target=$(git rev-parse 'FETCH_HEAD^{commit}')
+
+          if git merge-base --is-ancestor "$target" HEAD; then
+            echo "Already up to date: $BRANCH contains $tag."
+            echo "Already up to date: \`$BRANCH\` contains \`$tag\`." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! git merge-base HEAD "$target" > /dev/null; then
+            echo "::error::$BRANCH and $UPSTREAM have no common history, so $tag cannot be merged automatically. See https://securenote.maxsky.cc/help/upgrade/."
+            exit 1
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git merge --no-ff --no-edit -m "chore: merge upstream release $tag" "$target"; then
+            echo "Conflicting files:"
+            git diff --name-only --diff-filter=U | sed 's/^/  /'
+            git merge --abort
+            echo "::error::Merging $tag conflicts with changes in this repository. Nothing was pushed; merge it on your own computer (https://securenote.maxsky.cc/help/upgrade/)."
+            exit 1
+          fi
+
+          if [[ "$HAS_SYNC_TOKEN" != "true" ]] && ! git diff --quiet HEAD^1 HEAD -- .github/workflows; then
+            echo "::error::$tag changes files under .github/workflows, which GITHUB_TOKEN is not allowed to push. Add a SYNC_TOKEN secret (fine-grained token with Contents and Workflows write) and run again."
+            exit 1
+          fi
+
+          git push origin "HEAD:$BRANCH"
+          echo "Merged $tag into $BRANCH."
+          echo "Merged \`$tag\` into \`$BRANCH\`." >> "$GITHUB_STEP_SUMMARY"

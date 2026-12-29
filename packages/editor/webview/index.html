@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- 编辑页的 WebView 入口。lang 和主题由 App 写在地址的查询参数里，main.ts 先设好再加载编辑器 -->
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+        />
+        <meta name="color-scheme" content="light dark" />
+        <!-- 空图标：不然 WebView 会去要 /favicon.ico -->
+        <link rel="icon" href="data:," />
+        <title>SecureNote</title>
+    </head>
+    <body>
+        <div id="editor"></div>
+        <script type="module" src="./src/main.ts"></script>
+    </body>
+</html>

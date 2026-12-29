@@ -1,0 +1,11 @@
+{
+    // 应用代码的类型环境由 Nuxt 生成（nuxt prepare），这里只是把它们串起来。
+    // 测试、端到端测试和构建脚本不属于 Nuxt 应用，用 tsconfig.tools.json 检查。
+    "files": [],
+    "references": [
+        { "path": "./.nuxt/tsconfig.app.json" },
+        { "path": "./.nuxt/tsconfig.server.json" },
+        { "path": "./.nuxt/tsconfig.shared.json" },
+        { "path": "./.nuxt/tsconfig.node.json" }
+    ]
+}

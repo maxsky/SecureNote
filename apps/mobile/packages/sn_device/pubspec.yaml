@@ -1,0 +1,23 @@
+name: sn_device
+description: App 用到的设备能力里，后台同步（workmanager 另起的 Flutter 引擎）也要用的那部分，做成插件才在那里注册：本地库密钥的包装（Keystore，只在手机解锁时可用）、手机锁没锁（docs/15-mobile-client.md 第 4.2 节，D44）。另有 root 的原始信号（M13 阶段 1，docs/05-threat-model.md 第 8.6 节），只在前台用，和 Keystore 的操作共用后台线程。
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: cc.maxsky.securenote.device
+        pluginClass: SnDevicePlugin

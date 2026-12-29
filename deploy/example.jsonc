@@ -1,0 +1,53 @@
+// SecureNote 的部署配置示例（docs/16-deployment.md 第 2.3 节）。
+//
+// 用法：把这个文件复制一份（例如 deploy/production.jsonc），去掉要用的那几项前面的注释、填上自己的值，
+// 提交进你自己 fork 的仓库，部署时指定它：
+//
+//   yarn deploy --config deploy/production.jsonc
+//
+// Workers Builds（连接仓库的自动部署）里：在 Worker 的 设置 → 构建 → 变量和机密 里加构建变量
+// SECURENOTE_CONFIG=deploy/production.jsonc，或者把部署命令改成上面那一行。
+//
+// 这里的内容叠加在仓库根目录的 wrangler.jsonc 上，写法和 wrangler.jsonc 一样，Cloudflare 的 Wrangler 配置文档都适用：
+// - 普通的值覆盖，对象（vars 等）逐个键叠加；
+// - 绑定的列表按绑定名叠加到 wrangler.jsonc 里对应的那一项上，对不上的追加；别的列表（routes 等）整个换掉；
+// - 值写 null 是删掉这一项。
+// 不要改 wrangler.jsonc 本身：升级时它跟着上游变，改了就会冲突。
+//
+// 数据库和存储桶的区域不在这里设：yarn deploy --r2-location <区域>（带附件时必填，存储桶叫 securenote-files-<区域>）、
+// --d1-location <区域>（可选），或者构建变量 SECURENOTE_R2_LOCATION、SECURENOTE_D1_LOCATION（docs/16-deployment.md 第 2.4 节）。
+//
+// 机密（INSTANCE_SECRET、SETUP_TOKEN、RESET_TOKEN、CF_API_TOKEN）不能写在这里，写了部署会被拒绝：
+// 用 yarn wrangler secret put <名字> 或者在控制台添加。仓库是公开的话，这里的内容（域名、邮箱地址）所有人都看得到。
+{
+    // Worker 的名字。改了就是另一个 Worker，例如在同一个账号里再部署一份
+    // "name": "securenote",
+
+    // 数据库的名字。只写要改的字段，迁移的目录等沿用 wrangler.jsonc 里的
+    // "d1_databases": [{ "binding": "DB", "database_name": "securenote" }],
+
+    // 附件存储用自己指定的存储桶。不写时由部署脚本决定带不带（第 2.2 节），存储桶是 securenote-files-<区域>
+    // "r2_buckets": [{ "binding": "FILES", "bucket_name": "my-notes-files" }],
+
+    // 自定义域名（第 8.7 节）。用了自定义域名之后关掉 workers.dev 地址：
+    // WAF 限流规则、分享熔断只保护自定义域名（Cloudflare Access 在 Worker 上打开时连 workers.dev 一起保护，第 5.1 节）
+    // "routes": [{ "pattern": "notes.example.com", "custom_domain": true }],
+    // "workers_dev": false,
+
+    // 邮件通知的发信绑定（第 5.3 节），destination_address 是已验证的收件地址
+    // "send_email": [{ "name": "MAILER", "destination_address": "you@example.com" }],
+
+    "vars": {
+        // 邮件通知的发件和收件地址。NOTIFY_TO 和上面的 destination_address 相同
+        // "NOTIFY_FROM": "securenote@example.com",
+        // "NOTIFY_TO": "you@example.com",
+        //
+        // 给应用内可调的限额加封顶（docs/03-quota-budget.md 第 7.2 节）：偷到会话的人也调不上去
+        // "LIMIT_MAX_STORAGE_BYTES": "10200547328",
+        // "LIMIT_MAX_DAILY_REQUESTS": "90000",
+        // "LIMIT_MAX_DAILY_ROWS_WRITTEN": "90000",
+        //
+        // 分享熔断用的 Zone ID（第 5.2 节）。不写时用令牌按域名自动查
+        // "CF_ZONE_ID": "your-zone-id",
+    },
+}

@@ -1,0 +1,7 @@
+# 界面语言（docs/15-mobile-client.md）：中文和英文。中文是模板，生成的代码放在 lib/l10n，入库。
+# 登录前跟系统语言，登录后跟当前实例在服务器上的语言偏好；App 里不单独切换。
+arb-dir: lib/l10n
+template-arb-file: app_zh.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

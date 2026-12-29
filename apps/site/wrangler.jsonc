@@ -1,0 +1,24 @@
+// SecureNote 项目官网的 Worker 配置（docs/19-decisions.md 的 D36）。
+//
+// 只有静态文件，没有脚本（不写 main）：请求直接由静态资源返回，免费、不限量，不经过 Worker，
+// 也不占 SecureNote 实例的任何额度。产物由 `yarn build`（nuxt generate + scripts/postgenerate.mjs）生成。
+// 响应头（内容安全策略等）在构建产物的 _headers 里，由 scripts/postgenerate.mjs 生成。
+// 部署：Workers Builds 里根目录留空（仓库根目录），构建命令留空，部署命令 `yarn deploy:site`。
+// 它是仓库根目录的脚本，在 apps/site 里构建，再用这份配置部署；和实例的 `yarn deploy` 写法一致。
+// 不要在仓库根目录直接 `wrangler deploy`：那里的 wrangler.jsonc 是实例的配置。
+{
+    "name": "securenote-site",
+    "compatibility_date": "2026-11-27",
+
+    "assets": {
+        "directory": "./.output/public",
+        // 找不到的路径返回 404.html，状态码 404。它和首页是同一个单页应用，前端按地址显示中文或英文的 404 页面
+        "not_found_handling": "404-page",
+    },
+
+    "routes": [{ "pattern": "securenote.maxsky.cc", "custom_domain": true }],
+
+    // 只用自定义域名，不开 *.workers.dev 和预览地址，免得同一份内容出现在好几个地址上
+    "workers_dev": false,
+    "preview_urls": false,
+}

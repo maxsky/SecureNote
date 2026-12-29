@@ -1,0 +1,1799 @@
+{
+    "description": "文件夹排序键（sort_key）的测试向量：给定前后两个键，生成介于两者之间的新键；以及按排序键排序的结果。规范见 docs/08-data-model.md 第 5 节。Web（TypeScript）和 App（Dart）的测试读同一份文件。",
+    "provenance": "由 apps/web/scripts/generate-sort-key-vectors.ts 用 Web 端的实现（apps/web/app/utils/helper/sort-key.ts 的 keyBetween、compareBySortKey）生成。",
+    "conventions": {
+        "between": "a 为 null 表示排在最前，b 为 null 表示排在最后；key 是 keyBetween(a, b) 的结果，严格介于 a、b 之间，不以 0 结尾",
+        "compare": "键按 UTF-16 码元逐个比较（JavaScript 的 <，Dart 的 String.compareTo），不按语言习惯；键相同时按 id 同样比较",
+        "invalid": "a >= b 时报错，不生成键"
+    },
+    "between": [
+        {
+            "a": null,
+            "b": null,
+            "key": "a1"
+        },
+        {
+            "a": null,
+            "b": "a1",
+            "key": "I"
+        },
+        {
+            "a": "a1",
+            "b": null,
+            "key": "a2"
+        },
+        {
+            "a": "a1",
+            "b": "a2",
+            "key": "a1V"
+        },
+        {
+            "a": "a1",
+            "b": "a1V",
+            "key": "a1G"
+        },
+        {
+            "a": "a1V",
+            "b": "a2",
+            "key": "a1l"
+        },
+        {
+            "a": "az",
+            "b": "b11",
+            "key": "b"
+        },
+        {
+            "a": "a",
+            "b": "a1",
+            "key": "a0V"
+        },
+        {
+            "a": "V",
+            "b": null,
+            "key": "a1"
+        },
+        {
+            "a": "V",
+            "b": "W",
+            "key": "VV"
+        },
+        {
+            "a": "Vz",
+            "b": "W",
+            "key": "VzV"
+        },
+        {
+            "a": null,
+            "b": "1",
+            "key": "0V"
+        },
+        {
+            "a": "zz",
+            "b": null,
+            "key": "zzV"
+        },
+        {
+            "a": "bzz",
+            "b": null,
+            "key": "c111"
+        },
+        {
+            "a": "az",
+            "b": null,
+            "key": "b11"
+        },
+        {
+            "a": "b1z",
+            "b": null,
+            "key": "b21"
+        },
+        {
+            "a": "a1V",
+            "b": null,
+            "key": "a2"
+        },
+        {
+            "a": "zzz",
+            "b": null,
+            "key": "zzzV"
+        },
+        {
+            "a": "y",
+            "b": null,
+            "key": "z"
+        },
+        {
+            "a": "a0",
+            "b": null,
+            "key": "a1"
+        },
+        {
+            "a": "b1",
+            "b": null,
+            "key": "o"
+        },
+        {
+            "a": "1",
+            "b": "2",
+            "key": "1V"
+        },
+        {
+            "a": "1",
+            "b": "3",
+            "key": "2"
+        },
+        {
+            "a": "01",
+            "b": "1",
+            "key": "0W"
+        },
+        {
+            "a": "a1",
+            "b": "a10",
+            "key": "a100V"
+        },
+        {
+            "a": "A",
+            "b": "a",
+            "key": "N"
+        },
+        {
+            "a": "a1z",
+            "b": "a2",
+            "key": "a1zV"
+        },
+        {
+            "a": "a1zz",
+            "b": "a2",
+            "key": "a1zzV"
+        },
+        {
+            "a": null,
+            "b": "a11",
+            "key": "I"
+        },
+        {
+            "a": null,
+            "b": "01",
+            "key": "00V"
+        },
+        {
+            "a": null,
+            "b": null,
+            "key": "a1"
+        },
+        {
+            "a": "a1",
+            "b": null,
+            "key": "a2"
+        },
+        {
+            "a": "a2",
+            "b": null,
+            "key": "a3"
+        },
+        {
+            "a": "a3",
+            "b": null,
+            "key": "a4"
+        },
+        {
+            "a": "a4",
+            "b": null,
+            "key": "a5"
+        },
+        {
+            "a": "a5",
+            "b": null,
+            "key": "a6"
+        },
+        {
+            "a": "a6",
+            "b": null,
+            "key": "a7"
+        },
+        {
+            "a": "a7",
+            "b": null,
+            "key": "a8"
+        },
+        {
+            "a": "a8",
+            "b": null,
+            "key": "a9"
+        },
+        {
+            "a": "a9",
+            "b": null,
+            "key": "aA"
+        },
+        {
+            "a": "aA",
+            "b": null,
+            "key": "aB"
+        },
+        {
+            "a": "aB",
+            "b": null,
+            "key": "aC"
+        },
+        {
+            "a": "aC",
+            "b": null,
+            "key": "aD"
+        },
+        {
+            "a": "aD",
+            "b": null,
+            "key": "aE"
+        },
+        {
+            "a": "aE",
+            "b": null,
+            "key": "aF"
+        },
+        {
+            "a": "aF",
+            "b": null,
+            "key": "aG"
+        },
+        {
+            "a": "aG",
+            "b": null,
+            "key": "aH"
+        },
+        {
+            "a": "aH",
+            "b": null,
+            "key": "aI"
+        },
+        {
+            "a": "aI",
+            "b": null,
+            "key": "aJ"
+        },
+        {
+            "a": "aJ",
+            "b": null,
+            "key": "aK"
+        },
+        {
+            "a": "aK",
+            "b": null,
+            "key": "aL"
+        },
+        {
+            "a": "aL",
+            "b": null,
+            "key": "aM"
+        },
+        {
+            "a": "aM",
+            "b": null,
+            "key": "aN"
+        },
+        {
+            "a": "aN",
+            "b": null,
+            "key": "aO"
+        },
+        {
+            "a": "aO",
+            "b": null,
+            "key": "aP"
+        },
+        {
+            "a": "aP",
+            "b": null,
+            "key": "aQ"
+        },
+        {
+            "a": "aQ",
+            "b": null,
+            "key": "aR"
+        },
+        {
+            "a": "aR",
+            "b": null,
+            "key": "aS"
+        },
+        {
+            "a": "aS",
+            "b": null,
+            "key": "aT"
+        },
+        {
+            "a": "aT",
+            "b": null,
+            "key": "aU"
+        },
+        {
+            "a": "aU",
+            "b": null,
+            "key": "aV"
+        },
+        {
+            "a": "aV",
+            "b": null,
+            "key": "aW"
+        },
+        {
+            "a": "aW",
+            "b": null,
+            "key": "aX"
+        },
+        {
+            "a": "aX",
+            "b": null,
+            "key": "aY"
+        },
+        {
+            "a": "aY",
+            "b": null,
+            "key": "aZ"
+        },
+        {
+            "a": "aZ",
+            "b": null,
+            "key": "aa"
+        },
+        {
+            "a": "aa",
+            "b": null,
+            "key": "ab"
+        },
+        {
+            "a": "ab",
+            "b": null,
+            "key": "ac"
+        },
+        {
+            "a": "ac",
+            "b": null,
+            "key": "ad"
+        },
+        {
+            "a": "ad",
+            "b": null,
+            "key": "ae"
+        },
+        {
+            "a": "ae",
+            "b": null,
+            "key": "af"
+        },
+        {
+            "a": "af",
+            "b": null,
+            "key": "ag"
+        },
+        {
+            "a": "ag",
+            "b": null,
+            "key": "ah"
+        },
+        {
+            "a": "ah",
+            "b": null,
+            "key": "ai"
+        },
+        {
+            "a": "ai",
+            "b": null,
+            "key": "aj"
+        },
+        {
+            "a": "aj",
+            "b": null,
+            "key": "ak"
+        },
+        {
+            "a": "ak",
+            "b": null,
+            "key": "al"
+        },
+        {
+            "a": "al",
+            "b": null,
+            "key": "am"
+        },
+        {
+            "a": "am",
+            "b": null,
+            "key": "an"
+        },
+        {
+            "a": "an",
+            "b": null,
+            "key": "ao"
+        },
+        {
+            "a": "ao",
+            "b": null,
+            "key": "ap"
+        },
+        {
+            "a": "ap",
+            "b": null,
+            "key": "aq"
+        },
+        {
+            "a": "aq",
+            "b": null,
+            "key": "ar"
+        },
+        {
+            "a": "ar",
+            "b": null,
+            "key": "as"
+        },
+        {
+            "a": "as",
+            "b": null,
+            "key": "at"
+        },
+        {
+            "a": "at",
+            "b": null,
+            "key": "au"
+        },
+        {
+            "a": "au",
+            "b": null,
+            "key": "av"
+        },
+        {
+            "a": "av",
+            "b": null,
+            "key": "aw"
+        },
+        {
+            "a": "aw",
+            "b": null,
+            "key": "ax"
+        },
+        {
+            "a": "ax",
+            "b": null,
+            "key": "ay"
+        },
+        {
+            "a": "ay",
+            "b": null,
+            "key": "az"
+        },
+        {
+            "a": "az",
+            "b": null,
+            "key": "b11"
+        },
+        {
+            "a": "b11",
+            "b": null,
+            "key": "b12"
+        },
+        {
+            "a": "b12",
+            "b": null,
+            "key": "b13"
+        },
+        {
+            "a": "b13",
+            "b": null,
+            "key": "b14"
+        },
+        {
+            "a": "b14",
+            "b": null,
+            "key": "b15"
+        },
+        {
+            "a": "b15",
+            "b": null,
+            "key": "b16"
+        },
+        {
+            "a": "b16",
+            "b": null,
+            "key": "b17"
+        },
+        {
+            "a": "b17",
+            "b": null,
+            "key": "b18"
+        },
+        {
+            "a": "b18",
+            "b": null,
+            "key": "b19"
+        },
+        {
+            "a": "b19",
+            "b": null,
+            "key": "b1A"
+        },
+        {
+            "a": "b1A",
+            "b": null,
+            "key": "b1B"
+        },
+        {
+            "a": "b1B",
+            "b": null,
+            "key": "b1C"
+        },
+        {
+            "a": "b1C",
+            "b": null,
+            "key": "b1D"
+        },
+        {
+            "a": "b1D",
+            "b": null,
+            "key": "b1E"
+        },
+        {
+            "a": "b1E",
+            "b": null,
+            "key": "b1F"
+        },
+        {
+            "a": "b1F",
+            "b": null,
+            "key": "b1G"
+        },
+        {
+            "a": "b1G",
+            "b": null,
+            "key": "b1H"
+        },
+        {
+            "a": "b1H",
+            "b": null,
+            "key": "b1I"
+        },
+        {
+            "a": "b1I",
+            "b": null,
+            "key": "b1J"
+        },
+        {
+            "a": "b1J",
+            "b": null,
+            "key": "b1K"
+        },
+        {
+            "a": "b1K",
+            "b": null,
+            "key": "b1L"
+        },
+        {
+            "a": "b1L",
+            "b": null,
+            "key": "b1M"
+        },
+        {
+            "a": "b1M",
+            "b": null,
+            "key": "b1N"
+        },
+        {
+            "a": "b1N",
+            "b": null,
+            "key": "b1O"
+        },
+        {
+            "a": "b1O",
+            "b": null,
+            "key": "b1P"
+        },
+        {
+            "a": "b1P",
+            "b": null,
+            "key": "b1Q"
+        },
+        {
+            "a": "b1Q",
+            "b": null,
+            "key": "b1R"
+        },
+        {
+            "a": "b1R",
+            "b": null,
+            "key": "b1S"
+        },
+        {
+            "a": "b1S",
+            "b": null,
+            "key": "b1T"
+        },
+        {
+            "a": "b1T",
+            "b": null,
+            "key": "b1U"
+        },
+        {
+            "a": "b1U",
+            "b": null,
+            "key": "b1V"
+        },
+        {
+            "a": "b1V",
+            "b": null,
+            "key": "b1W"
+        },
+        {
+            "a": "b1W",
+            "b": null,
+            "key": "b1X"
+        },
+        {
+            "a": "b1X",
+            "b": null,
+            "key": "b1Y"
+        },
+        {
+            "a": "b1Y",
+            "b": null,
+            "key": "b1Z"
+        },
+        {
+            "a": "b1Z",
+            "b": null,
+            "key": "b1a"
+        },
+        {
+            "a": "b1a",
+            "b": null,
+            "key": "b1b"
+        },
+        {
+            "a": "b1b",
+            "b": null,
+            "key": "b1c"
+        },
+        {
+            "a": "b1c",
+            "b": null,
+            "key": "b1d"
+        },
+        {
+            "a": "b1d",
+            "b": null,
+            "key": "b1e"
+        },
+        {
+            "a": "b1e",
+            "b": null,
+            "key": "b1f"
+        },
+        {
+            "a": "b1f",
+            "b": null,
+            "key": "b1g"
+        },
+        {
+            "a": "b1g",
+            "b": null,
+            "key": "b1h"
+        },
+        {
+            "a": "b1h",
+            "b": null,
+            "key": "b1i"
+        },
+        {
+            "a": "b1i",
+            "b": null,
+            "key": "b1j"
+        },
+        {
+            "a": "b1j",
+            "b": null,
+            "key": "b1k"
+        },
+        {
+            "a": "b1k",
+            "b": null,
+            "key": "b1l"
+        },
+        {
+            "a": "b1l",
+            "b": null,
+            "key": "b1m"
+        },
+        {
+            "a": "b1m",
+            "b": null,
+            "key": "b1n"
+        },
+        {
+            "a": "b1n",
+            "b": null,
+            "key": "b1o"
+        },
+        {
+            "a": "b1o",
+            "b": null,
+            "key": "b1p"
+        },
+        {
+            "a": "b1p",
+            "b": null,
+            "key": "b1q"
+        },
+        {
+            "a": "b1q",
+            "b": null,
+            "key": "b1r"
+        },
+        {
+            "a": "b1r",
+            "b": null,
+            "key": "b1s"
+        },
+        {
+            "a": "b1s",
+            "b": null,
+            "key": "b1t"
+        },
+        {
+            "a": "b1t",
+            "b": null,
+            "key": "b1u"
+        },
+        {
+            "a": "b1u",
+            "b": null,
+            "key": "b1v"
+        },
+        {
+            "a": "b1v",
+            "b": null,
+            "key": "b1w"
+        },
+        {
+            "a": "b1w",
+            "b": null,
+            "key": "b1x"
+        },
+        {
+            "a": "b1x",
+            "b": null,
+            "key": "b1y"
+        },
+        {
+            "a": "b1y",
+            "b": null,
+            "key": "b1z"
+        },
+        {
+            "a": "b1z",
+            "b": null,
+            "key": "b21"
+        },
+        {
+            "a": "b21",
+            "b": null,
+            "key": "b22"
+        },
+        {
+            "a": "b22",
+            "b": null,
+            "key": "b23"
+        },
+        {
+            "a": "b23",
+            "b": null,
+            "key": "b24"
+        },
+        {
+            "a": "b24",
+            "b": null,
+            "key": "b25"
+        },
+        {
+            "a": "b25",
+            "b": null,
+            "key": "b26"
+        },
+        {
+            "a": "b26",
+            "b": null,
+            "key": "b27"
+        },
+        {
+            "a": "b27",
+            "b": null,
+            "key": "b28"
+        },
+        {
+            "a": "a1",
+            "b": "a2",
+            "key": "a1V"
+        },
+        {
+            "a": "a1V",
+            "b": "a2",
+            "key": "a1l"
+        },
+        {
+            "a": "a1l",
+            "b": "a2",
+            "key": "a1t"
+        },
+        {
+            "a": "a1t",
+            "b": "a2",
+            "key": "a1x"
+        },
+        {
+            "a": "a1x",
+            "b": "a2",
+            "key": "a1z"
+        },
+        {
+            "a": "a1z",
+            "b": "a2",
+            "key": "a1zV"
+        },
+        {
+            "a": "a1zV",
+            "b": "a2",
+            "key": "a1zl"
+        },
+        {
+            "a": "a1zl",
+            "b": "a2",
+            "key": "a1zt"
+        },
+        {
+            "a": "a1zt",
+            "b": "a2",
+            "key": "a1zx"
+        },
+        {
+            "a": "a1zx",
+            "b": "a2",
+            "key": "a1zz"
+        },
+        {
+            "a": "a1zz",
+            "b": "a2",
+            "key": "a1zzV"
+        },
+        {
+            "a": "a1zzV",
+            "b": "a2",
+            "key": "a1zzl"
+        },
+        {
+            "a": "a1zzl",
+            "b": "a2",
+            "key": "a1zzt"
+        },
+        {
+            "a": "a1zzt",
+            "b": "a2",
+            "key": "a1zzx"
+        },
+        {
+            "a": "a1zzx",
+            "b": "a2",
+            "key": "a1zzz"
+        },
+        {
+            "a": "a1zzz",
+            "b": "a2",
+            "key": "a1zzzV"
+        },
+        {
+            "a": "a1zzzV",
+            "b": "a2",
+            "key": "a1zzzl"
+        },
+        {
+            "a": "a1zzzl",
+            "b": "a2",
+            "key": "a1zzzt"
+        },
+        {
+            "a": "a1zzzt",
+            "b": "a2",
+            "key": "a1zzzx"
+        },
+        {
+            "a": "a1zzzx",
+            "b": "a2",
+            "key": "a1zzzz"
+        },
+        {
+            "a": "a1zzzz",
+            "b": "a2",
+            "key": "a1zzzzV"
+        },
+        {
+            "a": "a1zzzzV",
+            "b": "a2",
+            "key": "a1zzzzl"
+        },
+        {
+            "a": "a1zzzzl",
+            "b": "a2",
+            "key": "a1zzzzt"
+        },
+        {
+            "a": "a1zzzzt",
+            "b": "a2",
+            "key": "a1zzzzx"
+        },
+        {
+            "a": "a1zzzzx",
+            "b": "a2",
+            "key": "a1zzzzz"
+        },
+        {
+            "a": "a1zzzzz",
+            "b": "a2",
+            "key": "a1zzzzzV"
+        },
+        {
+            "a": "a1zzzzzV",
+            "b": "a2",
+            "key": "a1zzzzzl"
+        },
+        {
+            "a": "a1zzzzzl",
+            "b": "a2",
+            "key": "a1zzzzzt"
+        },
+        {
+            "a": "a1zzzzzt",
+            "b": "a2",
+            "key": "a1zzzzzx"
+        },
+        {
+            "a": "a1zzzzzx",
+            "b": "a2",
+            "key": "a1zzzzzz"
+        },
+        {
+            "a": "a1zzzzzz",
+            "b": "a2",
+            "key": "a1zzzzzzV"
+        },
+        {
+            "a": "a1zzzzzzV",
+            "b": "a2",
+            "key": "a1zzzzzzl"
+        },
+        {
+            "a": "a1zzzzzzl",
+            "b": "a2",
+            "key": "a1zzzzzzt"
+        },
+        {
+            "a": "a1zzzzzzt",
+            "b": "a2",
+            "key": "a1zzzzzzx"
+        },
+        {
+            "a": "a1zzzzzzx",
+            "b": "a2",
+            "key": "a1zzzzzzz"
+        },
+        {
+            "a": "a1zzzzzzz",
+            "b": "a2",
+            "key": "a1zzzzzzzV"
+        },
+        {
+            "a": "a1zzzzzzzV",
+            "b": "a2",
+            "key": "a1zzzzzzzl"
+        },
+        {
+            "a": "a1zzzzzzzl",
+            "b": "a2",
+            "key": "a1zzzzzzzt"
+        },
+        {
+            "a": "a1zzzzzzzt",
+            "b": "a2",
+            "key": "a1zzzzzzzx"
+        },
+        {
+            "a": "a1zzzzzzzx",
+            "b": "a2",
+            "key": "a1zzzzzzzz"
+        },
+        {
+            "a": "a1",
+            "b": "a2",
+            "key": "a1V"
+        },
+        {
+            "a": "a1",
+            "b": "a1V",
+            "key": "a1G"
+        },
+        {
+            "a": "a1",
+            "b": "a1G",
+            "key": "a18"
+        },
+        {
+            "a": "a1",
+            "b": "a18",
+            "key": "a14"
+        },
+        {
+            "a": "a1",
+            "b": "a14",
+            "key": "a12"
+        },
+        {
+            "a": "a1",
+            "b": "a12",
+            "key": "a11"
+        },
+        {
+            "a": "a1",
+            "b": "a11",
+            "key": "a10V"
+        },
+        {
+            "a": "a1",
+            "b": "a10V",
+            "key": "a10G"
+        },
+        {
+            "a": "a1",
+            "b": "a10G",
+            "key": "a108"
+        },
+        {
+            "a": "a1",
+            "b": "a108",
+            "key": "a104"
+        },
+        {
+            "a": "a1",
+            "b": "a104",
+            "key": "a102"
+        },
+        {
+            "a": "a1",
+            "b": "a102",
+            "key": "a101"
+        },
+        {
+            "a": "a1",
+            "b": "a101",
+            "key": "a100V"
+        },
+        {
+            "a": "a1",
+            "b": "a100V",
+            "key": "a100G"
+        },
+        {
+            "a": "a1",
+            "b": "a100G",
+            "key": "a1008"
+        },
+        {
+            "a": "a1",
+            "b": "a1008",
+            "key": "a1004"
+        },
+        {
+            "a": "a1",
+            "b": "a1004",
+            "key": "a1002"
+        },
+        {
+            "a": "a1",
+            "b": "a1002",
+            "key": "a1001"
+        },
+        {
+            "a": "a1",
+            "b": "a1001",
+            "key": "a1000V"
+        },
+        {
+            "a": "a1",
+            "b": "a1000V",
+            "key": "a1000G"
+        },
+        {
+            "a": "a1",
+            "b": "a1000G",
+            "key": "a10008"
+        },
+        {
+            "a": "a1",
+            "b": "a10008",
+            "key": "a10004"
+        },
+        {
+            "a": "a1",
+            "b": "a10004",
+            "key": "a10002"
+        },
+        {
+            "a": "a1",
+            "b": "a10002",
+            "key": "a10001"
+        },
+        {
+            "a": "a1",
+            "b": "a10001",
+            "key": "a10000V"
+        },
+        {
+            "a": "a1",
+            "b": "a10000V",
+            "key": "a10000G"
+        },
+        {
+            "a": "a1",
+            "b": "a10000G",
+            "key": "a100008"
+        },
+        {
+            "a": "a1",
+            "b": "a100008",
+            "key": "a100004"
+        },
+        {
+            "a": "a1",
+            "b": "a100004",
+            "key": "a100002"
+        },
+        {
+            "a": "a1",
+            "b": "a100002",
+            "key": "a100001"
+        },
+        {
+            "a": "a1",
+            "b": "a100001",
+            "key": "a100000V"
+        },
+        {
+            "a": "a1",
+            "b": "a100000V",
+            "key": "a100000G"
+        },
+        {
+            "a": "a1",
+            "b": "a100000G",
+            "key": "a1000008"
+        },
+        {
+            "a": "a1",
+            "b": "a1000008",
+            "key": "a1000004"
+        },
+        {
+            "a": "a1",
+            "b": "a1000004",
+            "key": "a1000002"
+        },
+        {
+            "a": "a1",
+            "b": "a1000002",
+            "key": "a1000001"
+        },
+        {
+            "a": "a1",
+            "b": "a1000001",
+            "key": "a1000000V"
+        },
+        {
+            "a": "a1",
+            "b": "a1000000V",
+            "key": "a1000000G"
+        },
+        {
+            "a": "a1",
+            "b": "a1000000G",
+            "key": "a10000008"
+        },
+        {
+            "a": "a1",
+            "b": "a10000008",
+            "key": "a10000004"
+        },
+        {
+            "a": null,
+            "b": "a1",
+            "key": "I"
+        },
+        {
+            "a": null,
+            "b": "I",
+            "key": "9"
+        },
+        {
+            "a": null,
+            "b": "9",
+            "key": "5"
+        },
+        {
+            "a": null,
+            "b": "5",
+            "key": "3"
+        },
+        {
+            "a": null,
+            "b": "3",
+            "key": "2"
+        },
+        {
+            "a": null,
+            "b": "2",
+            "key": "1"
+        },
+        {
+            "a": null,
+            "b": "1",
+            "key": "0V"
+        },
+        {
+            "a": null,
+            "b": "0V",
+            "key": "0G"
+        },
+        {
+            "a": null,
+            "b": "0G",
+            "key": "08"
+        },
+        {
+            "a": null,
+            "b": "08",
+            "key": "04"
+        },
+        {
+            "a": null,
+            "b": "04",
+            "key": "02"
+        },
+        {
+            "a": null,
+            "b": "02",
+            "key": "01"
+        },
+        {
+            "a": null,
+            "b": "01",
+            "key": "00V"
+        },
+        {
+            "a": null,
+            "b": "00V",
+            "key": "00G"
+        },
+        {
+            "a": null,
+            "b": "00G",
+            "key": "008"
+        },
+        {
+            "a": null,
+            "b": "008",
+            "key": "004"
+        },
+        {
+            "a": null,
+            "b": "004",
+            "key": "002"
+        },
+        {
+            "a": null,
+            "b": "002",
+            "key": "001"
+        },
+        {
+            "a": null,
+            "b": "001",
+            "key": "000V"
+        },
+        {
+            "a": null,
+            "b": "000V",
+            "key": "000G"
+        },
+        {
+            "a": null,
+            "b": "000G",
+            "key": "0008"
+        },
+        {
+            "a": null,
+            "b": "0008",
+            "key": "0004"
+        },
+        {
+            "a": null,
+            "b": "0004",
+            "key": "0002"
+        },
+        {
+            "a": null,
+            "b": "0002",
+            "key": "0001"
+        },
+        {
+            "a": null,
+            "b": "0001",
+            "key": "0000V"
+        },
+        {
+            "a": null,
+            "b": "0000V",
+            "key": "0000G"
+        },
+        {
+            "a": null,
+            "b": "0000G",
+            "key": "00008"
+        },
+        {
+            "a": null,
+            "b": "00008",
+            "key": "00004"
+        },
+        {
+            "a": null,
+            "b": "00004",
+            "key": "00002"
+        },
+        {
+            "a": null,
+            "b": "00002",
+            "key": "00001"
+        },
+        {
+            "a": null,
+            "b": "00001",
+            "key": "00000V"
+        },
+        {
+            "a": null,
+            "b": "00000V",
+            "key": "00000G"
+        },
+        {
+            "a": null,
+            "b": "00000G",
+            "key": "000008"
+        },
+        {
+            "a": null,
+            "b": "000008",
+            "key": "000004"
+        },
+        {
+            "a": null,
+            "b": "000004",
+            "key": "000002"
+        },
+        {
+            "a": null,
+            "b": "000002",
+            "key": "000001"
+        },
+        {
+            "a": null,
+            "b": "000001",
+            "key": "000000V"
+        },
+        {
+            "a": null,
+            "b": "000000V",
+            "key": "000000G"
+        },
+        {
+            "a": null,
+            "b": "000000G",
+            "key": "0000008"
+        },
+        {
+            "a": null,
+            "b": "0000008",
+            "key": "0000004"
+        },
+        {
+            "a": "ae",
+            "b": "af",
+            "key": "aeV"
+        },
+        {
+            "a": "aa",
+            "b": "ab",
+            "key": "aaV"
+        },
+        {
+            "a": "a100008",
+            "b": "a10000G",
+            "key": "a10000C"
+        },
+        {
+            "a": "aK",
+            "b": "aL",
+            "key": "aKV"
+        },
+        {
+            "a": "a100008",
+            "b": "a10000G",
+            "key": "a10000C"
+        },
+        {
+            "a": "a1zl",
+            "b": "a1zt",
+            "key": "a1zp"
+        },
+        {
+            "a": "b1Q",
+            "b": "b1R",
+            "key": "b1QV"
+        },
+        {
+            "a": "a4",
+            "b": "a5",
+            "key": "a4V"
+        },
+        {
+            "a": "a1zl",
+            "b": "a1zt",
+            "key": "a1zp"
+        },
+        {
+            "a": "aq",
+            "b": "ar",
+            "key": "aqV"
+        },
+        {
+            "a": "b1Y",
+            "b": "b1Z",
+            "key": "b1YV"
+        },
+        {
+            "a": "00000G",
+            "b": "00000V",
+            "key": "00000O"
+        },
+        {
+            "a": "01",
+            "b": "02",
+            "key": "01V"
+        },
+        {
+            "a": "b1M",
+            "b": "b1N",
+            "key": "b1MV"
+        },
+        {
+            "a": "b1A",
+            "b": "b1B",
+            "key": "b1AV"
+        },
+        {
+            "a": "b1I",
+            "b": "b1J",
+            "key": "b1IV"
+        },
+        {
+            "a": "aO",
+            "b": "aP",
+            "key": "aOV"
+        },
+        {
+            "a": "a100008",
+            "b": "a10000G",
+            "key": "a10000C"
+        },
+        {
+            "a": "a1000002",
+            "b": "a1000004",
+            "key": "a1000003"
+        },
+        {
+            "a": "a1t",
+            "b": "a1x",
+            "key": "a1v"
+        },
+        {
+            "a": "a1t",
+            "b": "a1x",
+            "key": "a1v"
+        },
+        {
+            "a": "a10002",
+            "b": "a10004",
+            "key": "a10003"
+        },
+        {
+            "a": "9",
+            "b": "I",
+            "key": "E"
+        },
+        {
+            "a": "aK",
+            "b": "aL",
+            "key": "aKV"
+        },
+        {
+            "a": "a4",
+            "b": "a5",
+            "key": "a4V"
+        },
+        {
+            "a": "b1I",
+            "b": "b1J",
+            "key": "b1IV"
+        },
+        {
+            "a": "1V",
+            "b": "2",
+            "key": "1l"
+        },
+        {
+            "a": "b25",
+            "b": "b26",
+            "key": "b25V"
+        },
+        {
+            "a": "b1E",
+            "b": "b1F",
+            "key": "b1EV"
+        },
+        {
+            "a": "aW",
+            "b": "aX",
+            "key": "aWV"
+        },
+        {
+            "a": "a102",
+            "b": "a104",
+            "key": "a103"
+        },
+        {
+            "a": "a1008",
+            "b": "a100G",
+            "key": "a100C"
+        },
+        {
+            "a": "aW",
+            "b": "aX",
+            "key": "aWV"
+        },
+        {
+            "a": "a1000V",
+            "b": "a1001",
+            "key": "a1000l"
+        },
+        {
+            "a": "a10002",
+            "b": "a10004",
+            "key": "a10003"
+        },
+        {
+            "a": "a1zzzx",
+            "b": "a1zzzz",
+            "key": "a1zzzy"
+        },
+        {
+            "a": "b1E",
+            "b": "b1F",
+            "key": "b1EV"
+        },
+        {
+            "a": "I",
+            "b": "N",
+            "key": "L"
+        },
+        {
+            "a": "a1zl",
+            "b": "a1zt",
+            "key": "a1zp"
+        },
+        {
+            "a": "aq",
+            "b": "ar",
+            "key": "aqV"
+        },
+        {
+            "a": "b1E",
+            "b": "b1F",
+            "key": "b1EV"
+        },
+        {
+            "a": "ay",
+            "b": "az",
+            "key": "ayV"
+        },
+        {
+            "a": "a8",
+            "b": "a9",
+            "key": "a8V"
+        },
+        {
+            "a": "b1Q",
+            "b": "b1R",
+            "key": "b1QV"
+        },
+        {
+            "a": "a10002",
+            "b": "a10004",
+            "key": "a10003"
+        },
+        {
+            "a": "0G",
+            "b": "0V",
+            "key": "0O"
+        },
+        {
+            "a": "b1Y",
+            "b": "b1Z",
+            "key": "b1YV"
+        },
+        {
+            "a": "aG",
+            "b": "aH",
+            "key": "aGV"
+        },
+        {
+            "a": "a1zzzx",
+            "b": "a1zzzz",
+            "key": "a1zzzy"
+        },
+        {
+            "a": "ai",
+            "b": "aj",
+            "key": "aiV"
+        },
+        {
+            "a": "000G",
+            "b": "000V",
+            "key": "000O"
+        },
+        {
+            "a": "a1000V",
+            "b": "a1001",
+            "key": "a1000l"
+        },
+        {
+            "a": "a1008",
+            "b": "a100G",
+            "key": "a100C"
+        },
+        {
+            "a": "b1Y",
+            "b": "b1Z",
+            "key": "b1YV"
+        },
+        {
+            "a": "a100000V",
+            "b": "a100001",
+            "key": "a100000l"
+        },
+        {
+            "a": "a1zzzzzzzx",
+            "b": "a1zzzzzzzz",
+            "key": "a1zzzzzzzy"
+        },
+        {
+            "a": "b1Y",
+            "b": "b1Z",
+            "key": "b1YV"
+        },
+        {
+            "a": "004",
+            "b": "008",
+            "key": "006"
+        },
+        {
+            "a": "000001",
+            "b": "000002",
+            "key": "000001V"
+        },
+        {
+            "a": "a100000V",
+            "b": "a100001",
+            "key": "a100000l"
+        }
+    ],
+    "invalid": [
+        {
+            "a": "a2",
+            "b": "a1"
+        },
+        {
+            "a": "a1",
+            "b": "a1"
+        },
+        {
+            "a": "b",
+            "b": "a"
+        },
+        {
+            "a": "a10",
+            "b": "a1"
+        }
+    ],
+    "order": [
+        {
+            "items": [
+                {
+                    "id": "1",
+                    "sort_key": "a"
+                },
+                {
+                    "id": "2",
+                    "sort_key": "B"
+                },
+                {
+                    "id": "3",
+                    "sort_key": "9"
+                }
+            ],
+            "sorted_ids": [
+                "3",
+                "2",
+                "1"
+            ]
+        },
+        {
+            "items": [
+                {
+                    "id": "b",
+                    "sort_key": "V"
+                },
+                {
+                    "id": "a",
+                    "sort_key": "V"
+                }
+            ],
+            "sorted_ids": [
+                "a",
+                "b"
+            ]
+        },
+        {
+            "items": [
+                {
+                    "id": "x",
+                    "sort_key": "a1V"
+                },
+                {
+                    "id": "y",
+                    "sort_key": "a1"
+                },
+                {
+                    "id": "z",
+                    "sort_key": "a2"
+                },
+                {
+                    "id": "w",
+                    "sort_key": "Zz"
+                },
+                {
+                    "id": "v",
+                    "sort_key": "b11"
+                }
+            ],
+            "sorted_ids": [
+                "w",
+                "y",
+                "x",
+                "z",
+                "v"
+            ]
+        }
+    ]
+}

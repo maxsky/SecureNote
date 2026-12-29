@@ -1,0 +1,132 @@
+name: E2E
+
+# Web 端到端测试：在本地起真实的 Worker（服务端加前端的静态文件），用浏览器把各条流程走一遍；编辑器包的浏览器测试也在这里。
+# 只处理 master：推送到 master，以及目标是 master 的合并请求。dev 分支不触发。
+# 生产从 release 分支部署，release 只快进到 master 上检查都通过的提交，所以不再单独触发。
+# 改什么跑什么（docs/17-testing.md 第 9 节）：这里测的是服务端、前端和共用包连起来的样子，哪一处变了都跑；
+# 根目录的 wrangler.jsonc 和两个部署配置脚本也算，e2e/run.mjs 用它们拼本地实例的配置。各处的 Markdown 不算。
+# 服务端、前端、共用包的单元测试（各自的 test/）也不算，这里不跑它们；编辑器包的 test/fixtures/ 例外，它的浏览器测试要用。
+# 推送和合并请求只跑桌面视口（含编辑器包的浏览器测试）；移动视口在推 release 之前手动跑一次（Actions 页面的「Run workflow」，
+# 或 gh workflow run e2e.yml --ref master），手动跑时两个视口都跑。2026-12-08 定的，为了少用 Actions 的分钟数（D44）。
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/server/**'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'wrangler.jsonc'
+      - 'scripts/deploy-config.mjs'
+      - 'scripts/r2-binding.mjs'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
+      - 'tsconfig.base.json'
+      - '.github/workflows/e2e.yml'
+      - '!apps/server/test/**'
+      - '!apps/web/test/**'
+      - '!packages/*/test/**'
+      - 'packages/editor/test/fixtures/**'
+      - '!**/*.md'
+  # 和 push 的路径一样
+  pull_request:
+    branches: [master]
+    paths:
+      - 'apps/server/**'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'wrangler.jsonc'
+      - 'scripts/deploy-config.mjs'
+      - 'scripts/r2-binding.mjs'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
+      - 'tsconfig.base.json'
+      - '.github/workflows/e2e.yml'
+      - '!apps/server/test/**'
+      - '!apps/web/test/**'
+      - '!packages/*/test/**'
+      - 'packages/editor/test/fixtures/**'
+      - '!**/*.md'
+  # 推 release 之前手动跑：两个视口都跑
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 桌面和移动是各自按顺序走的两条流程，拆成两个任务、各用一台机器同时跑。放在同一台 2 核的机器上时，
+  # 两套浏览器和本地实例抢 CPU，每条用例都比本机慢三倍左右，光 Playwright 就要 12.8 分钟（2026-11-29）
+  e2e:
+    name: 端到端（${{ matrix.label }}）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # 一边失败不取消另一边，一次运行就能看到两边的结果
+      fail-fast: false
+      # 推送和合并请求只有桌面；手动运行时加上移动
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[{"project":"desktop","label":"桌面，含编辑器包"},{"project":"mobile","label":"移动"}]' || '[{"project":"desktop","label":"桌面，含编辑器包"}]') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Node 25 起不再自带 Corepack：先用 npm 装上它，再由它按 package.json 的 packageManager 装对应版本的 Yarn
+      - name: 安装 Corepack 并启用 Yarn
+        run: |
+          # 版本钉死：@latest 不受锁文件和「发布满 1 天」的约束（2026-12-08 安全自查），和其它依赖一起定期查新版本
+          npm install --global corepack@0.37.0
+          corepack enable
+          yarn --version
+
+      # Yarn 的下载缓存（全局缓存目录），按 yarn.lock 存，几个工作流共用同一个（键相同）：锁文件没变时不用再从 npm 下载。
+      # 不设 restore-keys：锁文件变了就整个重新下载一次，缓存里不会越积越多旧版本的包
+      - name: 找到 Yarn 的缓存目录
+        id: yarn-cache-dir
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+      - name: 安装依赖
+        run: yarn install --immutable
+
+      - name: 安装浏览器
+        run: yarn workspace @securenote/web run playwright install --with-deps chromium
+
+      # 端到端测试在本地起真实的 Worker，需要两个部署机密。这里每次生成一组随机值，用完即弃
+      - name: 生成本地机密
+        run: |
+          node -e "const c=require('node:crypto');require('node:fs').writeFileSync('.dev.vars','INSTANCE_SECRET='+c.randomBytes(48).toString('base64url')+'\nSETUP_TOKEN='+c.randomBytes(24).toString('base64url')+'\n')"
+
+      # 放在桌面这边：推送时只跑桌面
+      - name: 编辑器包的浏览器测试
+        if: matrix.project == 'desktop'
+        run: yarn workspace @securenote/editor run e2e
+
+      # 只跑这个视口，e2e/run.mjs 也只起这个视口用的实例
+      - name: 端到端测试
+        run: yarn e2e --project=${{ matrix.project }}
+
+      # 失败时把截图、页面快照和本地 Worker 的日志留下来，否则只有一行报错，无从判断当时页面上是什么样子
+      - name: 保留失败现场
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results-${{ matrix.project }}
+          path: |
+            apps/web/e2e/.results
+            packages/editor/e2e/.results
+          if-no-files-found: ignore
+          # .results 是点开头的目录，upload-artifact 默认跳过隐藏文件，不加这一项什么都传不上去
+          include-hidden-files: true
+          retention-days: 7

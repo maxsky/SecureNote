@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 无障碍探针（M9 验证时写的，M11 阶段 7 的集成测试用）：两个没有声明为辅助工具的服务、一个声明为辅助工具的（isAccessibilityTool），用 adb 开 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="@string/app_name" android:allowBackup="false">
+        <service
+            android:name=".ProbeService"
+            android:exported="true"
+            android:label="@string/probe_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/probe" />
+        </service>
+        <service
+            android:name=".SecondProbeService"
+            android:exported="true"
+            android:label="@string/second_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/probe" />
+        </service>
+        <service
+            android:name=".ToolProbeService"
+            android:exported="true"
+            android:label="@string/tool_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/probe_tool" />
+        </service>
+    </application>
+</manifest>

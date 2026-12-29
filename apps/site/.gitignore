@@ -1,0 +1,5 @@
+# nuxt generate 在 macOS、Linux 上建的符号链接（指向 .output/public）：链接本身不是目录，根目录的 dist/ 管不到
+/dist
+
+# scripts/screenshots.mjs 拍的截图，看排版用
+.screenshots/

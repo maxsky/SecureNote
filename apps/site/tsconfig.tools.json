@@ -1,0 +1,13 @@
+{
+    // 构建脚本的类型检查。它们跑在 Node 里，不经过 Nuxt。
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "types": ["node"],
+        "allowJs": true,
+        "checkJs": true,
+        // scripts/lib/head.mjs 带着 .ts 后缀导入 app/texts 下的文案（Node 直接运行它们）
+        "allowImportingTsExtensions": true
+    },
+    "include": ["scripts"]
+}

@@ -1,0 +1,100 @@
+name: securenote
+description: SecureNote 的 App（Flutter，M10 先做 Android）。设计见 docs/15-mobile-client.md。
+publish_to: none
+# 正式发布前再定版本号的规则（docs/15-mobile-client.md 第 9 节）
+version: 1.1.0+12
+
+environment:
+  sdk: ^3.14.0
+
+# App 和 packages/ 下的本地包放在同一个 pub 工作区里，共用一份 pubspec.lock
+workspace:
+  - packages/sn_api
+  - packages/sn_crypto
+  - packages/sn_device
+  - packages/sn_store
+
+dependencies:
+  # 验证码器的图标包（zip、tgz）在本机解开（M13 阶段 7，docs/15-mobile-client.md 第 6.10 节）
+  archive: ^4.7.1
+  # 时间可以在测试里快进（fake_async 认它），编辑页的保存计时用
+  clock: ^1.1.3
+  crypto: ^3.0.8
+  cupertino_icons: ^2.0.0
+  cupertino_ui: ^1.1.8
+  device_info_plus: ^13.3.0
+  dio: ^5.11.1
+  drift: ^2.36.0
+  file_picker: ^13.6.3
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  flutter_slidable: ^5.2.0
+  # 验证码器的图标（SVG）。不执行脚本、不取外部资源（15 第 6.10 节）
+  flutter_svg: ^2.6.0
+  go_router: ^18.2.1
+  image_picker: ^1.2.4
+  intl: any
+  local_auth: ^3.0.4
+  local_auth_android: ^2.4.0
+  lucide_icons_flutter: ^4.0.5
+  # 验证码器碰密钥的部分（M13，docs/20-otp-authenticator-plan.md 第 5.1 节）：独立仓库，钉提交。构建时用 Rust 编译，
+  # 要装 rustup 和它 rust-toolchain.toml 里的工具链（docs/15-mobile-client.md 第 2.2 节）。本机同时改两边时，在 apps/mobile 放一个
+  # 不入库的 pubspec_overrides.yaml 指向本地目录，提交前删掉再 flutter pub get，锁文件里不能留本地路径
+  otpward:
+    git:
+      url: https://github.com/maxsky/OTPWard.git
+      ref: 35a98bfe8c1230a5c0795ea8aa186112a579fa43
+      path: dart
+  path_provider: ^2.1.7
+  riverpod_annotation: ^4.0.8
+  share_plus: ^13.3.1
+  sn_api:
+    path: packages/sn_api
+  sn_crypto:
+    path: packages/sn_crypto
+  sn_device:
+    path: packages/sn_device
+  sn_store:
+    path: packages/sn_store
+  url_launcher: ^6.3.3
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  workmanager: ^0.10.10
+
+dev_dependencies:
+  build_runner: ^2.17.2
+  fake_async: ^1.3.3
+  # 集成测试里用 libc 的 open() 给 OTPWard 文件描述符、把二维码当成相机画面扫（integration_test/otp_move_test.dart）
+  ffi: ^2.2.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  riverpod_generator: ^4.0.10
+  # 部件测试里换掉「打开网址」（test/support/fake_url_launcher.dart）
+  url_launcher_platform_interface: ^2.3.2
+
+flutter:
+  # 界面语言的生成（l10n.yaml）
+  generate: true
+  uses-material-design: false
+  assets:
+    # 编辑器的 WebView 离线包：packages/editor/webview 的构建产物，不入库，用根目录的 `yarn build:mobile-editor` 生成
+    - assets/editor/
+    - assets/editor/assets/
+    # Flutter 收不到的第三方许可声明（Maven 库、SQLite3MultipleCiphers），core/licenses/app_licenses.dart 登记
+    - assets/licenses/
+    # 列表里的图标，packages/shared/brand/items 的副本
+    - assets/items/
+
+# 本地库用 SQLite3MultipleCiphers 的构建（整库加密，docs/15-mobile-client.md 第 4.2 节）。
+# 这一项只在工作区的根（也就是这里）生效：App 的构建和 packages/ 下各包的 dart test 都读这里
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

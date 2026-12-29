@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // 客户端跑在浏览器里，需要 fetch、Request、Response 的类型
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "types": ["node"]
+    },
+    "include": ["src", "test", "vitest.config.ts"]
+}

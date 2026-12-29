@@ -1,0 +1,387 @@
+{
+    "description": "附件内容分块加密的测试向量：不足一块、恰好整块、多块。规范见 docs/06-crypto-spec.md 第 5.3、8 节。TypeScript 和 Dart 的测试读同一份文件。",
+    "provenance": "由 packages/crypto/scripts/generate-vectors.ts 用 Web 端的实现（libsodium-wrappers-sumo 加 WebCrypto）生成。M6 阶段 1 入库的这一版另用一个与它无关的 Go 程序（golang.org/x/crypto 的 chacha20poly1305、argon2、hkdf，信封、Base32 和分块按规范另写一遍）逐条核对一致；那个程序是一次性的验证代码，不入库，重新生成向量后需要再核对。密钥、nonce、盐都由固定标签的 SHA-256 得出，只是测试数据。",
+    "conventions": {
+        "encoding": "*_hex 是小写十六进制；*_sha256_hex 是对应字节的 SHA-256。长度和偏移的单位都是字节",
+        "plaintext_source": "plaintext_source = inline：明文和密文整段写在 plaintext_hex、ciphertext_hex 里。plaintext_source = pattern：明文太大，按 plaintext_pattern.rule 生成 plain_size 个字节（生成后先与 plaintext_sha256_hex 核对），密文只给 SHA-256，此时 plaintext_hex 和各处的 ciphertext_hex 是 null",
+        "ciphertext": "整个文件的密文是各密文分块按序号直接拼接。chunks 里每一块的 ciphertext（或它的 SHA-256）是「密文 ‖ 16 字节标签」，tag_hex 是其中最后 16 字节",
+        "chunk": "每一块：密钥是 dek_hex，nonce 是 nonce_hex，附加认证数据是 aad_utf8 的 UTF-8 字节，明文是整个明文里从 plain_offset 起的 plain_length 个字节。nonce_hex 和 aad_utf8 应当由实现自己按 format 里的规则算出来，再与向量比较",
+        "size_cases": "size_cases：明文长度 plain_size 对应的分块数 chunk_count 和密文总长度 cipher_size，两个方向都应当能换算",
+        "invalid_cipher_sizes": "invalid_cipher_sizes：不可能来自合法加密结果的密文长度，换算明文长度和整体解密时都必须拒绝"
+    },
+    "format": {
+        "chunk_plain_bytes": 1048576,
+        "chunk_cipher_bytes": 1048592,
+        "tag_bytes": 16,
+        "nonce_prefix_bytes": 19,
+        "cipher": "XChaCha20-Poly1305（IETF），每块独立加密，密文分块直接拼接，没有文件头",
+        "nonce": "nonce（24 字节）= nonce 前缀（19 字节）‖ 块序号（4 字节，大端）‖ 末块标志（1 字节，末块为 1，否则为 0）",
+        "aad_template": "securenote/v1|chunk|<instance_id>|<attachment_id>|<index>|<last_flag>",
+        "aad_fields": "index 是从 0 开始的块序号，写成不带前导零的十进制；last_flag 是 \"1\"（末块）或 \"0\"",
+        "splitting": "明文每 1048576 字节一块，末块可以更短。0 字节的文件是 1 个空的末块（密文只有 16 字节的标签）；其它文件的末块至少 1 字节：明文恰好是整数个 1 MiB 时，最后那个满块就是末块，后面不再跟空块"
+    },
+    "plaintext_pattern": {
+        "rule": "pattern-v1：第 i 个字节（i 从 0 数）= (i + floor(i / 251)) mod 256",
+        "first_512_bytes_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f8f9fafbfcfdfeff0001"
+    },
+    "size_cases": [
+        {
+            "plain_size": 0,
+            "note": "空文件",
+            "chunk_count": 1,
+            "cipher_size": 16
+        },
+        {
+            "plain_size": 1,
+            "note": "1 字节",
+            "chunk_count": 1,
+            "cipher_size": 17
+        },
+        {
+            "plain_size": 1048575,
+            "note": "比一整块少 1 字节",
+            "chunk_count": 1,
+            "cipher_size": 1048591
+        },
+        {
+            "plain_size": 1048576,
+            "note": "恰好一整块",
+            "chunk_count": 1,
+            "cipher_size": 1048592
+        },
+        {
+            "plain_size": 1048577,
+            "note": "比一整块多 1 字节",
+            "chunk_count": 2,
+            "cipher_size": 1048609
+        },
+        {
+            "plain_size": 2097152,
+            "note": "恰好两整块",
+            "chunk_count": 2,
+            "cipher_size": 2097184
+        },
+        {
+            "plain_size": 8388608,
+            "note": "8 MiB：密文正好是一个 R2 上传分片（8,388,736 字节）",
+            "chunk_count": 8,
+            "cipher_size": 8388736
+        },
+        {
+            "plain_size": 5368709243,
+            "note": "5 GiB + 123 字节：超过 32 位整数",
+            "chunk_count": 5121,
+            "cipher_size": 5368791179
+        }
+    ],
+    "invalid_cipher_sizes": [
+        {
+            "cipher_size": 0,
+            "note": "连一个标签都没有"
+        },
+        {
+            "cipher_size": 15,
+            "note": "比一个标签还短"
+        },
+        {
+            "cipher_size": 1048593,
+            "note": "一整块后面多出 1 字节：末块不足一个标签"
+        },
+        {
+            "cipher_size": 1048607,
+            "note": "一整块后面多出 15 字节：末块不足一个标签"
+        },
+        {
+            "cipher_size": 1048608,
+            "note": "一整块后面跟着一个空的末块：不是合法的分法"
+        },
+        {
+            "cipher_size": 2097200,
+            "note": "两整块后面跟着一个空的末块：不是合法的分法"
+        }
+    ],
+    "vectors": [
+        {
+            "name": "empty-file",
+            "note": "0 字节的文件：1 个空的末块，密文只有 16 字节的标签",
+            "dek_hex": "78bc46f7840a10d6d8b6767f1d5f3117b54be71b0b7c8ed85aa394e1d5874000",
+            "nonce_prefix_hex": "94b95c060432b902184be360a00e2165a72ad6",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "plaintext_source": "inline",
+            "plain_size": 0,
+            "plaintext_hex": "",
+            "plaintext_sha256_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "chunk_count": 1,
+            "cipher_size": 16,
+            "ciphertext_hex": "6a2d62710b64be50e85835b42e4c49a1",
+            "ciphertext_sha256_hex": "8bb0571e25b373bd5d93d52c10285f0cd0d9a8d838a63ea1be03fb1cf9d8d3c6",
+            "chunks": [
+                {
+                    "index": 0,
+                    "is_last": true,
+                    "nonce_hex": "94b95c060432b902184be360a00e2165a72ad60000000001",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+                    "plain_offset": 0,
+                    "plain_length": 0,
+                    "cipher_offset": 0,
+                    "cipher_length": 16,
+                    "ciphertext_hex": "6a2d62710b64be50e85835b42e4c49a1",
+                    "ciphertext_sha256_hex": "8bb0571e25b373bd5d93d52c10285f0cd0d9a8d838a63ea1be03fb1cf9d8d3c6",
+                    "tag_hex": "6a2d62710b64be50e85835b42e4c49a1"
+                }
+            ]
+        },
+        {
+            "name": "small-inline",
+            "note": "不足一块的小文件，明文和密文都完整给出",
+            "dek_hex": "e6cce287d84aa3b1466ee7985c04e55bff7fd65ed141afb7353b887873d60451",
+            "nonce_prefix_hex": "9ccd37a626c33452f2cda0a8435d5a0ca01d39",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "plaintext_source": "inline",
+            "plain_size": 57,
+            "plaintext_hex": "5365637572654e6f746520e99984e4bbb6e58886e59d97e79a84e6b58be8af95e695b0e68daeefbc9ae4b88de8b6b3e4b880e59d97e380820a",
+            "plaintext_sha256_hex": "2b7d16f8ee3e98b153e6df25a423baea379c27bf90054e9f76965f1f9b4af68f",
+            "chunk_count": 1,
+            "cipher_size": 73,
+            "ciphertext_hex": "664c094cb1d5ed6e6ad39dcc6a6026bd812e63b0855b9e46e65239067e5d9e709e355ba95fd4b68cf87f26054c0e31df594c35970977b1f4915a95f4acb734608b99f5559aa3dc7cb4",
+            "ciphertext_sha256_hex": "17b3ec7b045c7e42cb237c4175d33b1e88757705b198337d42e822d5fa4c14d6",
+            "chunks": [
+                {
+                    "index": 0,
+                    "is_last": true,
+                    "nonce_hex": "9ccd37a626c33452f2cda0a8435d5a0ca01d390000000001",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+                    "plain_offset": 0,
+                    "plain_length": 57,
+                    "cipher_offset": 0,
+                    "cipher_length": 73,
+                    "ciphertext_hex": "664c094cb1d5ed6e6ad39dcc6a6026bd812e63b0855b9e46e65239067e5d9e709e355ba95fd4b68cf87f26054c0e31df594c35970977b1f4915a95f4acb734608b99f5559aa3dc7cb4",
+                    "ciphertext_sha256_hex": "17b3ec7b045c7e42cb237c4175d33b1e88757705b198337d42e822d5fa4c14d6",
+                    "tag_hex": "5a95f4acb734608b99f5559aa3dc7cb4"
+                }
+            ]
+        },
+        {
+            "name": "under-one-chunk",
+            "note": "不足一块：1,000,000 字节",
+            "dek_hex": "506ad25e1f7c88f8439747116ea0d27e930437e59af56dbb125801d113a087f6",
+            "nonce_prefix_hex": "4353989f410cb7e1e7b77337d0d2134b00149e",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "plaintext_source": "pattern",
+            "plain_size": 1000000,
+            "plaintext_hex": null,
+            "plaintext_sha256_hex": "1ae79cc1d34cfd15f140057d43b43c6f6eb5ed2c354019ec0a348547081f04b5",
+            "chunk_count": 1,
+            "cipher_size": 1000016,
+            "ciphertext_hex": null,
+            "ciphertext_sha256_hex": "6bfaa2811d8b9fb60ccad285212fe340e9835f280c55f8bf6a2d0987ed20dde8",
+            "chunks": [
+                {
+                    "index": 0,
+                    "is_last": true,
+                    "nonce_hex": "4353989f410cb7e1e7b77337d0d2134b00149e0000000001",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+                    "plain_offset": 0,
+                    "plain_length": 1000000,
+                    "cipher_offset": 0,
+                    "cipher_length": 1000016,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "6bfaa2811d8b9fb60ccad285212fe340e9835f280c55f8bf6a2d0987ed20dde8",
+                    "tag_hex": "526615edbd4ff49ab1c16e53934f0d39"
+                }
+            ]
+        },
+        {
+            "name": "exactly-one-chunk",
+            "note": "恰好一整块：1,048,576 字节。只有 1 块，它就是末块，后面没有空块",
+            "dek_hex": "6903661ed160f257596045c61be04a300877deb2d4f25414a04cb9dbda4dda09",
+            "nonce_prefix_hex": "aab63ca6e83fb5ab1a0c018c4bf175ab0e6dcb",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "plaintext_source": "pattern",
+            "plain_size": 1048576,
+            "plaintext_hex": null,
+            "plaintext_sha256_hex": "3d8f68abd09958dc554344f1abc34e6194950810c972c0c173f1a34587157ac0",
+            "chunk_count": 1,
+            "cipher_size": 1048592,
+            "ciphertext_hex": null,
+            "ciphertext_sha256_hex": "b6f71460741be91edafb5f5d6747679e7fb6c5f374624d2b0435d61477ab154a",
+            "chunks": [
+                {
+                    "index": 0,
+                    "is_last": true,
+                    "nonce_hex": "aab63ca6e83fb5ab1a0c018c4bf175ab0e6dcb0000000001",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+                    "plain_offset": 0,
+                    "plain_length": 1048576,
+                    "cipher_offset": 0,
+                    "cipher_length": 1048592,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "b6f71460741be91edafb5f5d6747679e7fb6c5f374624d2b0435d61477ab154a",
+                    "tag_hex": "44e5d0bcba27261c98a186d811c4b22e"
+                }
+            ]
+        },
+        {
+            "name": "one-chunk-plus-one-byte",
+            "note": "比一整块多 1 字节：2 块，末块只有 1 字节",
+            "dek_hex": "0e071be4d2f71f5b3d2ef280dfea6e38a630e4104d6d602e7503796c1a080c8d",
+            "nonce_prefix_hex": "f29c5352391fa61e8ed373793718cfb784d243",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "plaintext_source": "pattern",
+            "plain_size": 1048577,
+            "plaintext_hex": null,
+            "plaintext_sha256_hex": "01dd280b4691cdf201b232d2b8787369dc5b49212e39360c311716ee40991319",
+            "chunk_count": 2,
+            "cipher_size": 1048609,
+            "ciphertext_hex": null,
+            "ciphertext_sha256_hex": "fd27a35310a70d50adad5aac4808e6c57db02d2016c7054e24cd57abbce95685",
+            "chunks": [
+                {
+                    "index": 0,
+                    "is_last": false,
+                    "nonce_hex": "f29c5352391fa61e8ed373793718cfb784d2430000000000",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|0",
+                    "plain_offset": 0,
+                    "plain_length": 1048576,
+                    "cipher_offset": 0,
+                    "cipher_length": 1048592,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "1fb8021758c44672809f9afb00dd325c569700c9c8fbb410dc286cab0c23f4be",
+                    "tag_hex": "6a1a9a9f3060f2e6417ecafdbae790d8"
+                },
+                {
+                    "index": 1,
+                    "is_last": true,
+                    "nonce_hex": "f29c5352391fa61e8ed373793718cfb784d2430000000101",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|1|1",
+                    "plain_offset": 1048576,
+                    "plain_length": 1,
+                    "cipher_offset": 1048592,
+                    "cipher_length": 17,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "35cca7bc909242aef0ddd7ae0c49dafb4af122bfdb1d9fdfa6b8eedaa81a8cb9",
+                    "tag_hex": "c44e007b34f2482382fc2d15eb1770d6"
+                }
+            ]
+        },
+        {
+            "name": "exactly-two-chunks",
+            "note": "恰好两整块：2,097,152 字节。2 块，第 2 块是末块",
+            "dek_hex": "927b8d14ab8942c43968f82983cb7f48ac1d97b993ec22ac3a4401f640ad3a7f",
+            "nonce_prefix_hex": "5b3a158330f76782c2e43e97da8ca8324e285d",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "plaintext_source": "pattern",
+            "plain_size": 2097152,
+            "plaintext_hex": null,
+            "plaintext_sha256_hex": "0f21572ad38c829b16180b08ef46d976f2bc9534cd714404c04e57a1f19ab35c",
+            "chunk_count": 2,
+            "cipher_size": 2097184,
+            "ciphertext_hex": null,
+            "ciphertext_sha256_hex": "4f23760cdd6990d3f6a84814f6ea08aeae39a934d98fedc188e9423441e2921a",
+            "chunks": [
+                {
+                    "index": 0,
+                    "is_last": false,
+                    "nonce_hex": "5b3a158330f76782c2e43e97da8ca8324e285d0000000000",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|0",
+                    "plain_offset": 0,
+                    "plain_length": 1048576,
+                    "cipher_offset": 0,
+                    "cipher_length": 1048592,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "65e69777c1107a7bdc8c25b04450bc33db7ac1bd0c5c00dcbb15db3f219eac46",
+                    "tag_hex": "f157d4b6f483dcd3a6da09022cf66b97"
+                },
+                {
+                    "index": 1,
+                    "is_last": true,
+                    "nonce_hex": "5b3a158330f76782c2e43e97da8ca8324e285d0000000101",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|1|1",
+                    "plain_offset": 1048576,
+                    "plain_length": 1048576,
+                    "cipher_offset": 1048592,
+                    "cipher_length": 1048592,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "3fdb4852817ce5cd7ab99e7abcc2a98e5fd9e21c80c97414abe9ac6d31e148a8",
+                    "tag_hex": "cdf733d6dbeae0800a9244cc3ec682b8"
+                }
+            ]
+        },
+        {
+            "name": "multi-chunk",
+            "note": "多块：3,158,073 字节（3 MiB + 12,345），共 4 块",
+            "dek_hex": "f7a4a3b9c9eb2473beccfc2058ed4992ca7f54ec7af0305ae4372c7346166058",
+            "nonce_prefix_hex": "bf3fd219fcc4e47065f1025fcc059f95110da3",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "plaintext_source": "pattern",
+            "plain_size": 3158073,
+            "plaintext_hex": null,
+            "plaintext_sha256_hex": "7c5eb848287b03194bea7248132d557162d41635f34fa7cd9683cca1877e5b70",
+            "chunk_count": 4,
+            "cipher_size": 3158137,
+            "ciphertext_hex": null,
+            "ciphertext_sha256_hex": "8545ab0b8b33eefbfb81e58060ac41c944e8b59bbd558996959361e71bd98761",
+            "chunks": [
+                {
+                    "index": 0,
+                    "is_last": false,
+                    "nonce_hex": "bf3fd219fcc4e47065f1025fcc059f95110da30000000000",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|0",
+                    "plain_offset": 0,
+                    "plain_length": 1048576,
+                    "cipher_offset": 0,
+                    "cipher_length": 1048592,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "e37ef76dfa47d8b1490a786ed433f7df4a50e53833be797203e688fc2d29d5ef",
+                    "tag_hex": "08438fe38fb80ae11545668c0c35cc8c"
+                },
+                {
+                    "index": 1,
+                    "is_last": false,
+                    "nonce_hex": "bf3fd219fcc4e47065f1025fcc059f95110da30000000100",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|1|0",
+                    "plain_offset": 1048576,
+                    "plain_length": 1048576,
+                    "cipher_offset": 1048592,
+                    "cipher_length": 1048592,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "7a2ffb969f966ec07945a344afef8bc9a967680f69830332aeebebfe93643c17",
+                    "tag_hex": "74a7eb472415c195f426926ff2d425db"
+                },
+                {
+                    "index": 2,
+                    "is_last": false,
+                    "nonce_hex": "bf3fd219fcc4e47065f1025fcc059f95110da30000000200",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|2|0",
+                    "plain_offset": 2097152,
+                    "plain_length": 1048576,
+                    "cipher_offset": 2097184,
+                    "cipher_length": 1048592,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "1c34834500b431ba2ca458bba2385fd63f99df28064cba8a0cb66676e6e09747",
+                    "tag_hex": "989a50c1d20894a86fa5bdae6a2356cb"
+                },
+                {
+                    "index": 3,
+                    "is_last": true,
+                    "nonce_hex": "bf3fd219fcc4e47065f1025fcc059f95110da30000000301",
+                    "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|3|1",
+                    "plain_offset": 3145728,
+                    "plain_length": 12345,
+                    "cipher_offset": 3145776,
+                    "cipher_length": 12361,
+                    "ciphertext_hex": null,
+                    "ciphertext_sha256_hex": "8ffc374e8fa08b684967229472ec5d904b142cc9367d611e7f091bdca6b34206",
+                    "tag_hex": "2e9b6ba3db045a7fd43dfae65c2243f4"
+                }
+            ]
+        }
+    ]
+}

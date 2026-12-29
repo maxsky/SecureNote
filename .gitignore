@@ -1,0 +1,59 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 验证原型：一次性的试验代码，结论写进 docs，代码不入库
+spikes/
+
+# 助手的本地状态（并行任务的工作树等）
+.claude/
+# 助手的进度记录：每台机器各自的，换账号、重启后从这里接着做，不入库
+.agent-progress/
+
+# 依赖
+node_modules/
+
+# 本机同时改 OTPWard 时指向本地目录的覆盖文件（15 第 2.2 节），锁文件里不能留本地路径
+apps/mobile/pubspec_overrides.yaml
+
+# Yarn 4（使用全局缓存，不提交 .yarn 下的缓存与状态）
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# 构建产物
+dist/
+# nuxt generate 在 macOS、Linux 上建的符号链接（指向 .output/public）：链接本身不是目录，上一行管不到
+/apps/web/dist
+.output/
+.nuxt/
+.nitro/
+.cache/
+
+# Cloudflare
+.wrangler/
+# 端到端测试临时生成的配置，跑完会删掉
+wrangler.e2e*.jsonc
+wrangler.mobile-test.jsonc
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# 环境变量
+.env
+.env.*
+!.env.example
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db
+
+# 部署（scripts/deploy.mjs）、本地运行（scripts/dev.mjs）在 wrangler.jsonc 上叠加部署配置、R2 绑定之后写出的配置
+.wrangler.deploy.json
+.wrangler.dev.json

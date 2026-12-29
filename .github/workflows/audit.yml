@@ -1,0 +1,75 @@
+name: Audit
+
+# 每周的依赖扫描（docs/17-testing.md 第 7 节，2026-12-08 安全自查加的）。server.yml、web.yml、site.yml 里的扫描只在对应的
+# 路径改了时才跑，锁文件里已有的包新出了公告时，没人改代码就发现不了；App 的 pub 依赖和链进 App 的 Rust 包平时也不扫。
+# 这里每周一跑一次全部：npm 依赖高危及以上失败（命令和那三个工作流一样）；pub 依赖、App 钉的 OTPWard 提交的 Cargo.lock
+# 用 OSV 查，有公告就失败。也可以在 Actions 页面手动运行。
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: 依赖扫描：npm（全部工作区）/ pub、Rust（OSV）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: 安装 Corepack 并启用 Yarn
+        run: |
+          # 版本钉死：@latest 不受锁文件和「发布满 1 天」的约束，和其它依赖一起定期查新版本
+          npm install --global corepack@0.37.0
+          corepack enable
+          yarn --version
+
+      - name: 找到 Yarn 的缓存目录
+        id: yarn-cache-dir
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+      # 只装、不跑第三方包的安装脚本也够扫描用
+      - name: 安装依赖
+        run: yarn install --immutable --mode=skip-build
+
+      - name: npm 依赖（服务端和根目录）
+        run: yarn workspaces foreach --all --include . --include apps/server npm audit --recursive --severity high
+
+      - name: npm 依赖（前端和共用包）
+        if: ${{ !cancelled() }}
+        run: yarn workspaces foreach --all --include apps/web --include 'packages/*' npm audit --recursive --severity high
+
+      - name: npm 依赖（官网）
+        if: ${{ !cancelled() }}
+        run: yarn workspace @securenote/site npm audit --recursive --severity high
+
+      - name: pub 依赖（OSV）
+        if: ${{ !cancelled() }}
+        run: node scripts/deps/pub-advisories.mjs apps/mobile/pubspec.lock
+
+      # App 的 Android 依赖（Gradle 引进来的 Maven 库）：读 tool/licenses.py 生成的坐标清单，CI 里不用装 Gradle
+      - name: Maven 依赖（App，OSV）
+        if: ${{ !cancelled() }}
+        run: node scripts/deps/maven-advisories.mjs apps/mobile/android/release-dependencies.txt
+
+      # OTPWard 的 Rust 包：按 pubspec.lock 钉的提交从 GitHub 取 Cargo.lock。带上 Actions 自带的令牌，
+      # 免得和别的运行器共用不带令牌时的请求次数
+      - name: Rust 依赖（OTPWard，OSV）
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/deps/cargo-advisories.mjs --lock apps/mobile/pubspec.lock

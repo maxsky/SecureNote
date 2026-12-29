@@ -1,0 +1,21 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // 转换器在浏览器、Web Worker 和 Node 里都要能跑；编辑器和渲染器只在浏览器里跑
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        // vite/client：样式文件的 import、import.meta.url 上的 Worker 写法
+        "types": ["node", "vite/client"]
+    },
+    "include": [
+        "src",
+        "test",
+        "demo",
+        "webview",
+        "reader",
+        "drawing",
+        "build",
+        "e2e",
+        "vitest.config.ts",
+        "playwright.config.ts"
+    ]
+}

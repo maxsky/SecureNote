@@ -1,0 +1,401 @@
+{
+    "description": "接收分享时由纯文字和附件拼成的 Markdown 笔记（M12 阶段 6，docs/15-mobile-client.md 第 5.10 节）。编辑器包的 composeNote（packages/editor/src/convert/compose.ts，format 为 markdown）和 App 在系统 WebView 用不了时的 Dart 版（apps/mobile/lib/domain/receive/markdown_compose.dart）读同一份文件，Markdown 源码、摘要、附件 id 要一个字都不差。",
+    "provenance": "由 composeNote 生成：SN_UPDATE_VECTORS=1 yarn workspace @securenote/editor vitest run test/compose.test.ts。dartOnly 的几条（识别链接和 linkifyjs 不一样的地方）不重新生成，期望值是 Dart 版的输出；编辑器包的测试只核对它们解析回来是对的。",
+    "conventions": {
+        "text": "分享来的文字，原样显示",
+        "attachments": "准备好的附件（id、文件名、大小、种类），按顺序放在文字后面；没有时省略",
+        "markdown": "Markdown 笔记的源码",
+        "excerpt": "摘要",
+        "attachmentIds": "引用的附件 id，按出现顺序",
+        "links": "正文里的链接：[文字, 地址]"
+    },
+    "cases": [
+        {
+            "name": "空行分段，段内是硬换行，首尾的空白和多余的空行去掉",
+            "text": "\n\n第一行\n第二行\n\n\n  \n第二段\n\n",
+            "markdown": "第一行  \n第二行\n\n第二段",
+            "excerpt": "第一行 第二行 第二段",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "网址、邮箱变成链接，不吞后面的中文标点；不认识的协议不变",
+            "text": "看这篇 https://example.com/a_b?x=1。也可以写信给 me@example.com，javascript:alert(1) 不算",
+            "markdown": "看这篇 [https://example.com/a\\_b?x=1](https://example.com/a_b?x=1)。也可以写信给 [me@example.com](mailto:me@example.com)，javascript:alert(1) 不算",
+            "excerpt": "看这篇 https://example.com/a_b?x=1。也可以写信给 me@example.com，javascript:alert(1) 不算",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "https://example.com/a_b?x=1",
+                    "https://example.com/a_b?x=1"
+                ],
+                [
+                    "me@example.com",
+                    "mailto:me@example.com"
+                ]
+            ]
+        },
+        {
+            "name": "Markdown 的语法原样显示",
+            "text": "# 不是标题\n*不是强调* `不是代码` [不是链接](x) 1. 不是列表\n> 不是引用\n\n- 也不是列表 <b>html</b>",
+            "markdown": "\\# 不是标题  \n\\*不是强调\\* \\`不是代码\\` \\[不是链接\\](x) 1. 不是列表  \n&gt; 不是引用\n\n\\- 也不是列表 &lt;b&gt;html&lt;/b&gt;",
+            "excerpt": "# 不是标题 *不是强调* `不是代码` [不是链接](x) 1. 不是列表 > 不是引用 - 也不是列表 <b>html</b>",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "行首的列表、分隔线、表格、围栏和行内的公式、实体",
+            "text": "1) x\n+ y\n---\n===\n| a | b |\n```js\n~~~\n$5 和 $6\n&amp; &lt; <div>x</div>\n\\ backslash\n2.\n-\n######\n####### 七个",
+            "markdown": "1\\) x  \n\\+ y  \n\\---  \n\\===  \n\\| a | b |  \n\\`\\`\\`js  \n\\~\\~\\~  \n\\$5 和 \\$6  \n&amp;amp; &amp;lt; &lt;div&gt;x&lt;/div&gt;  \n\\\\ backslash  \n2\\.  \n\\-  \n\\######  \n####### 七个",
+            "excerpt": "1) x + y --- === | a | b | ```js ~~~ $5 和 $6 &amp; &lt; <div>x</div> \\ backslash 2. - ###### ####### 七个",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "每段开头的空格和制表符去掉（四个空格开头会变成代码块），段内的缩进留着",
+            "text": "  leading space\n\n    four\n      deeper\n\n\t\ttab\n  x",
+            "markdown": "leading space\n\nfour  \n      deeper\n\ntab  \n  x",
+            "excerpt": "leading space four deeper tab x",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "控制字符换成空格，各种换行统一",
+            "text": "a\u0000b\tc\r\nd\ref\u000bg",
+            "markdown": "a b\tc  \nd  \ne f g",
+            "excerpt": "a b c d e f g",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "行尾的空格留着，后面接硬换行",
+            "text": "line   \nnext",
+            "markdown": "line     \nnext",
+            "excerpt": "line next",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "网址末尾的标点不算，成对的括号算",
+            "text": "见 (https://en.wikipedia.org/wiki/Foo_(bar)) 和 https://a.com/x. 还有 https://a.com/y, 以及 https://a.com/?q=1&r=2! 再看 https://a.com/z?",
+            "markdown": "见 ([https://en.wikipedia.org/wiki/Foo\\_(bar)](https://en.wikipedia.org/wiki/Foo_(bar))) 和 [https://a.com/x](https://a.com/x). 还有 [https://a.com/y](https://a.com/y), 以及 [https://a.com/?q=1&amp;r=2](https://a.com/?q=1&r=2)! 再看 [https://a.com/z](https://a.com/z)?",
+            "excerpt": "见 (https://en.wikipedia.org/wiki/Foo_(bar)) 和 https://a.com/x. 还有 https://a.com/y, 以及 https://a.com/?q=1&r=2! 再看 https://a.com/z?",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "https://en.wikipedia.org/wiki/Foo_(bar)",
+                    "https://en.wikipedia.org/wiki/Foo_(bar)"
+                ],
+                [
+                    "https://a.com/x",
+                    "https://a.com/x"
+                ],
+                [
+                    "https://a.com/y",
+                    "https://a.com/y"
+                ],
+                [
+                    "https://a.com/?q=1&r=2",
+                    "https://a.com/?q=1&r=2"
+                ],
+                [
+                    "https://a.com/z",
+                    "https://a.com/z"
+                ]
+            ]
+        },
+        {
+            "name": "全角括号、直角引号、尖括号、引号里的网址",
+            "text": "（https://a.com/x） 「https://b.com」 <https://c.com> \"https://d.com\"",
+            "markdown": "（[https://a.com/x](https://a.com/x)） 「[https://b.com](https://b.com)」 &lt;[https://c.com](https://c.com)&gt; \"[https://d.com](https://d.com)\"",
+            "excerpt": "（https://a.com/x） 「https://b.com」 <https://c.com> \"https://d.com\"",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "https://a.com/x",
+                    "https://a.com/x"
+                ],
+                [
+                    "https://b.com",
+                    "https://b.com"
+                ],
+                [
+                    "https://c.com",
+                    "https://c.com"
+                ],
+                [
+                    "https://d.com",
+                    "https://d.com"
+                ]
+            ]
+        },
+        {
+            "name": "网址紧跟在汉字后面",
+            "text": "看这篇https://example.com/x 和第二篇http://b.org",
+            "markdown": "看这篇[https://example.com/x](https://example.com/x) 和第二篇[http://b.org](http://b.org)",
+            "excerpt": "看这篇https://example.com/x 和第二篇http://b.org",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "https://example.com/x",
+                    "https://example.com/x"
+                ],
+                [
+                    "http://b.org",
+                    "http://b.org"
+                ]
+            ]
+        },
+        {
+            "name": "大写的网址",
+            "text": "WWW.EXAMPLE.COM/A_B 和 HTTPS://B.COM",
+            "markdown": "[WWW.EXAMPLE.COM/A\\_B](http://WWW.EXAMPLE.COM/A_B) 和 [HTTPS://B.COM](HTTPS://B.COM)",
+            "excerpt": "WWW.EXAMPLE.COM/A_B 和 HTTPS://B.COM",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "WWW.EXAMPLE.COM/A_B",
+                    "http://WWW.EXAMPLE.COM/A_B"
+                ],
+                [
+                    "HTTPS://B.COM",
+                    "HTTPS://B.COM"
+                ]
+            ]
+        },
+        {
+            "name": "网址里不成对的括号：从那里起不算",
+            "text": "https://a.com/x)y 和 https://a.com/(x 和 https://a.com/x.)y 和 https://(x",
+            "markdown": "[https://a.com/x](https://a.com/x))y 和 [https://a.com/](https://a.com/)(x 和 [https://a.com/x](https://a.com/x).)y 和 https://(x",
+            "excerpt": "https://a.com/x)y 和 https://a.com/(x 和 https://a.com/x.)y 和 https://(x",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "https://a.com/x",
+                    "https://a.com/x"
+                ],
+                [
+                    "https://a.com/",
+                    "https://a.com/"
+                ],
+                [
+                    "https://a.com/x",
+                    "https://a.com/x"
+                ]
+            ]
+        },
+        {
+            "name": "www. 开头的网址补上 http://",
+            "text": "访问 www.example.org/path_x 或 www.example.com。",
+            "markdown": "访问 [www.example.org/path\\_x](http://www.example.org/path_x) 或 [www.example.com](http://www.example.com)。",
+            "excerpt": "访问 www.example.org/path_x 或 www.example.com。",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "www.example.org/path_x",
+                    "http://www.example.org/path_x"
+                ],
+                [
+                    "www.example.com",
+                    "http://www.example.com"
+                ]
+            ]
+        },
+        {
+            "name": "各种邮箱",
+            "text": "mailto:a_b@example.com 和 x.y+z@sub.example.co.uk；联系 Team-1@Example.ORG.",
+            "markdown": "[mailto:a\\_b@example.com](mailto:a_b@example.com) 和 [x.y+z@sub.example.co.uk](mailto:x.y+z@sub.example.co.uk)；联系 [Team-1@Example.ORG](mailto:Team-1@Example.ORG).",
+            "excerpt": "mailto:a_b@example.com 和 x.y+z@sub.example.co.uk；联系 Team-1@Example.ORG.",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "mailto:a_b@example.com",
+                    "mailto:a_b@example.com"
+                ],
+                [
+                    "x.y+z@sub.example.co.uk",
+                    "mailto:x.y+z@sub.example.co.uk"
+                ],
+                [
+                    "Team-1@Example.ORG",
+                    "mailto:Team-1@Example.ORG"
+                ]
+            ]
+        },
+        {
+            "name": "网址里的星号、下划线、波浪线、美元符号",
+            "text": "https://a.com/~user/*x*_y_$z 和 https://a.com/#/route?a[0]=1",
+            "markdown": "[https://a.com/\\~user/\\*x\\*\\_y\\_\\$z](https://a.com/~user/*x*_y_$z) 和 [https://a.com/#/route?a\\[0\\]=1](https://a.com/#/route?a[0]=1)",
+            "excerpt": "https://a.com/~user/*x*_y_$z 和 https://a.com/#/route?a[0]=1",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "https://a.com/~user/*x*_y_$z",
+                    "https://a.com/~user/*x*_y_$z"
+                ],
+                [
+                    "https://a.com/#/route?a[0]=1",
+                    "https://a.com/#/route?a[0]=1"
+                ]
+            ]
+        },
+        {
+            "name": "中文、表情和生僻字",
+            "text": "你好😀世界 𠀋𡈽 ＃全角井号 ＞全角大于",
+            "markdown": "你好😀世界 𠀋𡈽 ＃全角井号 ＞全角大于",
+            "excerpt": "你好😀世界 𠀋𡈽 ＃全角井号 ＞全角大于",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "摘要按码点截断，不切开表情",
+            "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "markdown": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "excerpt": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "很多行时摘要取够就停",
+            "text": "第 0 行 line\n第 1 行 line\n第 2 行 line\n第 3 行 line\n第 4 行 line\n第 5 行 line\n第 6 行 line\n第 7 行 line\n第 8 行 line\n第 9 行 line\n第 10 行 line\n第 11 行 line\n第 12 行 line\n第 13 行 line\n第 14 行 line\n第 15 行 line\n第 16 行 line\n第 17 行 line\n第 18 行 line\n第 19 行 line\n第 20 行 line\n第 21 行 line\n第 22 行 line\n第 23 行 line\n第 24 行 line\n第 25 行 line\n第 26 行 line\n第 27 行 line\n第 28 行 line\n第 29 行 line\n第 30 行 line\n第 31 行 line\n第 32 行 line\n第 33 行 line\n第 34 行 line\n第 35 行 line\n第 36 行 line\n第 37 行 line\n第 38 行 line\n第 39 行 line\n第 40 行 line\n第 41 行 line\n第 42 行 line\n第 43 行 line\n第 44 行 line\n第 45 行 line\n第 46 行 line\n第 47 行 line\n第 48 行 line\n第 49 行 line\n第 50 行 line\n第 51 行 line\n第 52 行 line\n第 53 行 line\n第 54 行 line\n第 55 行 line\n第 56 行 line\n第 57 行 line\n第 58 行 line\n第 59 行 line\n第 60 行 line\n第 61 行 line\n第 62 行 line\n第 63 行 line\n第 64 行 line\n第 65 行 line\n第 66 行 line\n第 67 行 line\n第 68 行 line\n第 69 行 line\n第 70 行 line\n第 71 行 line\n第 72 行 line\n第 73 行 line\n第 74 行 line\n第 75 行 line\n第 76 行 line\n第 77 行 line\n第 78 行 line\n第 79 行 line\n第 80 行 line\n第 81 行 line\n第 82 行 line\n第 83 行 line\n第 84 行 line\n第 85 行 line\n第 86 行 line\n第 87 行 line\n第 88 行 line\n第 89 行 line\n第 90 行 line\n第 91 行 line\n第 92 行 line\n第 93 行 line\n第 94 行 line\n第 95 行 line\n第 96 行 line\n第 97 行 line\n第 98 行 line\n第 99 行 line\n第 100 行 line\n第 101 行 line\n第 102 行 line\n第 103 行 line\n第 104 行 line\n第 105 行 line\n第 106 行 line\n第 107 行 line\n第 108 行 line\n第 109 行 line\n第 110 行 line\n第 111 行 line\n第 112 行 line\n第 113 行 line\n第 114 行 line\n第 115 行 line\n第 116 行 line\n第 117 行 line\n第 118 行 line\n第 119 行 line\n第 120 行 line\n第 121 行 line\n第 122 行 line\n第 123 行 line\n第 124 行 line\n第 125 行 line\n第 126 行 line\n第 127 行 line\n第 128 行 line\n第 129 行 line\n第 130 行 line\n第 131 行 line\n第 132 行 line\n第 133 行 line\n第 134 行 line\n第 135 行 line\n第 136 行 line\n第 137 行 line\n第 138 行 line\n第 139 行 line\n第 140 行 line\n第 141 行 line\n第 142 行 line\n第 143 行 line\n第 144 行 line\n第 145 行 line\n第 146 行 line\n第 147 行 line\n第 148 行 line\n第 149 行 line\n第 150 行 line\n第 151 行 line\n第 152 行 line\n第 153 行 line\n第 154 行 line\n第 155 行 line\n第 156 行 line\n第 157 行 line\n第 158 行 line\n第 159 行 line\n第 160 行 line\n第 161 行 line\n第 162 行 line\n第 163 行 line\n第 164 行 line\n第 165 行 line\n第 166 行 line\n第 167 行 line\n第 168 行 line\n第 169 行 line\n第 170 行 line\n第 171 行 line\n第 172 行 line\n第 173 行 line\n第 174 行 line\n第 175 行 line\n第 176 行 line\n第 177 行 line\n第 178 行 line\n第 179 行 line\n第 180 行 line\n第 181 行 line\n第 182 行 line\n第 183 行 line\n第 184 行 line\n第 185 行 line\n第 186 行 line\n第 187 行 line\n第 188 行 line\n第 189 行 line\n第 190 行 line\n第 191 行 line\n第 192 行 line\n第 193 行 line\n第 194 行 line\n第 195 行 line\n第 196 行 line\n第 197 行 line\n第 198 行 line\n第 199 行 line\n第 200 行 line\n第 201 行 line\n第 202 行 line\n第 203 行 line\n第 204 行 line\n第 205 行 line\n第 206 行 line\n第 207 行 line\n第 208 行 line\n第 209 行 line\n第 210 行 line\n第 211 行 line\n第 212 行 line\n第 213 行 line\n第 214 行 line\n第 215 行 line\n第 216 行 line\n第 217 行 line\n第 218 行 line\n第 219 行 line\n第 220 行 line\n第 221 行 line\n第 222 行 line\n第 223 行 line\n第 224 行 line\n第 225 行 line\n第 226 行 line\n第 227 行 line\n第 228 行 line\n第 229 行 line\n第 230 行 line\n第 231 行 line\n第 232 行 line\n第 233 行 line\n第 234 行 line\n第 235 行 line\n第 236 行 line\n第 237 行 line\n第 238 行 line\n第 239 行 line\n第 240 行 line\n第 241 行 line\n第 242 行 line\n第 243 行 line\n第 244 行 line\n第 245 行 line\n第 246 行 line\n第 247 行 line\n第 248 行 line\n第 249 行 line\n第 250 行 line\n第 251 行 line\n第 252 行 line\n第 253 行 line\n第 254 行 line\n第 255 行 line\n第 256 行 line\n第 257 行 line\n第 258 行 line\n第 259 行 line\n第 260 行 line\n第 261 行 line\n第 262 行 line\n第 263 行 line\n第 264 行 line\n第 265 行 line\n第 266 行 line\n第 267 行 line\n第 268 行 line\n第 269 行 line\n第 270 行 line\n第 271 行 line\n第 272 行 line\n第 273 行 line\n第 274 行 line\n第 275 行 line\n第 276 行 line\n第 277 行 line\n第 278 行 line\n第 279 行 line\n第 280 行 line\n第 281 行 line\n第 282 行 line\n第 283 行 line\n第 284 行 line\n第 285 行 line\n第 286 行 line\n第 287 行 line\n第 288 行 line\n第 289 行 line\n第 290 行 line\n第 291 行 line\n第 292 行 line\n第 293 行 line\n第 294 行 line\n第 295 行 line\n第 296 行 line\n第 297 行 line\n第 298 行 line\n第 299 行 line\n第 300 行 line\n第 301 行 line\n第 302 行 line\n第 303 行 line\n第 304 行 line\n第 305 行 line\n第 306 行 line\n第 307 行 line\n第 308 行 line\n第 309 行 line\n第 310 行 line\n第 311 行 line\n第 312 行 line\n第 313 行 line\n第 314 行 line\n第 315 行 line\n第 316 行 line\n第 317 行 line\n第 318 行 line\n第 319 行 line\n第 320 行 line\n第 321 行 line\n第 322 行 line\n第 323 行 line\n第 324 行 line\n第 325 行 line\n第 326 行 line\n第 327 行 line\n第 328 行 line\n第 329 行 line\n第 330 行 line\n第 331 行 line\n第 332 行 line\n第 333 行 line\n第 334 行 line\n第 335 行 line\n第 336 行 line\n第 337 行 line\n第 338 行 line\n第 339 行 line\n第 340 行 line\n第 341 行 line\n第 342 行 line\n第 343 行 line\n第 344 行 line\n第 345 行 line\n第 346 行 line\n第 347 行 line\n第 348 行 line\n第 349 行 line\n第 350 行 line\n第 351 行 line\n第 352 行 line\n第 353 行 line\n第 354 行 line\n第 355 行 line\n第 356 行 line\n第 357 行 line\n第 358 行 line\n第 359 行 line\n第 360 行 line\n第 361 行 line\n第 362 行 line\n第 363 行 line\n第 364 行 line\n第 365 行 line\n第 366 行 line\n第 367 行 line\n第 368 行 line\n第 369 行 line\n第 370 行 line\n第 371 行 line\n第 372 行 line\n第 373 行 line\n第 374 行 line\n第 375 行 line\n第 376 行 line\n第 377 行 line\n第 378 行 line\n第 379 行 line\n第 380 行 line\n第 381 行 line\n第 382 行 line\n第 383 行 line\n第 384 行 line\n第 385 行 line\n第 386 行 line\n第 387 行 line\n第 388 行 line\n第 389 行 line\n第 390 行 line\n第 391 行 line\n第 392 行 line\n第 393 行 line\n第 394 行 line\n第 395 行 line\n第 396 行 line\n第 397 行 line\n第 398 行 line\n第 399 行 line",
+            "markdown": "第 0 行 line  \n第 1 行 line  \n第 2 行 line  \n第 3 行 line  \n第 4 行 line  \n第 5 行 line  \n第 6 行 line  \n第 7 行 line  \n第 8 行 line  \n第 9 行 line  \n第 10 行 line  \n第 11 行 line  \n第 12 行 line  \n第 13 行 line  \n第 14 行 line  \n第 15 行 line  \n第 16 行 line  \n第 17 行 line  \n第 18 行 line  \n第 19 行 line  \n第 20 行 line  \n第 21 行 line  \n第 22 行 line  \n第 23 行 line  \n第 24 行 line  \n第 25 行 line  \n第 26 行 line  \n第 27 行 line  \n第 28 行 line  \n第 29 行 line  \n第 30 行 line  \n第 31 行 line  \n第 32 行 line  \n第 33 行 line  \n第 34 行 line  \n第 35 行 line  \n第 36 行 line  \n第 37 行 line  \n第 38 行 line  \n第 39 行 line  \n第 40 行 line  \n第 41 行 line  \n第 42 行 line  \n第 43 行 line  \n第 44 行 line  \n第 45 行 line  \n第 46 行 line  \n第 47 行 line  \n第 48 行 line  \n第 49 行 line  \n第 50 行 line  \n第 51 行 line  \n第 52 行 line  \n第 53 行 line  \n第 54 行 line  \n第 55 行 line  \n第 56 行 line  \n第 57 行 line  \n第 58 行 line  \n第 59 行 line  \n第 60 行 line  \n第 61 行 line  \n第 62 行 line  \n第 63 行 line  \n第 64 行 line  \n第 65 行 line  \n第 66 行 line  \n第 67 行 line  \n第 68 行 line  \n第 69 行 line  \n第 70 行 line  \n第 71 行 line  \n第 72 行 line  \n第 73 行 line  \n第 74 行 line  \n第 75 行 line  \n第 76 行 line  \n第 77 行 line  \n第 78 行 line  \n第 79 行 line  \n第 80 行 line  \n第 81 行 line  \n第 82 行 line  \n第 83 行 line  \n第 84 行 line  \n第 85 行 line  \n第 86 行 line  \n第 87 行 line  \n第 88 行 line  \n第 89 行 line  \n第 90 行 line  \n第 91 行 line  \n第 92 行 line  \n第 93 行 line  \n第 94 行 line  \n第 95 行 line  \n第 96 行 line  \n第 97 行 line  \n第 98 行 line  \n第 99 行 line  \n第 100 行 line  \n第 101 行 line  \n第 102 行 line  \n第 103 行 line  \n第 104 行 line  \n第 105 行 line  \n第 106 行 line  \n第 107 行 line  \n第 108 行 line  \n第 109 行 line  \n第 110 行 line  \n第 111 行 line  \n第 112 行 line  \n第 113 行 line  \n第 114 行 line  \n第 115 行 line  \n第 116 行 line  \n第 117 行 line  \n第 118 行 line  \n第 119 行 line  \n第 120 行 line  \n第 121 行 line  \n第 122 行 line  \n第 123 行 line  \n第 124 行 line  \n第 125 行 line  \n第 126 行 line  \n第 127 行 line  \n第 128 行 line  \n第 129 行 line  \n第 130 行 line  \n第 131 行 line  \n第 132 行 line  \n第 133 行 line  \n第 134 行 line  \n第 135 行 line  \n第 136 行 line  \n第 137 行 line  \n第 138 行 line  \n第 139 行 line  \n第 140 行 line  \n第 141 行 line  \n第 142 行 line  \n第 143 行 line  \n第 144 行 line  \n第 145 行 line  \n第 146 行 line  \n第 147 行 line  \n第 148 行 line  \n第 149 行 line  \n第 150 行 line  \n第 151 行 line  \n第 152 行 line  \n第 153 行 line  \n第 154 行 line  \n第 155 行 line  \n第 156 行 line  \n第 157 行 line  \n第 158 行 line  \n第 159 行 line  \n第 160 行 line  \n第 161 行 line  \n第 162 行 line  \n第 163 行 line  \n第 164 行 line  \n第 165 行 line  \n第 166 行 line  \n第 167 行 line  \n第 168 行 line  \n第 169 行 line  \n第 170 行 line  \n第 171 行 line  \n第 172 行 line  \n第 173 行 line  \n第 174 行 line  \n第 175 行 line  \n第 176 行 line  \n第 177 行 line  \n第 178 行 line  \n第 179 行 line  \n第 180 行 line  \n第 181 行 line  \n第 182 行 line  \n第 183 行 line  \n第 184 行 line  \n第 185 行 line  \n第 186 行 line  \n第 187 行 line  \n第 188 行 line  \n第 189 行 line  \n第 190 行 line  \n第 191 行 line  \n第 192 行 line  \n第 193 行 line  \n第 194 行 line  \n第 195 行 line  \n第 196 行 line  \n第 197 行 line  \n第 198 行 line  \n第 199 行 line  \n第 200 行 line  \n第 201 行 line  \n第 202 行 line  \n第 203 行 line  \n第 204 行 line  \n第 205 行 line  \n第 206 行 line  \n第 207 行 line  \n第 208 行 line  \n第 209 行 line  \n第 210 行 line  \n第 211 行 line  \n第 212 行 line  \n第 213 行 line  \n第 214 行 line  \n第 215 行 line  \n第 216 行 line  \n第 217 行 line  \n第 218 行 line  \n第 219 行 line  \n第 220 行 line  \n第 221 行 line  \n第 222 行 line  \n第 223 行 line  \n第 224 行 line  \n第 225 行 line  \n第 226 行 line  \n第 227 行 line  \n第 228 行 line  \n第 229 行 line  \n第 230 行 line  \n第 231 行 line  \n第 232 行 line  \n第 233 行 line  \n第 234 行 line  \n第 235 行 line  \n第 236 行 line  \n第 237 行 line  \n第 238 行 line  \n第 239 行 line  \n第 240 行 line  \n第 241 行 line  \n第 242 行 line  \n第 243 行 line  \n第 244 行 line  \n第 245 行 line  \n第 246 行 line  \n第 247 行 line  \n第 248 行 line  \n第 249 行 line  \n第 250 行 line  \n第 251 行 line  \n第 252 行 line  \n第 253 行 line  \n第 254 行 line  \n第 255 行 line  \n第 256 行 line  \n第 257 行 line  \n第 258 行 line  \n第 259 行 line  \n第 260 行 line  \n第 261 行 line  \n第 262 行 line  \n第 263 行 line  \n第 264 行 line  \n第 265 行 line  \n第 266 行 line  \n第 267 行 line  \n第 268 行 line  \n第 269 行 line  \n第 270 行 line  \n第 271 行 line  \n第 272 行 line  \n第 273 行 line  \n第 274 行 line  \n第 275 行 line  \n第 276 行 line  \n第 277 行 line  \n第 278 行 line  \n第 279 行 line  \n第 280 行 line  \n第 281 行 line  \n第 282 行 line  \n第 283 行 line  \n第 284 行 line  \n第 285 行 line  \n第 286 行 line  \n第 287 行 line  \n第 288 行 line  \n第 289 行 line  \n第 290 行 line  \n第 291 行 line  \n第 292 行 line  \n第 293 行 line  \n第 294 行 line  \n第 295 行 line  \n第 296 行 line  \n第 297 行 line  \n第 298 行 line  \n第 299 行 line  \n第 300 行 line  \n第 301 行 line  \n第 302 行 line  \n第 303 行 line  \n第 304 行 line  \n第 305 行 line  \n第 306 行 line  \n第 307 行 line  \n第 308 行 line  \n第 309 行 line  \n第 310 行 line  \n第 311 行 line  \n第 312 行 line  \n第 313 行 line  \n第 314 行 line  \n第 315 行 line  \n第 316 行 line  \n第 317 行 line  \n第 318 行 line  \n第 319 行 line  \n第 320 行 line  \n第 321 行 line  \n第 322 行 line  \n第 323 行 line  \n第 324 行 line  \n第 325 行 line  \n第 326 行 line  \n第 327 行 line  \n第 328 行 line  \n第 329 行 line  \n第 330 行 line  \n第 331 行 line  \n第 332 行 line  \n第 333 行 line  \n第 334 行 line  \n第 335 行 line  \n第 336 行 line  \n第 337 行 line  \n第 338 行 line  \n第 339 行 line  \n第 340 行 line  \n第 341 行 line  \n第 342 行 line  \n第 343 行 line  \n第 344 行 line  \n第 345 行 line  \n第 346 行 line  \n第 347 行 line  \n第 348 行 line  \n第 349 行 line  \n第 350 行 line  \n第 351 行 line  \n第 352 行 line  \n第 353 行 line  \n第 354 行 line  \n第 355 行 line  \n第 356 行 line  \n第 357 行 line  \n第 358 行 line  \n第 359 行 line  \n第 360 行 line  \n第 361 行 line  \n第 362 行 line  \n第 363 行 line  \n第 364 行 line  \n第 365 行 line  \n第 366 行 line  \n第 367 行 line  \n第 368 行 line  \n第 369 行 line  \n第 370 行 line  \n第 371 行 line  \n第 372 行 line  \n第 373 行 line  \n第 374 行 line  \n第 375 行 line  \n第 376 行 line  \n第 377 行 line  \n第 378 行 line  \n第 379 行 line  \n第 380 行 line  \n第 381 行 line  \n第 382 行 line  \n第 383 行 line  \n第 384 行 line  \n第 385 行 line  \n第 386 行 line  \n第 387 行 line  \n第 388 行 line  \n第 389 行 line  \n第 390 行 line  \n第 391 行 line  \n第 392 行 line  \n第 393 行 line  \n第 394 行 line  \n第 395 行 line  \n第 396 行 line  \n第 397 行 line  \n第 398 行 line  \n第 399 行 line",
+            "excerpt": "第 0 行 line 第 1 行 line 第 2 行 line 第 3 行 line 第 4 行 line 第 5 行 line 第 6 行 line 第 7 行 line 第 8 行 line 第 9 行 line 第 10 行 line 第 11 行 line 第 12 行 line 第 13 行 line 第 14 行 line 第 15 行 line 第 16 行 line 第 17 行",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "只有附件",
+            "text": "  \n ",
+            "attachments": [
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000001",
+                    "name": "海边.jpg",
+                    "size": 2048,
+                    "kind": "image"
+                },
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000002",
+                    "name": "会议.pdf",
+                    "size": 1024,
+                    "kind": "file"
+                }
+            ],
+            "markdown": "![海边](sn-attachment:0190f5b2-7a3c-7def-8123-456789000001)\n\n[会议.pdf](sn-attachment:0190f5b2-7a3c-7def-8123-456789000002)",
+            "excerpt": "会议.pdf",
+            "attachmentIds": [
+                "0190f5b2-7a3c-7def-8123-456789000001",
+                "0190f5b2-7a3c-7def-8123-456789000002"
+            ],
+            "links": []
+        },
+        {
+            "name": "什么都没有",
+            "text": "",
+            "markdown": "",
+            "excerpt": "",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "附件的名称要转义，按顺序排在文字后面",
+            "text": "旅行",
+            "attachments": [
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000003",
+                    "name": "图 [1].png",
+                    "size": 10,
+                    "kind": "image"
+                },
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000004",
+                    "name": "v_(x).mp4",
+                    "size": 10,
+                    "kind": "video"
+                },
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000005",
+                    "name": "a*b\\c].pdf",
+                    "size": 10,
+                    "kind": "file"
+                },
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000006",
+                    "name": "s.mp3",
+                    "size": 10,
+                    "kind": "audio"
+                },
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000007",
+                    "name": "noext",
+                    "size": 10,
+                    "kind": "file"
+                },
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000008",
+                    "name": "archive.tar.gz",
+                    "size": 10,
+                    "kind": "file"
+                },
+                {
+                    "id": "0190f5b2-7a3c-7def-8123-456789000009",
+                    "name": "photo.",
+                    "size": 10,
+                    "kind": "image"
+                }
+            ],
+            "markdown": "旅行\n\n![图 \\[1\\]](sn-attachment:0190f5b2-7a3c-7def-8123-456789000003)\n\n![v_(x)](sn-attachment:0190f5b2-7a3c-7def-8123-456789000004#video)\n\n[a*b\\\\c\\].pdf](sn-attachment:0190f5b2-7a3c-7def-8123-456789000005)\n\n![s](sn-attachment:0190f5b2-7a3c-7def-8123-456789000006#audio)\n\n[noext](sn-attachment:0190f5b2-7a3c-7def-8123-456789000007)\n\n[archive.tar.gz](sn-attachment:0190f5b2-7a3c-7def-8123-456789000008)\n\n![photo](sn-attachment:0190f5b2-7a3c-7def-8123-456789000009)",
+            "excerpt": "旅行 a*b\\c].pdf noext archive.tar.gz",
+            "attachmentIds": [
+                "0190f5b2-7a3c-7def-8123-456789000003",
+                "0190f5b2-7a3c-7def-8123-456789000004",
+                "0190f5b2-7a3c-7def-8123-456789000005",
+                "0190f5b2-7a3c-7def-8123-456789000006",
+                "0190f5b2-7a3c-7def-8123-456789000007",
+                "0190f5b2-7a3c-7def-8123-456789000008",
+                "0190f5b2-7a3c-7def-8123-456789000009"
+            ],
+            "links": []
+        },
+        {
+            "name": "没写协议的域名不当成链接",
+            "text": "example.com 和 a.b.cn/x_y",
+            "dartOnly": true,
+            "markdown": "example.com 和 a.b.cn/x\\_y",
+            "excerpt": "example.com 和 a.b.cn/x_y",
+            "attachmentIds": [],
+            "links": []
+        },
+        {
+            "name": "网址前面紧挨着字母",
+            "text": "abchttps://x.com/a_b",
+            "dartOnly": true,
+            "markdown": "abc[https://x.com/a\\_b](https://x.com/a_b)",
+            "excerpt": "abchttps://x.com/a_b",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "https://x.com/a_b",
+                    "https://x.com/a_b"
+                ]
+            ]
+        },
+        {
+            "name": "直角引号、尖括号紧挨着的网址",
+            "text": "「https://b.com」<https://c.com>",
+            "dartOnly": true,
+            "markdown": "「[https://b.com](https://b.com)」&lt;[https://c.com](https://c.com)&gt;",
+            "excerpt": "「https://b.com」<https://c.com>",
+            "attachmentIds": [],
+            "links": [
+                [
+                    "https://b.com",
+                    "https://b.com"
+                ],
+                [
+                    "https://c.com",
+                    "https://c.com"
+                ]
+            ]
+        }
+    ]
+}

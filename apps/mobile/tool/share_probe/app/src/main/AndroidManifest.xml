@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Share probe">
+        <!-- 由 tool/screens.py 的 share 查询启动（参数见 SendActivity.java）；文件先经 run-as 放进 files/share/ -->
+        <activity
+            android:name=".SendActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <!-- 只给收到分享的 App 临时的读权限，不导出 -->
+        <provider
+            android:name=".ProbeProvider"
+            android:authorities="dev.securenote.shareprobe.files"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

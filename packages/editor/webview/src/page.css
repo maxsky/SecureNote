@@ -1,0 +1,69 @@
+/* 页面本身：铺满 WebView，编辑器各自滚动。底色和编辑器的主题一致，主题切换前后不闪白 */
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+    background: #0d1117;
+}
+
+#editor {
+    position: fixed;
+    inset: 0;
+    /* 底部留白按编辑区的可见高度算（cqh，D46）：WebView 就是编辑区，键盘弹出时跟着变矮。
+       Markdown 的源码和预览以编辑器自己的 .sn-md 为容器，富文本以这里为容器 */
+    container-type: size;
+}
+
+/* 每次创建编辑器都放进一个新的容器，销毁时整个移除 */
+.sn-host {
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* 富文本和只读视图：容器自己滚动 */
+.sn-host.is-rich,
+.sn-host.is-viewer {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 富文本的底部留白（D46）：最后一行可以往上滚，不必贴着底边或键盘。App 按设置给出 --sn-end-space（可见高度的几成，
+   host.ts 的 setEndSpace），关掉时不设，只剩普通的内边距，滚到最后一行就停。写法和编辑器包给 Vue 封装的那条一样
+  （.sn-host-rich .ProseMirror）；原来这里写死了 40vh */
+.sn-host.is-rich .ProseMirror {
+    padding-bottom: max(var(--sn-content-padding), calc(var(--sn-end-space, 0) * 100cqh));
+}
+
+.sn-host.is-viewer {
+    padding-bottom: 24px;
+}
+
+/* 从编辑里进的全屏阅读：盖在编辑器上面 */
+.sn-host.is-reading {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: #ffffff;
+}
+
+html[data-theme='dark'] .sn-host.is-reading {
+    background: #0d1117;
+}
+
+/* 全屏阅读（D49）：正文限宽居中（手机竖屏上够不到，横屏、平板上才看得出）；底部留白跟编辑区的设置一致，
+   文末的标题也能跳到靠上的位置 */
+html[data-fullscreen] .sn-host.is-viewer {
+    padding-bottom: 0;
+}
+
+html[data-fullscreen] .sn-host.is-viewer .sn-content {
+    max-width: 760px;
+    margin-inline: auto;
+    padding-bottom: max(24px, calc(var(--sn-end-space, 0) * 100cqh));
+}

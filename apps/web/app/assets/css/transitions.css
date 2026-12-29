@@ -1,0 +1,33 @@
+/*
+ * 阅读层（全屏阅读、ReadingLayer.vue）出现、关掉时的淡入淡出，只变透明度，不缩放、不位移。
+ */
+.sn-page-enter-active,
+.sn-page-leave-active {
+    transition: opacity 0.12s ease;
+}
+
+.sn-page-enter-from,
+.sn-page-leave-to {
+    opacity: 0;
+}
+
+/*
+ * 换页（routes.desktop.ts 的 pageTransition，out-in）：旧页面没有离开的动画，立刻移走，新页面再淡入。
+ * 不叠在一起交叉淡入淡出（两页同时在页面上，离开的那一页还能被点到），也不让旧页面淡出（中间有一段空白）。
+ */
+.sn-page-in-enter-active {
+    transition: opacity 0.75s ease;
+}
+
+.sn-page-in-enter-from {
+    opacity: 0;
+}
+
+/* 系统设置里要求减少动画时不动 */
+@media (prefers-reduced-motion: reduce) {
+    .sn-page-enter-active,
+    .sn-page-leave-active,
+    .sn-page-in-enter-active {
+        transition: none;
+    }
+}

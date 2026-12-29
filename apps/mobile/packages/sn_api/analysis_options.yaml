@@ -1,0 +1,9 @@
+include: package:lints/recommended.yaml
+
+formatter:
+  page_width: 120
+
+analyzer:
+  exclude:
+    # 生成的客户端：生成器的写法不归这里的规则管，格式由生成器决定
+    - lib/generated/**

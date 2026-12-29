@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // 这个包在浏览器、Web Worker 和 Node 里都要能跑，只用三者共有的全局对象
+        "lib": ["ES2023", "DOM"],
+        "types": ["node"]
+    },
+    "include": ["src", "test", "scripts", "vitest.config.ts"]
+}

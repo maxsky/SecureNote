@@ -1,0 +1,87 @@
+name: Site
+
+# 项目官网（apps/site）的检查和构建。触发的路径和 Workers Builds 里官网的构建监视路径一致（docs/19-decisions.md D36），
+# 另加根目录的 tsconfig.base.json（官网的工具脚本继承它）和本文件。只改官网的提交，服务端、前端、端到端的工作流都不跑，只跑这一项。
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/site/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - 'tsconfig.base.json'
+      - 'apps/web/build/source-url.ts'
+      - 'apps/web/scripts/lib/headers.mjs'
+      - 'packages/shared/brand/**'
+      - 'packages/shared/build/licenses/**'
+      - '.github/workflows/site.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'apps/site/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - 'tsconfig.base.json'
+      - 'apps/web/build/source-url.ts'
+      - 'apps/web/scripts/lib/headers.mjs'
+      - 'packages/shared/brand/**'
+      - 'packages/shared/build/licenses/**'
+      - '.github/workflows/site.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: 官网：格式 / 代码检查 / 类型检查 / 构建
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Node 25 起不再自带 Corepack：先用 npm 装上它，再由它按 package.json 的 packageManager 装对应版本的 Yarn
+      - name: 安装 Corepack 并启用 Yarn
+        run: |
+          # 版本钉死：@latest 不受锁文件和「发布满 1 天」的约束（2026-12-08 安全自查），和其它依赖一起定期查新版本
+          npm install --global corepack@0.37.0
+          corepack enable
+          yarn --version
+
+      # Yarn 的下载缓存，几个工作流共用同一个（键相同）
+      - name: 找到 Yarn 的缓存目录
+        id: yarn-cache-dir
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+      - name: 安装依赖
+        run: yarn install --immutable
+
+      - name: 代码格式
+        run: yarn format:check
+
+      - name: 代码检查
+        run: yarn workspace @securenote/site run lint
+
+      - name: 类型检查
+        run: yarn workspace @securenote/site run typecheck
+
+      # 构建后的脚本会检查产物的文件名只有 hash、入口页面齐全，并生成 _headers
+      - name: 构建
+        run: yarn build:site
+
+      # 依赖里有高危及以上的已知漏洞时失败（docs/17-testing.md 第 7 节）。这里只扫官网的依赖，
+      # 服务端和根目录的在 server.yml，前端和共用包的在 web.yml
+      - name: 依赖漏洞扫描
+        run: yarn workspace @securenote/site npm audit --recursive --severity high

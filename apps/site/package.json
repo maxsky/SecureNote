@@ -1,0 +1,53 @@
+{
+    "name": "@securenote/site",
+    "version": "0.1.0",
+    "private": true,
+    "license": "AGPL-3.0-or-later",
+    "author": {
+        "name": "Max Sky",
+        "email": "maxosky@gmail.com",
+        "url": "https://maxsky.cc"
+    },
+    "type": "module",
+    "description": "SecureNote 的项目官网：Nuxt 4 的纯静态单页应用，英文在 /，中文在 /zh/。部署到只有静态文件的 Worker（securenote-site），见 docs/19-decisions.md 的 D36。",
+    "scripts": {
+        "dev": "nuxt dev",
+        "build": "nuxt generate && node scripts/postgenerate.mjs",
+        "deploy": "yarn run build && wrangler deploy",
+        "preview": "wrangler dev --port 8790",
+        "postinstall": "nuxt prepare",
+        "lint": "eslint .",
+        "typecheck": "nuxt typecheck && tsc --noEmit -p tsconfig.tools.json",
+        "screenshots": "node scripts/screenshots.mjs",
+        "check:lightbox": "node scripts/lightbox.mjs",
+        "shots:web": "node scripts/web-shots.mjs",
+        "og-image": "node scripts/og-image.mjs"
+    },
+    "dependencies": {
+        "@iconify-json/lucide": "1.2.169",
+        "@nuxt/icon": "2.6.5",
+        "@vueuse/core": "15.1.0",
+        "@vueuse/nuxt": "15.1.0",
+        "naive-ui": "2.45.3",
+        "nuxt": "4.7.1",
+        "photoswipe": "5.4.4",
+        "vue": "3.5.48",
+        "vue-router": "5.7.7"
+    },
+    "devDependencies": {
+        "@eslint/js": "10.0.1",
+        "@nuxt/kit": "4.7.1",
+        "@playwright/test": "1.66.1",
+        "@types/node": "26.6.12",
+        "eslint": "10.17.0",
+        "eslint-plugin-vue": "10.14.0",
+        "globals": "17.15.1",
+        "highlight.js": "11.13.0",
+        "marked": "18.4.4",
+        "typescript": "6.0.3",
+        "typescript-eslint": "8.77.0",
+        "vue-eslint-parser": "10.5.1",
+        "vue-tsc": "3.4.5",
+        "wrangler": "4.177.0"
+    }
+}

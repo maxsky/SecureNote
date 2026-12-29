@@ -1,0 +1,6 @@
+/* 桌面设置页：表单项的标题上面都留了 18px（SettingsPage.vue 的 roomyForms），用来和上一项隔开。
+   卡片里的第一项上面就是卡片的标题，标题下面已经有间距，不再叠加 */
+.settings-page .n-card-content > .n-form-item:first-child > .n-form-item-label,
+.settings-page .n-card-content .n-form > .n-form-item:first-child > .n-form-item-label {
+    padding-top: 0;
+}

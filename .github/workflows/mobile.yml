@@ -1,0 +1,223 @@
+name: Mobile
+
+# App（apps/mobile，Flutter）的检查：格式、生成的代码是否最新、代码检查、单元测试、构建 debug APK。
+# 不跑模拟器（D37）：模拟器、真机上的集成测试在本机跑，提交前跑一次（docs/17-testing.md）。
+# 只处理 master：推送到 master，以及目标是 master 的合并请求。dev 分支不触发。
+# 改什么跑什么（docs/17-testing.md 第 9 节）：App 本身，加上它用到的共用文件——接口契约（生成客户端）、
+# 测试向量（加密、排序键）、编辑器包（WebView 入口的构建产物打进 App）、构建时收集许可声明的插件（WebView 入口的 licenses.json）。
+# 各处的 Markdown 不算。
+# 这里用不到的不算：apps/mobile/tool/ 里是本机跑的脚本和探针 App（验收、截图、Joint 的 Web 一侧），只有 generate.sh 在这里跑；
+# 编辑器包的单元测试、浏览器测试和演示页不进 WebView 入口。
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/mobile/**'
+      - '!apps/mobile/tool/**'
+      - 'apps/mobile/tool/generate.sh'
+      - 'packages/api-contract/openapi.json'
+      - 'packages/shared/vectors/**'
+      - 'packages/shared/build/**'
+      - 'packages/editor/**'
+      - '!packages/editor/test/**'
+      - '!packages/editor/e2e/**'
+      - '!packages/editor/demo/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
+      - 'tsconfig.base.json'
+      - '.github/workflows/mobile.yml'
+      - '!**/*.md'
+  # 和 push 的路径一样
+  pull_request:
+    branches: [master]
+    paths:
+      - 'apps/mobile/**'
+      - '!apps/mobile/tool/**'
+      - 'apps/mobile/tool/generate.sh'
+      - 'packages/api-contract/openapi.json'
+      - 'packages/shared/vectors/**'
+      - 'packages/shared/build/**'
+      - 'packages/editor/**'
+      - '!packages/editor/test/**'
+      - '!packages/editor/e2e/**'
+      - '!packages/editor/demo/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
+      - 'tsconfig.base.json'
+      - '.github/workflows/mobile.yml'
+      - '!**/*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 和开发机一致（fvm 装的版本）。升级时改这里和 docs/04-architecture.md
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  mobile:
+    name: App：格式 / 生成的代码 / 代码检查 / 测试 / 构建
+    runs-on: ubuntu-latest
+    # 第一次跑要下载 Flutter、NDK，并为三种 CPU 架构编译 libsodium，比较慢；之后走缓存
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Node 25 起不再自带 Corepack：先用 npm 装上它，再由它按 package.json 的 packageManager 装对应版本的 Yarn
+      - name: 安装 Corepack 并启用 Yarn
+        run: |
+          # 版本钉死：@latest 不受锁文件和「发布满 1 天」的约束（2026-12-08 安全自查），和其它依赖一起定期查新版本
+          npm install --global corepack@0.37.0
+          corepack enable
+          yarn --version
+
+      # 和别的工作流共用同一个 Yarn 下载缓存（键相同）
+      - name: 找到 Yarn 的缓存目录
+        id: yarn-cache-dir
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+      - name: 安装依赖
+        run: yarn install --immutable
+
+      # 产物写到 apps/mobile/assets/editor（不入库），App 打包时要用
+      - name: 构建编辑页的 WebView 入口
+        run: yarn build:mobile-editor
+
+      # Flutter 直接从官方仓库按版本标签取，不用第三方的 Action。SDK 和它下载的引擎文件一起缓存
+      - uses: actions/cache@v6
+        with:
+          path: ~/flutter
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}
+
+      - name: 安装 Flutter
+        run: |
+          if [ ! -x ~/flutter/bin/flutter ]; then
+            git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git ~/flutter
+          fi
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          ~/flutter/bin/flutter --disable-analytics
+          ~/flutter/bin/flutter --version
+
+      # pub 的下载缓存按锁文件存；Gradle 的缓存按 Gradle 的配置存
+      - uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('apps/mobile/pubspec.lock') }}
+
+      # 原生库的构建钩子的产物：sqlite3 从 GitHub 的发布页下载的 SQLite3MultipleCiphers（测试用的 Linux 版、APK 用的
+      # 几种 Android 版），sodium 现编的 libsodium。按锁文件、pubspec（里面的 hooks.user_defines 选了 sqlite3mc）和
+      # Flutter 版本缓存，命中时不再下载、编译。2026-12-01 有一次下载被 GitHub 回了「618 jwt:expired」，整个工作流失败。
+      # Flutter、pub 和这一项只由这里存，Joint 只读（joint.yml 里有原因）
+      - uses: actions/cache@v6
+        with:
+          path: apps/mobile/.dart_tool/hooks_runner
+          key: hooks-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('apps/mobile/pubspec.lock', 'apps/mobile/pubspec.yaml') }}
+
+      # Gradle 的配置变了（键变了）时先取上一份，大部分依赖不用重新下载：从头来的话构建 APK 要多 5 分钟左右（12 月量的）。
+      # 旧版本的文件由 Gradle 按它自己的规则清理（太久没用的删掉）
+      - uses: actions/cache@v6
+        id: gradle-cache
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/android/**/*.gradle.kts', 'apps/mobile/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: 安装 App 的依赖
+        working-directory: apps/mobile
+        run: flutter pub get --enforce-lockfile
+
+      - name: 代码格式
+        working-directory: apps/mobile
+        run: dart format --output=none --set-exit-if-changed .
+
+      # 接口客户端、界面语言、Riverpod、drift 生成的代码都入库：重新生成一遍，和入库的不一样就失败
+      - name: 生成的代码是否最新
+        working-directory: apps/mobile
+        run: |
+          tool/generate.sh
+          if [ -n "$(git status --porcelain -- .)" ]; then
+            git status --short -- .
+            git diff --stat -- .
+            echo "::error::生成的代码和入库的不一致：在 apps/mobile 里运行 tool/generate.sh，把改动一起提交"
+            exit 1
+          fi
+
+      - name: 代码检查
+        working-directory: apps/mobile
+        run: flutter analyze
+
+      - name: App 的测试
+        working-directory: apps/mobile
+        run: flutter test
+
+      # 本地包的测试：加密、排序键读 packages/shared/vectors 的测试向量，和 Web 端核对同一份
+      - name: 加密包的测试
+        working-directory: apps/mobile/packages/sn_crypto
+        run: dart test
+
+      - name: 接口客户端的测试
+        working-directory: apps/mobile/packages/sn_api
+        run: dart test
+
+      # 本地库和同步引擎：对着内存里的假服务端跑（冲突矩阵、重试、全量重同步等），排序键读 packages/shared/vectors。
+      # 对真实实例的那一组要 SN_BASE_URL，这里没有，跳过（在本机跑，docs/17-testing.md）
+      - name: 本地库和同步引擎的测试
+        working-directory: apps/mobile/packages/sn_store
+        run: dart test
+
+      # OTPWard（验证码器碰密钥的部分，Rust，M13）由它的构建钩子在构建 APK 时编译：照它 rust-toolchain.toml 里写的版本、
+      # 目标和组件装好工具链（运行器上预装了 rustup）。部件测试在 Linux 上不编它（docs/15-mobile-client.md 第 2.2 节）。
+      - name: 安装 OTPWard 要的 Rust 工具链
+        working-directory: apps/mobile
+        run: |
+          root=$(node -e '
+            const config = require("./.dart_tool/package_config.json");
+            const otpward = config.packages.find((p) => p.name === "otpward");
+            const base = "file://" + process.cwd() + "/.dart_tool/package_config.json";
+            console.log(decodeURIComponent(new URL(otpward.rootUri, base).pathname));
+          ')
+          cd "$root/../otpward-ffi"
+          rustup toolchain install
+
+      # Gradle 用 JDK 21（和开发机一致）。运行器上预装了，路径在环境变量 JAVA_HOME_21_X64 里
+      - name: 构建 debug APK
+        working-directory: apps/mobile
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          flutter build apk --debug
+
+      # Kotlin 的单元测试（sn_device 的密钥证明核对，M13 阶段 1）：在 JVM 上跑，用构建 APK 时配好的 Gradle 工程
+      - name: Kotlin 的单元测试
+        working-directory: apps/mobile/android
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew -q :sn_device:testDebugUnitTest
+
+      # Gradle 的缓存没有原样命中时，作业结束后要存一份新的（压缩后约 2.3 GB）。构建完磁盘上多了 NDK 和构建产物，剩不下这么多：
+      # 12 月至少 6 次存的时候磁盘满了、没存上，之后几次又从头下载、编译。所以只在要存的时候腾地方：停掉 Gradle 的守护进程
+      # （打包时文件不再变），删掉构建产物和运行器上这里用不到的几个预装的 SDK（.NET、Swift、Haskell、Boost、CodeQL）
+      - name: 给保存 Gradle 的缓存腾出磁盘空间
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        run: |
+          df -h /
+          if [ -x apps/mobile/android/gradlew ]; then
+            (cd apps/mobile/android && JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --stop) || true
+          fi
+          rm -rf apps/mobile/build
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /

@@ -1,0 +1,28 @@
+# 文档：表格和强调的写法由 scripts/lint-docs.mjs 检查，不交给 Prettier 重排
+docs/
+*.md
+
+# 生成的文件
+yarn.lock
+apps/server/migrations/
+packages/api-contract/openapi.json
+packages/api-contract/baseline/
+packages/api-contract/src/generated/
+packages/shared/vectors/sort-key.json
+packages/shared/vectors/compose-markdown.json
+
+# 构建产物与本地状态
+node_modules/
+.output/
+.nuxt/
+.wrangler/
+dist/
+spikes/
+# App（Flutter）：Dart 由 dart format 管；pubspec、Gradle 等按各自工具的格式
+apps/mobile/
+# 桌面版：Rust 由 cargo fmt 管
+apps/desktop/
+.claude/
+apps/web/e2e/.results/
+apps/web/public/fonts/
+packages/editor/e2e/.results/

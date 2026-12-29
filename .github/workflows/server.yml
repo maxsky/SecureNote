@@ -1,0 +1,105 @@
+name: Server
+
+# 服务端（apps/server）和根目录部署脚本（scripts/）的检查：格式、类型检查、测试、接口契约、依赖漏洞扫描。
+# 只处理 master：推送到 master，以及目标是 master 的合并请求。dev 分支不触发。
+# 生产从 release 分支部署，release 只快进到 master 上检查都通过的提交，所以不再单独触发。
+# 改什么跑什么（docs/17-testing.md 第 9 节）：只有下面这些路径变了才跑，各处的 Markdown 不算。
+# 前端和共用包的检查在 web.yml；服务端和前端连起来的端到端测试在 e2e.yml，服务端变了那边也跑。
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/server/**'
+      # 接口契约的检查拿服务端导出的文档和这里提交的 openapi.json 比
+      - 'packages/api-contract/**'
+      # 部署脚本和它们的测试；部署配置的测试读 deploy/example.jsonc。ci-local.sh 是本机照跑各工作流的脚本，和这里无关
+      - 'scripts/**'
+      - '!scripts/ci-local.sh'
+      - 'deploy/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
+      - 'tsconfig.base.json'
+      - '.prettierrc.json'
+      - '.prettierignore'
+      - '.github/workflows/server.yml'
+      - '!**/*.md'
+  # 和 push 的路径一样
+  pull_request:
+    branches: [master]
+    paths:
+      - 'apps/server/**'
+      - 'packages/api-contract/**'
+      - 'scripts/**'
+      - '!scripts/ci-local.sh'
+      - 'deploy/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.yarnrc.yml'
+      - 'tsconfig.base.json'
+      - '.prettierrc.json'
+      - '.prettierignore'
+      - '.github/workflows/server.yml'
+      - '!**/*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: 服务端：格式 / 类型检查 / 测试 / 契约
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Node 25 起不再自带 Corepack：先用 npm 装上它，再由它按 package.json 的 packageManager 装对应版本的 Yarn
+      - name: 安装 Corepack 并启用 Yarn
+        run: |
+          # 版本钉死：@latest 不受锁文件和「发布满 1 天」的约束（2026-12-08 安全自查），和其它依赖一起定期查新版本
+          npm install --global corepack@0.37.0
+          corepack enable
+          yarn --version
+
+      # Yarn 的下载缓存（全局缓存目录），按 yarn.lock 存，几个工作流共用同一个（键相同）：锁文件没变时不用再从 npm 下载。
+      # 不设 restore-keys：锁文件变了就整个重新下载一次，缓存里不会越积越多旧版本的包
+      - name: 找到 Yarn 的缓存目录
+        id: yarn-cache-dir
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+      - name: 安装依赖
+        run: yarn install --immutable
+
+      - name: 代码格式
+        run: yarn format:check
+
+      - name: 类型检查
+        run: yarn workspace @securenote/server run typecheck
+
+      # 跑在真实的 Workers 运行时（workerd）里；附件存储走 R2 绑定和 S3 接口各跑一遍
+      - name: 测试
+        run: yarn workspace @securenote/server run test
+
+      - name: 接口契约没有漂移
+        run: yarn contract:check
+
+      - name: 部署脚本的测试
+        run: yarn test:scripts
+
+      # 依赖里有高危及以上的已知漏洞时失败（docs/17-testing.md 第 7 节）。这里扫服务端和根目录（wrangler 等）的依赖，
+      # 前端和共用包的在 web.yml，官网的在 site.yml。中危以下只在本地看，见 docs/22-security-review.md
+      - name: 依赖漏洞扫描
+        run: yarn workspaces foreach --all --include . --include apps/server npm audit --recursive --severity high

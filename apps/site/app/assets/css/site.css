@@ -1,0 +1,505 @@
+/*
+ * 官网的全局样式。布局和控件用 Naive UI 的组件，这里只放它们管不到的：
+ * 版心、瑞士风格的字号和细线、截图的边框。
+ * 颜色一律用 n-el（components/SiteShell.vue 的根元素）给出的主题变量，浅色和深色自动跟着变。
+ */
+
+/* 系统字体，一个字族：拉丁字母用 Helvetica Neue / Arial，中文落到苹方、微软雅黑等系统字体。和 utils/theme.ts 的 fontFamily 一致 */
+body {
+    margin: 0;
+    font-family:
+        'Helvetica Neue',
+        Helvetica,
+        Arial,
+        system-ui,
+        -apple-system,
+        'PingFang SC',
+        'Hiragino Sans GB',
+        'Microsoft YaHei',
+        'Noto Sans CJK SC',
+        sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* 版心 */
+.site-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+@media (max-width: 640px) {
+    .site-container {
+        padding: 0 20px;
+    }
+}
+
+/* 字号。选择器带上根元素的类名，压过 Naive UI 组件自己的样式。大标题各行长度尽量均匀，不让最后一行只剩一个字 */
+.site-root .t-display,
+.site-root .t-title {
+    text-wrap: balance;
+}
+
+.site-root .t-display {
+    margin: 0;
+    max-width: 15em;
+    font-size: clamp(38px, 6vw, 72px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+}
+
+.site-root:lang(zh-CN) .t-display {
+    max-width: 13em;
+    line-height: 1.16;
+    letter-spacing: -0.01em;
+}
+
+.site-root .t-title {
+    margin: 0;
+    font-size: clamp(26px, 3.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.site-root .t-lead {
+    margin: 0;
+    max-width: 40em;
+    font-size: clamp(17px, 1.5vw, 19px);
+    line-height: 1.6;
+}
+
+.site-root .t-heading {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.site-root .t-body {
+    margin: 0;
+    line-height: 1.65;
+}
+
+.site-root .t-small {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* 编号：大号、细体、等宽数字，是版面的一部分 */
+.site-root .t-folio {
+    font-size: 64px;
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.site-root .t-step {
+    font-size: 40px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.site-root .t-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* 细线：每个板块开头一条和文字同色的线，板块里的条目之间是分隔线的颜色 */
+.site-root .rule-strong {
+    border-top: 1px solid var(--text-color-1);
+}
+
+.site-root .rule {
+    border-top: 1px solid var(--divider-color);
+}
+
+/* 首屏和板块之间的留白 */
+.site-root .site-hero {
+    padding-top: 88px;
+    padding-bottom: 112px;
+}
+
+.site-root .site-hero--short {
+    padding-top: 120px;
+    padding-bottom: 200px;
+}
+
+.site-root .site-section {
+    padding-bottom: 112px;
+}
+
+@media (max-width: 640px) {
+    .site-root .site-hero {
+        padding-top: 48px;
+        padding-bottom: 72px;
+    }
+
+    .site-root .site-hero--short {
+        padding-top: 72px;
+        padding-bottom: 120px;
+    }
+
+    .site-root .site-section {
+        padding-bottom: 72px;
+    }
+}
+
+/* 帮助（components/Help*.vue）。正文是构建时从 Markdown 转来的 HTML，用不了界面库的组件，样式写在这里 */
+.site-root .site-help {
+    padding-top: 56px;
+    padding-bottom: 112px;
+}
+
+.site-root .help-link {
+    color: var(--text-color-1);
+    text-decoration: none;
+}
+
+.site-root .help-link:hover {
+    color: var(--primary-color);
+}
+
+.site-root .help-nav--narrow {
+    display: none;
+}
+
+/* 目录滚动时留在原处，长过一屏时自己滚动。Naive UI 的布局默认裁掉溢出的内容，那样 sticky 不起作用 */
+.site-root .n-layout:has(.site-help),
+.site-root .n-layout:has(.site-help) > .n-layout-scroll-container {
+    overflow: visible;
+}
+
+.site-root .help-nav--wide {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+}
+
+/* 菜单项的底色两边各缩进 8px，移回去，和页头的站名对齐 */
+.site-root .help-nav--wide .n-menu {
+    margin-left: -8px;
+}
+
+/* 菜单项的底色跟着层级缩进（默认总是占满整行）：每一级都比文字往左 12px */
+.site-root .site-help .n-submenu-children .n-menu-item-content::before {
+    left: 20px;
+}
+
+.site-root .site-help .n-submenu-children .n-menu-item-content:has(.help-section)::before {
+    left: 32px;
+}
+
+.site-root .help-section {
+    padding-left: 12px;
+    font-size: 13px;
+}
+
+.site-root .help-article {
+    max-width: 720px;
+}
+
+.site-root .help-prose {
+    margin-top: 40px;
+    color: var(--text-color-2);
+    line-height: 1.75;
+    overflow-wrap: break-word;
+}
+
+.site-root .help-prose h2,
+.site-root .help-prose h3 {
+    color: var(--text-color-1);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.site-root .help-prose h2 {
+    margin: 48px 0 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--divider-color);
+    font-size: 22px;
+}
+
+.site-root .help-prose h3 {
+    margin: 32px 0 12px;
+    font-size: 17px;
+}
+
+.site-root .help-prose p,
+.site-root .help-prose ul,
+.site-root .help-prose ol,
+.site-root .help-prose blockquote,
+.site-root .help-prose pre,
+.site-root .help-prose .help-table {
+    margin: 0 0 16px;
+}
+
+.site-root .help-prose ul,
+.site-root .help-prose ol {
+    padding-left: 24px;
+}
+
+.site-root .help-prose li {
+    margin-bottom: 8px;
+}
+
+.site-root .help-prose li > p {
+    margin-bottom: 8px;
+}
+
+.site-root .help-prose strong {
+    color: var(--text-color-1);
+    font-weight: 600;
+}
+
+.site-root .help-prose a {
+    color: var(--primary-color);
+    text-underline-offset: 3px;
+}
+
+.site-root .help-prose code {
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--code-color);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+}
+
+.site-root .help-prose pre {
+    padding: 12px 14px;
+    overflow-x: auto;
+    border: 1px solid var(--divider-color);
+    background: var(--action-color);
+    line-height: 1.6;
+}
+
+.site-root .help-prose pre code {
+    padding: 0;
+    background: none;
+}
+
+/* 代码段的语言高亮（scripts/lib/help-highlight.mjs），颜色和笔记里的代码块一致 */
+.site-root .help-prose pre {
+    --help-code-comment: #656d76;
+    --help-code-keyword: #a626a4;
+    --help-code-string: #2f7d32;
+    --help-code-number: #a65c00;
+    --help-code-attr: #c8402c;
+    --help-code-builtin: #0b72a8;
+    --help-code-meta: #57606a;
+}
+
+@media (prefers-color-scheme: dark) {
+    .site-root .help-prose pre {
+        --help-code-comment: #8b949e;
+        --help-code-keyword: #c678dd;
+        --help-code-string: #98c379;
+        --help-code-number: #d19a66;
+        --help-code-attr: #e06c75;
+        --help-code-builtin: #56b6c2;
+        --help-code-meta: #9198a1;
+    }
+}
+
+.site-root .help-prose .hljs-comment {
+    color: var(--help-code-comment);
+    font-style: italic;
+}
+
+.site-root .help-prose .hljs-keyword {
+    color: var(--help-code-keyword);
+}
+
+.site-root .help-prose .hljs-string {
+    color: var(--help-code-string);
+}
+
+.site-root .help-prose :is(.hljs-number, .hljs-literal) {
+    color: var(--help-code-number);
+}
+
+.site-root .help-prose :is(.hljs-attr, .hljs-variable) {
+    color: var(--help-code-attr);
+}
+
+.site-root .help-prose :is(.hljs-built_in, .hljs-meta) {
+    color: var(--help-code-builtin);
+}
+
+.site-root .help-prose :is(.hljs-punctuation, .hljs-operator) {
+    color: var(--help-code-meta);
+}
+
+.site-root .help-prose blockquote {
+    padding: 12px 16px;
+    border-left: 3px solid var(--primary-color);
+    background: var(--action-color);
+}
+
+.site-root .help-prose blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+/* 手机的截图是竖的，不占满正文的宽 */
+.site-root .help-prose img {
+    display: block;
+    max-width: 100%;
+    max-height: 640px;
+    width: auto;
+    height: auto;
+    border: 1px solid var(--border-color);
+}
+
+.site-root .help-prose .help-table {
+    overflow-x: auto;
+}
+
+.site-root .help-prose table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.site-root .help-prose th,
+.site-root .help-prose td {
+    padding: 10px 16px 10px 0;
+    border-bottom: 1px solid var(--divider-color);
+    text-align: left;
+    vertical-align: top;
+}
+
+/* 最后一行不画底线：后面常常就是下一节的分隔线，两条挨着像多了一条 */
+.site-root .help-prose tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.site-root .help-prose th {
+    color: var(--text-color-1);
+    font-weight: 600;
+}
+
+/* 和 n-grid 的 m 断点（1024）一致：再窄就是一栏，目录收起来 */
+@media (max-width: 1023px) {
+    .site-root .help-nav--wide {
+        display: none;
+    }
+
+    .site-root .help-nav--narrow {
+        display: block;
+    }
+}
+
+@media (max-width: 640px) {
+    .site-root .site-help {
+        padding-top: 32px;
+        padding-bottom: 72px;
+    }
+}
+
+/* 截图：一像素的边框，没有阴影。缩略图是指向原图的链接，点开是图片预览（components/ShotImage.vue） */
+.site-root .shot {
+    display: block;
+    border: 1px solid var(--border-color);
+    background: var(--action-color);
+    cursor: zoom-in;
+}
+
+.site-root .shot:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.site-root .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* 手机浏览器的截图放进和桌面截图一样比例的框里，整张显示：框是 16:10，图片按自己的比例占满高度、居中，两边露出底色。
+   不用 object-fit：预览打开时从缩略图放大，按图片元素的大小算，元素要和看到的图片一样大。
+   min-height: 0：带 aspect-ratio 的框默认会被内容撑高，这里要让框定高、图片跟着框 */
+.site-root .shot--boxed {
+    display: flex;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+}
+
+.site-root .shot--boxed img {
+    width: auto;
+    height: 100%;
+}
+
+/* 命令行的代码块 */
+.site-root .code-box {
+    box-sizing: border-box;
+    padding: 12px 14px;
+    overflow-x: auto;
+    border: 1px solid var(--divider-color);
+    background: var(--action-color);
+    font-size: 13px;
+}
+
+/* 窄屏上只留图标的按钮文字。页头在 320 宽时放不下「简体中文」，语言按钮在更窄时也只留图标 */
+@media (max-width: 480px) {
+    .site-root .wide-only {
+        display: none;
+    }
+}
+
+@media (max-width: 400px) {
+    .site-root .roomy-only {
+        display: none;
+    }
+}
+
+/* 弹窗（components/LicensesDialog.vue）。Naive 把它挂在 body 下面，选择器不带 .site-root。
+   宽度最多 760（放得下许可文本按 80 列折的一行），窄屏两边各留 16；高度不超出可视区域，
+   标题一直看得见，内容在卡片里滚动 */
+.n-card.site-modal {
+    width: min(760px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+}
+
+.n-card.site-modal > .n-card-content {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* 打开后焦点在卡片上（LicensesDialog.vue 的 focusCard），弹窗本身就看得出来，不画焦点框 */
+.n-card.site-modal:focus {
+    outline: none;
+}
+
+/* 许可全文：不在词中间断开（n-code 的 word-wrap 是 break-all），一个词放不下一行时才断；窄屏上字小一号 */
+.site-modal .n-code pre {
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .site-root .site-modal-text {
+        font-size: 12px;
+    }
+}

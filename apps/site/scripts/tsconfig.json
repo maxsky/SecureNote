@@ -1,0 +1,5 @@
+{
+    // 编辑器只认名叫 tsconfig.json 的文件，设置都在上一级的 tsconfig.tools.json 里，命令行的检查也用那一份
+    "extends": "../tsconfig.tools.json",
+    "include": ["."]
+}

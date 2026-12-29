@@ -1,0 +1,2537 @@
+{
+    "@@locale": "zh",
+    "appTitle": "SecureNote",
+    "@appTitle": {
+        "description": "App 的名字，不翻译"
+    },
+    "ok": "好",
+    "cancel": "取消",
+    "waitMinutes": "{count, plural, other{{count} 分钟}}",
+    "@waitMinutes": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "waitHours": "{count, plural, other{{count} 小时}}",
+    "@waitHours": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "connectTitle": "连接实例",
+    "connectIntro": "连接你部署的 SecureNote 实例后，笔记同步到本机，断网也能看、能写。",
+    "connectAddressLabel": "实例地址",
+    "connectAddressPlaceholder": "note.example.com",
+    "connectAddressFooter": "和在浏览器里打开的地址一样。",
+    "connectAdvanced": "高级",
+    "connectAccessHeader": "Cloudflare Access 服务令牌",
+    "connectAccessClientId": "Client ID",
+    "connectAccessClientSecret": "Client Secret",
+    "connectAccessFooter": "实例前加了 Cloudflare Access 才要填：在 Zero Trust 里建服务令牌，并在应用策略里放行。",
+    "connectAccessHelp": "如何获取",
+    "connectAccessIncomplete": "Client ID 和 Client Secret 要一起填。",
+    "connectNext": "下一步",
+    "connectChecking": "正在连接…",
+    "probeInvalidAddress": "地址写得不对。",
+    "probeInsecure": "要用 https 开头的地址。",
+    "probeUnreachable": "连接失败，请检查地址和网络。",
+    "probeNotSecureNote": "这个地址上不是 SecureNote 实例。",
+    "probeAccessRequired": "这个实例前面有 Cloudflare Access，请在「高级」里填写服务令牌。",
+    "probeAccessRejected": "Cloudflare Access 没有放行这个服务令牌，请检查令牌和应用策略。",
+    "probeUnclaimed": "这个实例还没有认领，请先在浏览器里打开它完成认领。",
+    "probeUnavailable": "实例暂时出错，请稍后再试。",
+    "probeAppTooOld": "这个实例需要更新版本的 App，请先更新 App。",
+    "probeServerTooOld": "这个实例的版本太旧，App 用不了。请先把实例更新到最新版本。",
+    "probeAlreadyAdded": "这个实例已经添加过了。",
+    "probeInstanceChanged": "这个地址已换成另一个实例，请先移除，再重新添加。",
+    "loginTitle": "登录",
+    "loginPasswordLabel": "主密码",
+    "loginPasswordPlaceholder": "输入主密码",
+    "loginFooter": "主密码只在这台手机上用来算出登录凭据，不会发给服务器。",
+    "loginPasswordRequired": "请输入主密码。",
+    "loginSubmit": "登录",
+    "loginSigningIn": "正在登录…",
+    "loginWrongPassword": "主密码不正确。",
+    "loginTurnstileRequired": "实例刚开启了人机验证，请再登录一次。",
+    "loginTurnstileFailed": "人机验证没有通过，请再登录一次。",
+    "loginTurnstileUnavailable": "暂时无法完成人机验证，请稍后再试。",
+    "loginLockedOut": "失败次数太多，请 {wait}后再试。",
+    "@loginLockedOut": {
+        "placeholders": {
+            "wait": {
+                "type": "String"
+            }
+        }
+    },
+    "loginDisabled": "今天的密码登录已暂停，{wait}后恢复。已经登录的设备不受影响。",
+    "@loginDisabled": {
+        "placeholders": {
+            "wait": {
+                "type": "String"
+            }
+        }
+    },
+    "loginRateLimited": "操作太频繁，请稍后再试。",
+    "loginBadKdf": "服务器给的密钥派生参数不安全或者不支持，已停止。请确认连接的是自己的实例。",
+    "loginFailed": "登录没有成功，请稍后再试。",
+    "turnstileTitle": "人机验证",
+    "turnstileIntro": "这个实例开启了人机验证。通常几秒钟就会自动通过，有时要点一下。",
+    "turnstileSlow": "还没通过？请更新「Android System WebView」后重试，或在 Web 的设置里关掉人机验证。",
+    "turnstileSlowOldWebView": "还没通过？本机 WebView（{version}）可能太旧，请更新「Android System WebView」后重试，或在 Web 的设置里关掉人机验证。",
+    "@turnstileSlowOldWebView": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "turnstileLoadFailed": "人机验证没有加载出来，请检查网络后重试。",
+    "turnstileOldServer": "实例版本太旧，不支持在 App 里做人机验证。请升级实例，或在 Web 的设置里关掉人机验证。",
+    "turnstileRetry": "重试",
+    "instancesTitle": "实例",
+    "instancesAdd": "添加实例",
+    "instancesCurrent": "当前",
+    "instancesNeedsLogin": "要重新登录",
+    "instancesRemove": "移除",
+    "instancesRemoveTitle": "移除「{title}」？",
+    "@instancesRemoveTitle": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "instancesRemoveMessage": "本机上它的数据会被删除，并退出登录。服务器上的笔记不受影响。",
+    "instancesRemovePending": "{count, plural, other{有 {count} 项改动未上传，移除后会丢失。}}",
+    "@instancesRemovePending": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "instancesRemoveOffline": "连接服务器失败，没能退出登录。请在 Web 的「设置 · 安全 · 登录的设备」里移除本机。",
+    "instancesRemoved": "已移除",
+    "instancesServiceToken": "服务令牌",
+    "serviceTokenSet": "已设置",
+    "serviceTokenClear": "清除",
+    "serviceTokenClearTitle": "清除服务令牌？",
+    "serviceTokenCleared": "已清除",
+    "serviceTokenStillRequired": "Cloudflare Access 还要求服务令牌，不能清除。",
+    "serviceTokenFailed": "没有保存成功，请稍后再试。",
+    "homeNeedsLogin": "登录已失效，点这里重新登录。本机笔记保留到 {until}。",
+    "@homeNeedsLogin": {
+        "placeholders": {
+            "until": {
+                "type": "String"
+            }
+        }
+    },
+    "homeNeedsLoginCleared": "登录已失效，本机笔记已清除。点这里重新登录。",
+    "homeSyncOffline": "连接服务器失败，改动已存在本机",
+    "homeSyncFailed": "同步出错了，稍后会再试",
+    "homeLockScreenRemoved": "手机没有锁屏密码，「只在手机解锁时打开」暂不生效，设回锁屏密码后自动恢复。",
+    "homeSyncPaused": "服务器今天的请求额度用完了，明天再同步",
+    "homeSyncLocked": "这个会话在 Web 上锁着屏，解锁后再同步",
+    "homeInstanceChanged": "这个地址上已经不是原来的实例了，同步已停止。请在实例列表里移除它再重新添加。",
+    "homeServerTooOld": "这个实例的版本太旧，同步已停止。请先把实例更新到最新版本。",
+    "homeAppTooOld": "这个实例需要更新版本的 App，同步已停止。请先更新 App。",
+    "tabNotes": "笔记",
+    "tabSettings": "设置",
+    "libraryRecent": "最新",
+    "libraryFolders": "文件夹",
+    "libraryNotes": "笔记",
+    "libraryNewNote": "新建笔记",
+    "libraryNewRichNote": "新建富文本笔记",
+    "libraryNewMarkdownNote": "新建 Markdown 笔记",
+    "libraryMore": "更多",
+    "libraryTrash": "回收站",
+    "librarySwitchInstance": "切换实例",
+    "libraryEmpty": "这里还没有笔记",
+    "libraryUntitled": "无标题",
+    "libraryEmptyExcerpt": "没有内容",
+    "libraryMarkdownTag": "Markdown",
+    "libraryRejectedTag": "没存上",
+    "libraryUnsentOffline": "离线，未上传",
+    "libraryUnsentPaused": "暂停写入，未上传",
+    "libraryPinnedLabel": "已置顶",
+    "folderNew": "新建文件夹",
+    "folderNewChild": "新建子文件夹",
+    "folderRename": "重命名",
+    "folderDelete": "删除",
+    "folderNamePlaceholder": "文件夹名称",
+    "folderNameRequired": "请输入文件夹名称",
+    "folderNameTooLong": "文件夹名称最长 200 个字符",
+    "folderDeleteTitle": "删除文件夹",
+    "folderDeleteMessage": "「{name}」和里面的内容会移入回收站，保留期内可恢复。",
+    "@folderDeleteMessage": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "folderDeleted": "已移入回收站",
+    "folderMoveTo": "移到…",
+    "folderMoveTitle": "把文件夹移到",
+    "folderMoveRoot": "最外层",
+    "folderMoved": "已移动",
+    "folderMoveUp": "上移",
+    "folderMoveDown": "下移",
+    "folderCycle": "不能把文件夹移到它自己下面。",
+    "folderTooDeep": "文件夹最多 16 层。",
+    "folderMissing": "这个文件夹已经不在了。",
+    "folderSwitchedToManual": "文件夹已改为按「自定义」顺序排列，可在 Web 的「设置 · 偏好」里改回。",
+    "folderShiftOffline": "连接服务器失败，调整顺序失败。",
+    "dialogCreate": "新建",
+    "dialogSave": "保存",
+    "notePin": "置顶",
+    "noteUnpin": "取消置顶",
+    "noteMove": "移动到…",
+    "noteDelete": "删除",
+    "noteDeleted": "已移入回收站",
+    "noteMoveTitle": "移动笔记",
+    "noteMoveRoot": "最外层（不放进文件夹）",
+    "noteMoved": "已移动",
+    "notePageMissing": "这篇笔记不存在，或已被彻底删除。",
+    "notePageNoContent": "正文还没下载下来，联网后会自动下载。",
+    "notePageEdited": "编辑于 {time}",
+    "@notePageEdited": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "trashTitle": "回收站",
+    "trashHint": "回收站里的内容保留 {days} 天，之后自动彻底删除。",
+    "@trashHint": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "trashEmpty": "回收站是空的",
+    "trashFolders": "文件夹",
+    "trashNotes": "笔记",
+    "trashRestore": "恢复",
+    "trashPurge": "彻底删除",
+    "trashRestored": "已恢复",
+    "trashRestoredToRoot": "原文件夹已不存在，已恢复到最外层。",
+    "trashPurged": "已彻底删除",
+    "trashPurgeTitle": "彻底删除",
+    "trashPurgeNote": "「{title}」将被彻底删除，无法恢复。",
+    "@trashPurgeNote": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "trashPurgeFolder": "文件夹「{name}」和里面的笔记将被彻底删除，无法恢复。",
+    "@trashPurgeFolder": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "trashDeletedAt": "删除于 {time}",
+    "@trashDeletedAt": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "trashEmptyAll": "清空",
+    "trashEmptyTitle": "清空回收站",
+    "trashEmptyMessage": "回收站里的文件夹和笔记将全部彻底删除，无法恢复。",
+    "trashEmptied": "回收站已清空",
+    "searchTitle": "搜索",
+    "searchPlaceholder": "搜索标题和正文，按回车",
+    "searchHint": "输入关键词，搜索标题和正文",
+    "searchEmpty": "没有找到匹配的笔记",
+    "noticeConflictCopy": "「{title}」在别处也改了正文，这台手机上的版本另存为了冲突副本。",
+    "@noticeConflictCopy": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "noticeSavedAsNew": "「{title}」已在别处彻底删除，这台手机上的改动另存为了新笔记。",
+    "@noticeSavedAsNew": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "noticeTrashedElsewhere": "「{title}」在别处移进了回收站。",
+    "@noticeTrashedElsewhere": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "noticeRejected": "「{title}」保存失败：{reason}。改动留在本机，改好后自动重新保存。",
+    "@noticeRejected": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            },
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "noticeRejectedTooLarge": "太长了",
+    "noticeRejectedInvalid": "不符合服务器的要求",
+    "noticeRejectedOther": "服务器拒绝了",
+    "noticeOpen": "查看",
+    "noticeFix": "去修改",
+    "noticeDiscardNew": "丢弃",
+    "noticeDiscardEdit": "放弃改动",
+    "noticeDismiss": "知道了",
+    "noticeDiscardNewTitle": "丢弃「{title}」？",
+    "@noticeDiscardNewTitle": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "noticeDiscardNewMessage": "它是新建的，还没存到服务器上，丢弃后就没有了。",
+    "noticeDiscardEditTitle": "放弃这次改动？",
+    "noticeDiscardEditMessage": "「{title}」会还原成服务器上的版本，这次的改动不保存。",
+    "@noticeDiscardEditMessage": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsInstance": "实例",
+    "settingsManageInstances": "管理实例",
+    "settingsPreferences": "偏好",
+    "settingsSecurity": "安全",
+    "settingsSyncAndCache": "同步和缓存",
+    "settingsAppearance": "外观",
+    "settingsFollowAccent": "跟随手机配色",
+    "settingsFollowAccentFooter": "打开后用手机壁纸的颜色作主色（Android 12 起）。",
+    "settingsAppIcon": "启动图标",
+    "settingsAppIconNib": "笔尖",
+    "settingsAppIconNoteLock": "便签",
+    "settingsAppIconFooter": "换了之后 App 会从新图标重新打开。",
+    "settingsSync": "同步",
+    "settingsLastSynced": "上次同步",
+    "settingsNeverSynced": "还没同步过",
+    "settingsPending": "等待上传的改动",
+    "settingsSyncNow": "立即同步",
+    "settingsPreferencesFooter": "新建笔记的默认类型、界面语言在 Web 的「设置 · 偏好」里改。",
+    "settingsAbout": "关于",
+    "settingsVersion": "版本",
+    "settingsHelp": "帮助",
+    "settingsDownloadPage": "官网的下载页",
+    "settingsUpdateCheck": "检查更新",
+    "settingsUpdateEvery": "每 {days} 天",
+    "@settingsUpdateEvery": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsUpdateOff": "关闭",
+    "settingsUpdateNow": "立即检查更新",
+    "settingsUpdateChecking": "检查中",
+    "settingsUpdateDownloading": "下载中 {percent}%",
+    "@settingsUpdateDownloading": {
+        "placeholders": {
+            "percent": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsUpdateInstall": "安装 {version}",
+    "@settingsUpdateInstall": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsUpdateFooter": "由你的实例到 GitHub 查询和下载。",
+    "updateTitle": "新版本 {version}",
+    "@updateTitle": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "updateSize": "大小 {size}",
+    "@updateSize": {
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "updateConfirm": "更新",
+    "updateStarted": "开始下载，进度在通知栏",
+    "updateLatest": "已是最新版本",
+    "updateNeedsLogin": "先登录实例",
+    "updateInstanceTooOld": "实例还不支持，先升级实例",
+    "updateInstanceUnreachable": "连不上实例",
+    "updateUnavailable": "实例查不到新版本，稍后再试",
+    "updateAndroidTooOld": "新版本 {version} 不支持这台手机的系统",
+    "@updateAndroidTooOld": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "updateStopTitle": "停止下载？",
+    "updateStopConfirm": "停止",
+    "updateStopKeep": "继续下载",
+    "updateNoticeChannel": "App 更新",
+    "updateNoticeDownloading": "正在下载 SecureNote {version}",
+    "@updateNoticeDownloading": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "updateNoticeReady": "SecureNote {version} 已下载",
+    "@updateNoticeReady": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "updateNoticeReadyText": "点此安装",
+    "updateNoticeFailed": "更新没有下载完",
+    "updateNoticeFailedText": "点此回到 App",
+    "updateFailedNetwork": "下载中断，再点更新会接着下",
+    "updateFailedSpace": "手机空间不够",
+    "updateFailedSession": "登录已失效，重新登录后再更新",
+    "updateFailedUntrusted": "安装包没通过核对，已删除",
+    "updateFailedInstaller": "打不开系统的安装界面",
+    "updateFailedOther": "没有下载成功，稍后再试",
+    "settingsLogout": "登出",
+    "settingsLogoutTitle": "登出「{title}」？",
+    "@settingsLogoutTitle": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsLogoutMessage": "本机上它的数据会被删除，重新登录后再同步下来。服务器上的笔记不受影响。",
+    "settingsLogoutPending": "{count, plural, other{有 {count} 项改动未上传，登出后会丢失。}}",
+    "@settingsLogoutPending": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "loginKeptPending": "{count, plural, other{有 {count} 项改动未上传，{until} 前登录会自动上传，否则清除。}}",
+    "@loginKeptPending": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "until": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsLogoutOffline": "连接服务器失败，没能退出登录。请在 Web 的「设置 · 安全 · 登录的设备」里移除本机。",
+    "noteMoveShort": "移动",
+    "settingsSort": "排序",
+    "settingsFolderSort": "文件夹的排序",
+    "settingsNoteSort": "笔记的排序",
+    "settingsSortFooter": "在文件夹菜单里上移、下移会切换成「自定义」。置顶的笔记始终在最前。",
+    "settingsSortOffline": "连接服务器失败，保存失败。",
+    "settingsTime": "时间",
+    "settingsTimeDisplay": "时间显示",
+    "settingsTimeDisplayLocal": "本地时间",
+    "settingsTimeDisplayUtc": "UTC",
+    "settingsTimeDisplayFooter": "选 UTC 时，完整的时间后面带「UTC」。",
+    "settingsEditor": "编辑",
+    "settingsEndSpace": "编辑区底部留白",
+    "settingsEndSpacePercent": "留白占可见高度",
+    "settingsEndSpaceFooter": "写到最后时，最后一行能往上滚，不必贴着底边。",
+    "settingsExternalMedia": "外部图片和媒体",
+    "settingsExternalMediaNormal": "普通笔记",
+    "settingsExternalMediaNormalTitle": "普通笔记里的外部图片和媒体",
+    "settingsExternalMediaVaultTitle": "私密笔记本里的外部图片和媒体",
+    "settingsExternalMediaClick": "点击后加载",
+    "settingsExternalMediaProxy": "安全加载",
+    "settingsExternalMediaAlways": "始终加载",
+    "settingsExternalMediaNever": "不加载",
+    "settingsExternalMediaFooter": "加载外部图片会让那个网站知道此刻有人在看这张图，并得到你的 IP。",
+    "settingsExternalMediaProxyFooter": "图片由实例代取：图床看不到你的 IP，但会看到实例的域名。视频和音频点击后直连。",
+    "settingsExternalMediaVaultFooter": "与普通笔记分开设置。",
+    "settingsPreferenceOffline": "连接服务器失败，保存失败。",
+    "sortManual": "自定义（上移、下移调整）",
+    "sortNameAsc": "名称 A → Z",
+    "sortNameDesc": "名称 Z → A",
+    "sortCreatedDesc": "创建时间，新的在前",
+    "sortCreatedAsc": "创建时间，旧的在前",
+    "sortModifiedDesc": "修改时间，新的在前",
+    "sortModifiedAsc": "修改时间，旧的在前",
+    "sortEditedDesc": "编辑时间，新的在前",
+    "sortEditedAsc": "编辑时间，旧的在前",
+    "sortTitleAsc": "标题 A → Z",
+    "sortTitleDesc": "标题 Z → A",
+    "editorEdit": "编辑",
+    "editorDone": "完成",
+    "outlineTitle": "目录",
+    "outlineEmpty": "没有标题",
+    "outlineUntitled": "（空标题）",
+    "readingOpen": "全屏阅读",
+    "readingClose": "退出",
+    "editorTitlePlaceholder": "无标题",
+    "editorViewSource": "源码",
+    "editorViewPreview": "预览",
+    "saveClean": "已保存",
+    "saveDirty": "有未保存的改动",
+    "saveSaving": "正在保存…",
+    "saveOffline": "离线，稍后自动重试",
+    "saveWriteProtected": "写保护中，改动存在本机",
+    "saveQuotaExhausted": "今日额度已用完，改动存在本机",
+    "saveRejected": "保存失败",
+    "editorReadOnlyTrashed": "这篇笔记在回收站里，恢复后才能编辑。",
+    "noteUnsentOffline": "连接服务器失败，已存在本机，连上后自动上传。",
+    "noteUnsentPaused": "暂停写入中，已存在本机，恢复后自动上传。",
+    "vaultNoteOffline": "连接服务器失败，私密笔记暂时只读。",
+    "vaultNoteUnsent": "连接服务器失败，保存失败。离开此页内容会丢失。",
+    "vaultNoteLost": "新笔记保存失败，内容没有保留。",
+    "vaultNewOffline": "连接服务器失败，不能新建私密笔记。",
+    "vaultNewFailed": "现在不能新建私密笔记，请稍后再试。",
+    "vaultChangeOffline": "连接服务器失败，私密笔记本暂时只读。",
+    "vaultChangeFailed": "现在改不了私密笔记本，请稍后再试。",
+    "editorReadOnlyNewer": "这篇笔记由更新的版本创建，请更新 App 后再编辑。",
+    "editorReadOnlyInvalid": "这篇笔记的内容格式有误，已改为只读。",
+    "editorReadOnlyUnknownFormat": "当前版本不认识这种笔记类型，请更新 App 后再打开。",
+    "editorWebViewOutdated": "需要 Android System WebView {min} 或更高版本（本机是 {current}），请更新。现在只显示纯文本（Markdown 源码，一些符号前会有转义用的反斜杠）。",
+    "@editorWebViewOutdated": {
+        "placeholders": {
+            "min": {
+                "type": "String"
+            },
+            "current": {
+                "type": "String"
+            }
+        }
+    },
+    "editorWebViewMissing": "没有可用的版本",
+    "notePageNotDownloaded": "正文还没下载到这台手机上，联网后再打开。",
+    "editorExternalMedia": "本篇有 {count} 个外部媒体未加载",
+    "@editorExternalMedia": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "editorExternalMediaBlocked": "本篇有 {count} 个外部媒体，按设置不加载",
+    "@editorExternalMediaBlocked": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "editorLoadExternalMedia": "全部加载",
+    "editorNoticeAttachmentsDisabled": "此实例未启用附件，不能插入图片和文件。可以用 https:// 开头的外部图片。",
+    "editorNoticeUploadUnavailable": "现在不能上传文件。",
+    "editorNoticeSizeWarning": "这篇笔记快到大小上限了，建议拆分。",
+    "editorNoticeSizeExceeded": "这篇笔记超过了大小上限，存不到服务器上。请删减或拆分。",
+    "editorNoticeExternalMediaRejected": "外部图片和媒体的地址必须以 https:// 开头。",
+    "editorTooLarge": "这篇笔记超过了大小上限，存不到服务器上。改动存在本机，请删减或拆分。",
+    "editorConflictCopied": "这篇笔记在别处被修改了，你的版本已另存为冲突副本。",
+    "editorRemoteUpdated": "这篇笔记在别处被修改，已载入最新内容。",
+    "editorGone": "这篇笔记已在别处被彻底删除，你的修改已另存为新笔记。",
+    "noteRejectedNew": "新笔记保存失败：{reason}。改好后自动重新保存，不改就离开会丢弃这篇笔记。",
+    "@noteRejectedNew": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "noteRejectedEdit": "保存失败：{reason}。改好后自动重新保存，不改就离开会放弃这次改动。",
+    "@noteRejectedEdit": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "noteDiscardedNew": "已丢弃这篇新笔记",
+    "noteDiscardedEdit": "已放弃改动，还原成服务器上的版本",
+    "convertToMarkdown": "转换为 Markdown 笔记",
+    "convertToRich": "转换为富文本笔记",
+    "convertTitle": "转换笔记类型",
+    "convertToMarkdownLoss": "图片宽度等 Markdown 表达不了的内容会丢失。",
+    "convertToRichLoss": "编辑器不认识的语法会变成普通文字，源码的排版不再保留。",
+    "convertInPlace": "转换",
+    "convertAsCopy": "转换为副本",
+    "convertTooLarge": "转换成富文本后超过大小上限，无法转换。",
+    "convertFailed": "转换失败，请稍后再试。",
+    "convertConverted": "已转换",
+    "convertCopied": "已转换为副本",
+    "toolbarLabel": "格式工具栏",
+    "toolUndo": "撤销",
+    "toolRedo": "重做",
+    "toolHeadingLevel": "标题级别",
+    "toolParagraph": "正文",
+    "toolHeading": "标题 {level}",
+    "@toolHeading": {
+        "placeholders": {
+            "level": {
+                "type": "int"
+            }
+        }
+    },
+    "toolBold": "加粗",
+    "toolItalic": "斜体",
+    "toolStrike": "删除线",
+    "toolCode": "行内代码",
+    "toolHighlight": "高亮",
+    "toolTextColor": "文字颜色",
+    "toolClearFormat": "清除格式",
+    "toolBulletList": "无序列表",
+    "toolOrderedList": "有序列表",
+    "toolTaskList": "任务列表",
+    "toolBlockquote": "引用",
+    "toolCodeBlock": "代码块",
+    "toolTable": "表格",
+    "toolHorizontalRule": "分隔线",
+    "toolLink": "链接",
+    "toolImage": "图片",
+    "toolImageTitle": "插入外部图片",
+    "toolInlineMath": "行内公式",
+    "toolBlockMath": "公式块",
+    "toolDiagram": "图表",
+    "toolCustomColor": "自定义颜色",
+    "toolTextColorDefault": "默认颜色",
+    "toolHighlightNone": "去掉高亮",
+    "toolColorNames": "red:红,orange:橙,yellow:黄,green:绿,blue:蓝,purple:紫,gray:灰",
+    "toolHighlightColorNames": "yellow:黄（默认）,red:红,orange:橙,green:绿,blue:蓝,purple:紫,gray:灰",
+    "toolImageSheetTitle": "插入图片",
+    "toolImagePhotos": "从相册选择",
+    "toolImageCamera": "拍照",
+    "toolImageUrl": "填外部图片地址",
+    "toolUpload": "上传图片、视频或文件",
+    "uploadRefusedTooLarge": "「{name}」超过单个附件的大小上限（{max}），没有上传。",
+    "@uploadRefusedTooLarge": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "max": {
+                "type": "String"
+            }
+        }
+    },
+    "uploadRefusedVideo": "此实例不允许上传视频，「{name}」未上传。可在 Web 的设置 · 附件存储里打开。",
+    "uploadRefusedEmpty": "「{name}」是空文件，没有上传。",
+    "uploadRefusedDisabled": "此实例未启用附件。",
+    "uploadAddFailed": "「{name}」没有加进笔记：读不出这个文件。",
+    "uploadPickFailed": "打不开选择器。",
+    "uploadingFiles": "正在上传 {count} 个文件（{percent}%）",
+    "@uploadingFiles": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "percent": {
+                "type": "int"
+            }
+        }
+    },
+    "uploadingWaiting": "{count} 个文件等着上传，联网后自动上传",
+    "noticeUploadFailed": "「{name}」上传失败：{reason}。笔记里显示为「附件不可用」，可以删掉。",
+    "@noticeUploadFailed": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "uploadReasonTooLarge": "超过单个附件的大小上限",
+    "uploadReasonStorageFull": "附件总容量已达上限",
+    "uploadReasonVideo": "此实例不允许上传视频",
+    "uploadReasonDisabled": "此实例未启用附件",
+    "uploadReasonGone": "这个附件已被删除",
+    "uploadReasonMissing": "这台手机上的文件不见了",
+    "uploadReasonOther": "服务器不接受这个文件",
+    "attachmentDownloading": "正在下载「{name}」",
+    "attachmentDownloadFailed": "下载失败，请稍后再试。",
+    "attachmentUnavailable": "这个附件不可用。",
+    "attachmentNoApp": "手机上没有能打开这种文件的应用。",
+    "settingsAttachmentsSection": "附件",
+    "settingsCacheLimit": "缓存上限",
+    "settingsCacheUsed": "已用 {size}",
+    "settingsClearCache": "清空缓存",
+    "settingsClearCacheMessage": "删掉这台手机上缓存的附件，用到时再下载。还没传完的不会删。",
+    "settingsCacheCleared": "已清空缓存",
+    "settingsPrefetchImages": "Wi-Fi 下预先下载图片",
+    "settingsAttachmentsHint": "缓存满了先删最久没看的。预先下载的图片断网也能看。",
+    "shareAction": "分享",
+    "shareTitle": "分享「{title}」",
+    "@shareTitle": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "shareIntro": "拿到链接的人无需登录即可查看，只能看、不能改；之后的修改他们刷新就能看到。",
+    "shareTtl": "有效期",
+    "shareTtlHour": "1 小时",
+    "shareTtlDay": "24 小时",
+    "shareTtlWeek": "7 天",
+    "shareTtlMonth": "30 天",
+    "shareTtlCustom": "自定义",
+    "shareUnitHours": "小时",
+    "shareUnitDays": "天",
+    "shareHours": "{count, plural, other{{count} 小时}}",
+    "@shareHours": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "shareDays": "{count, plural, other{{count} 天}}",
+    "@shareDays": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "shareTtlMax": "最长 {limit}（可在 Web 的设置 · 分享里调整）",
+    "@shareTtlMax": {
+        "placeholders": {
+            "limit": {
+                "type": "String"
+            }
+        }
+    },
+    "shareTtlValue": "时长",
+    "sharePassword": "访问密码（可选）",
+    "sharePasswordPlaceholder": "不设密码",
+    "sharePasswordHint": "至少 4 个字符。建议把链接和密码分开发给对方。",
+    "shareMaxViews": "访问次数上限（可选）",
+    "shareMaxViewsPlaceholder": "不限",
+    "shareMaxViewsHint": "内容被打开约这么多次后链接作废。计数是近似的，无法严格限制为一次。",
+    "shareCreate": "创建分享链接",
+    "shareCreatedTitle": "分享链接已创建",
+    "shareNew": "新建一个分享链接",
+    "shareJustCreated": "刚创建",
+    "shareExistingPrompt": "这篇笔记已有分享链接，可以直接复制或发送，也可以新建一个",
+    "shareLinksLocal": "完整链接只存在本机，在 Web 和别的设备上看不到。",
+    "shareLinkElsewhere": "完整链接不在本机（在 Web 或别的设备上创建的），需要的话撤销后重建。",
+    "shareCreatedPasswordHint": "分享链接已创建。访问密码不在链接里，记得另外告诉对方。",
+    "shareCopy": "复制链接",
+    "shareCopied": "链接已复制",
+    "shareSend": "发送给…",
+    "shareExisting": "这篇笔记的分享",
+    "shareClose": "关闭",
+    "shareRetry": "重试",
+    "shareErrorTtlRequired": "请填写有效期。",
+    "shareErrorTtlTooLong": "有效期最长 {limit}。",
+    "@shareErrorTtlTooLong": {
+        "placeholders": {
+            "limit": {
+                "type": "String"
+            }
+        }
+    },
+    "shareErrorPasswordTooShort": "访问密码至少 4 个字符。",
+    "shareErrorTooMany": "有效分享已达上限（{max} 个）。请撤销不用的，或在 Web 的设置 · 分享里调高上限。",
+    "@shareErrorTooMany": {
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "shareErrorDisabled": "分享已停用：Web 的设置 · 分享里「分享页每日请求预算」是 0。",
+    "shareErrorInTrash": "回收站里的笔记不能分享。",
+    "shareErrorOffline": "连接服务器失败，请联网后重试。",
+    "shareErrorSession": "要重新登录这个实例才能分享。",
+    "shareErrorNotOnServer": "这篇笔记还没传到服务器，同步之后才能分享。",
+    "shareErrorOther": "没有成功，请稍后再试。",
+    "shareItemSummary": "{time} 到期 已访问：{views}",
+    "@shareItemSummary": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            },
+            "views": {
+                "type": "String"
+            }
+        }
+    },
+    "shareItemLimitReached": "（已到上限）",
+    "shareItemPassword": "有访问密码",
+    "shareItemNoPassword": "无密码",
+    "shareRevoke": "撤销",
+    "shareRevokeTitle": "撤销分享",
+    "shareRevokeMessage": "撤销后链接立即失效，无法恢复。已打开页面的人刷新后也看不到了。",
+    "shareRevoked": "已撤销",
+    "settingsShares": "分享",
+    "sharesAll": "所有分享",
+    "sharesCount": "当前有效 {active} 个，上限 {max} 个",
+    "@sharesCount": {
+        "placeholders": {
+            "active": {
+                "type": "int"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesEmpty": "还没有分享过笔记",
+    "sharesRowExpires": "到期时间 {time}",
+    "@sharesRowExpires": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "sharesRowPassword": "密码 有",
+    "sharesRowNoPassword": "密码 无",
+    "sharesRowViews": "访问次数 {views}",
+    "@sharesRowViews": {
+        "placeholders": {
+            "views": {
+                "type": "String"
+            }
+        }
+    },
+    "sharesRowRequests": "今日请求 {count}",
+    "@sharesRowRequests": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesApprox": "访问次数和今日请求数是近似值，可能偏低。",
+    "sharesRevokeSelected": "撤销选中的 {count} 个",
+    "@sharesRevokeSelected": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesRevokeSelectedTitle": "批量撤销",
+    "sharesRevokeSelectedMessage": "选中的 {count} 个分享链接将立即失效，无法恢复。",
+    "@sharesRevokeSelectedMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesRevokedCount": "已撤销 {count} 个",
+    "@sharesRevokedCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesSelectAll": "全选",
+    "sharesDisabled": "分享已停用：「分享页每日请求预算」是 0。在 Web 的设置 · 分享里调大后，已有链接恢复可用。",
+    "sharesLimitsInWeb": "分享的限额和熔断在 Web 的设置 · 分享里改，改之前要再次验证主密码。",
+    "settingsAppLock": "应用锁",
+    "settingsAppLockAfter": "离开多久后要验证",
+    "settingsAppLockFooter": "启动 App、或离开超过设定的时长再回来时，要验证指纹或锁屏密码。",
+    "appLockAfterImmediately": "立即",
+    "settingsLocalData": "本地数据",
+    "settingsUnlockedOnly": "只在手机解锁时打开",
+    "settingsUnlockedOnlyOn": "手机锁着时本地数据读不出来，后台同步和附件续传暂停，解锁后继续。",
+    "settingsUnlockedOnlyOff": "关着时，开机解锁过一次后，即使锁着屏，借系统漏洞提取数据的人也可能读到本地数据。",
+    "settingsUnlockedOnlyNoLock": "手机没有设锁屏密码，这一项不起作用；设了锁屏密码之后自动生效。",
+    "settingsUnlockedOnlyRemoveWarning": "去掉锁屏密码前，先在这一页点「立即同步」，确认「等待上传的改动」是 0，否则没上传的改动会丢失。",
+    "appLockAfterMinutes": "{minutes} 分钟",
+    "@appLockAfterMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "appLockAfterSeconds": "{seconds} 秒",
+    "@appLockAfterSeconds": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "appLockNoCredentials": "手机还没有锁屏密码，请先在系统设置里设置，再打开应用锁。",
+    "appLockLocked": "已锁定",
+    "appLockUnlock": "解锁",
+    "appLockLockedOut": "错的次数太多，过一会儿再试。",
+    "appLockFailed": "没能验证，再试一次。",
+    "appLockTurnedOff": "这台手机已经没有锁屏密码，应用锁已关闭。",
+    "appLockPromptUnlock": "解锁 SecureNote",
+    "appLockPromptEnable": "打开应用锁",
+    "appLockPromptDisable": "关闭应用锁",
+    "appLockPromptChange": "修改应用锁",
+    "appLockPromptHint": "用指纹或手机的锁屏密码验证",
+    "appLockReasonUnlock": "应用锁开着，验证之后才能看到笔记。",
+    "appLockReasonEnable": "先验证一次，确认这台手机能用指纹或锁屏密码解锁。",
+    "appLockReasonDisable": "关闭之后，打开 App 不再需要验证。",
+    "appLockReasonChange": "改长之后，离开更久才需要验证。",
+    "vaultName": "私密笔记本",
+    "vaultLoading": "正在读取私密笔记本的状态…",
+    "vaultLoadFailed": "读不到私密笔记本的状态。第一次打开要联网。",
+    "vaultRetry": "重试",
+    "vaultUnlockTitle": "解锁私密笔记本",
+    "vaultUnlockIntro": "输入二级密码。它只在本机使用，不会发给服务端。用二级密码解锁要联网。",
+    "vaultUnlockRecoveryIntro": "输入创建时保存的恢复密钥。用恢复密钥解锁要联网。",
+    "vaultPasswordLabel": "二级密码",
+    "vaultRecoveryPlaceholder": "XXXXX-XXXXX-…（11 组，可带空格，不分大小写）",
+    "vaultUnlockSubmit": "解锁",
+    "vaultUseRecovery": "忘记二级密码？用恢复密钥解锁",
+    "vaultUsePassword": "用二级密码解锁",
+    "vaultForgotAll": "二级密码和恢复密钥都找不到了？",
+    "vaultForgotAllTitle": "二级密码和恢复密钥都找不到了",
+    "vaultForgotAllMessage": "内容已无法解开，只能重建私密笔记本并删除全部内容。重建请到网页版的「设置 · 安全 · 私密笔记本」。",
+    "vaultPasswordRequired": "请输入二级密码",
+    "vaultRecoveryRequired": "请输入恢复密钥",
+    "vaultStageDeriving": "正在派生密钥…",
+    "vaultStageVerifying": "正在验证…",
+    "vaultStageDecrypting": "正在解密…",
+    "vaultReasonManual": "已上锁。",
+    "vaultReasonBackground": "离开 App 超过设定的时长，已自动上锁。",
+    "vaultReasonExpired": "解锁已满 8 小时，已自动上锁。",
+    "vaultReasonServer": "解锁已过期，请重新解锁。",
+    "vaultErrorAbsent": "私密笔记本还没有创建。",
+    "vaultErrorKeyslotUnreadable": "服务端给的密钥槽解不开，可能已损坏。换一种办法解锁试试。",
+    "vaultErrorWeakKdf": "服务端给的密钥参数低于安全下限，实例数据可能被改过，请不要输入二级密码。",
+    "vaultErrorUnsupportedKdf": "这个版本算不了服务端给的密钥派生参数，请更新 App。",
+    "vaultErrorRecoveryCharacter": "恢复密钥里有用不到的字符。它只有数字和大写字母（没有 I、L、O、U）。",
+    "vaultErrorRecoveryLength": "恢复密钥的长度不对：应该是 11 组，每组 5 个字符。",
+    "vaultErrorRecoveryChecksum": "恢复密钥没有通过校验。对照保存的那份看看有没有抄错。",
+    "vaultErrorNeedsLogin": "要先重新登录这个实例。",
+    "vaultErrorOffline": "连接服务器失败，请联网后重试。",
+    "vaultErrorWrongPassword": "二级密码不对。",
+    "vaultErrorWrongRecoveryKey": "恢复密钥不对。",
+    "vaultErrorLockedOutGlobal": "所有设备上失败的次数太多，暂停用二级密码和恢复密钥解锁，{wait}后再试。",
+    "@vaultErrorLockedOutGlobal": {
+        "placeholders": {
+            "wait": {
+                "type": "String"
+            }
+        }
+    },
+    "vaultErrorLockedOut": "失败的次数太多，这台手机暂停解锁，{wait}后再试。",
+    "@vaultErrorLockedOut": {
+        "placeholders": {
+            "wait": {
+                "type": "String"
+            }
+        }
+    },
+    "vaultErrorChangedElsewhere": "私密笔记本刚在别处改过，请重试。",
+    "vaultErrorOther": "没有成功，请稍后再试。",
+    "vaultLock": "上锁",
+    "vaultBrokenCount": "{count} 个条目无法解密",
+    "@vaultBrokenCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "vaultBrokenTitle": "无法解密的条目",
+    "vaultBrokenIntro": "下面这些条目的密文解不开：可能已损坏，或不属于这个私密笔记本。其余内容不受影响。",
+    "vaultBrokenFolder": "文件夹",
+    "vaultBrokenNote": "笔记",
+    "vaultBrokenFolderHint": "重新命名即可修好，里面的内容不受影响。",
+    "vaultBrokenNoteHint": "内容已读不出来，只能删除。",
+    "vaultBrokenUpdatedAt": "最后修改于 {time}",
+    "@vaultBrokenUpdatedAt": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "vaultBrokenInTrash": "在回收站里",
+    "vaultBrokenPurge": "彻底删除",
+    "vaultBrokenPurgeMessage": "这篇笔记将被彻底删除，无法恢复。",
+    "vaultBrokenPurged": "已彻底删除",
+    "vaultCreateStep": "第 {step} 步，共 3 步：{name}",
+    "@vaultCreateStep": {
+        "placeholders": {
+            "step": {
+                "type": "int"
+            },
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "vaultStepPassword": "设置二级密码",
+    "vaultStepRecovery": "保存恢复密钥",
+    "vaultStepConfirm": "确认恢复密钥",
+    "vaultCreateIntro1": "私密笔记本的内容在本机加密后才上传，服务端（包括 Cloudflare 账号）只能看到密文。",
+    "vaultCreateIntro2": "进入它需要另一个密码：二级密码。主密码用来登录，二级密码用来解开私密笔记本。",
+    "vaultCreateIntro3": "二级密码不会发给服务端，忘了没人能找回。恢复密钥是忘记后唯一的办法。",
+    "vaultNewPasswordPlaceholder": "二级密码（至少 8 个字符）",
+    "vaultPasswordConfirm": "再输入一次",
+    "vaultNext": "下一步",
+    "vaultBack": "上一步",
+    "vaultWeakTitle": "二级密码偏弱",
+    "vaultWeakMessage": "这个二级密码容易被猜到，仍然使用吗？",
+    "vaultWeakConfirm": "仍然使用",
+    "vaultWeakCancel": "换一个",
+    "vaultPasswordTooShort": "二级密码至少 8 个字符",
+    "vaultPasswordMismatch": "两次输入的二级密码不一致",
+    "vaultPasswordSameAsMaster": "不能和主密码相同",
+    "vaultStrength": "强度：{level}",
+    "@vaultStrength": {
+        "placeholders": {
+            "level": {
+                "type": "String"
+            }
+        }
+    },
+    "vaultStrengthWeak": "偏弱",
+    "vaultStrengthFair": "一般",
+    "vaultStrengthStrong": "强",
+    "vaultRecoveryIntro": "这是你的恢复密钥，只显示这一次，请现在保存好。忘记二级密码时只有它能打开私密笔记本。",
+    "vaultRecoveryCopy": "复制",
+    "vaultRecoveryCopied": "已复制到剪贴板",
+    "vaultRecoverySave": "存成文件",
+    "vaultRecoverySaved": "已保存",
+    "vaultRecoverySaveFailed": "没有保存成功。",
+    "vaultRecoveryLocalOnly": "复制和保存都在本机完成，恢复密钥不会发给服务端。",
+    "vaultRecoverySavedCheck": "我已保存好恢复密钥",
+    "vaultConfirmIntro": "为确认抄对了，请对照保存的那份，输入下面几组。",
+    "vaultGroupLabel": "第 {index} 组",
+    "@vaultGroupLabel": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "vaultGroupPlaceholder": "5 个字符",
+    "vaultGroupWrong": "标红的几组和恢复密钥对不上",
+    "vaultCreateFinish": "完成创建",
+    "vaultCreating": "正在创建…",
+    "vaultCreated": "私密笔记本已创建",
+    "vaultCreateExists": "私密笔记本已在别处创建过了。",
+    "vaultSheetTitle": "SecureNote 私密笔记本恢复密钥",
+    "vaultSheetRecoveryKey": "恢复密钥",
+    "vaultSheetInstance": "实例地址",
+    "vaultSheetGeneratedAt": "生成日期",
+    "vaultSheetNote1": "忘记二级密码时，在解锁界面选「用恢复密钥解锁」，输入上面的恢复密钥。",
+    "vaultSheetNote2": "拿到它的人能解开私密笔记本的全部内容。",
+    "vaultSheetNote3": "二级密码和恢复密钥都丢失时，私密笔记本里的内容无法找回，服务端也帮不上忙。",
+    "vaultSheetNote4": "在设置里重新生成恢复密钥后，这一份即作废。",
+    "reauthTitle": "验证主密码",
+    "reauthMessage": "这个操作需要再次输入主密码。",
+    "reauthPlaceholder": "主密码",
+    "reauthSubmit": "验证",
+    "reauthWrong": "主密码不对。",
+    "vaultSearchTitle": "搜索私密笔记",
+    "vaultSearchPlaceholder": "搜索标题和正文，按回车",
+    "vaultTrashTitle": "私密笔记本的回收站",
+    "vaultContentUndecryptable": "这篇笔记的正文解不开：密文可能已损坏，或不属于这个私密笔记本。",
+    "noticeVaultReset": "私密笔记本在别处重建过，这台手机上 {count} 个没推上去的改动已丢弃。",
+    "@noticeVaultReset": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "noticeStoreReset": "本地数据的密钥失效（可能去掉了锁屏密码），已重新同步，{count} 个未上传的改动丢失。",
+    "@noticeStoreReset": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "noticeStoreResetNone": "本地数据的密钥失效（可能去掉了锁屏密码），已重新同步，没有丢失改动。",
+    "noticeStoreResetUnknown": "本地数据的密钥失效（可能去掉了锁屏密码），已重新同步，未上传的改动（如有）已丢失。",
+    "vaultUseFingerprint": "用指纹解锁",
+    "vaultUnlockIntroDevice": "指纹解锁不用联网，用二级密码解锁要联网。",
+    "vaultFingerprintPromptTitle": "解锁私密笔记本",
+    "vaultFingerprintPromptNegative": "改用二级密码",
+    "vaultFingerprintEnableTitle": "打开指纹解锁",
+    "vaultFingerprintEnableSubtitle": "按一下指纹。以后可以用指纹解锁私密笔记本，不用联网。",
+    "vaultDeviceInvalidated": "指纹解锁已失效，请用二级密码解锁，再到「设置 · 安全 · 私密笔记本」里重新打开。",
+    "vaultDeviceRevoked": "指纹解锁已失效，请用二级密码解锁，再到「设置 · 安全 · 私密笔记本」里重新打开。",
+    "vaultDeviceLockout": "指纹错的次数太多，暂时不能用。过一会儿再试，或者改用二级密码。",
+    "vaultDeviceLockoutPermanent": "指纹错的次数太多，已经停用。先用锁屏密码解开手机再试，或者改用二级密码。",
+    "vaultDeviceNoBiometrics": "这台手机还没有录入指纹。先在系统设置里录入指纹，再打开指纹解锁。",
+    "vaultDeviceUnavailable": "指纹识别暂时用不了，请改用二级密码。",
+    "vaultDeviceUnsupported": "这台设备不支持指纹解锁。",
+    "vaultDeviceFailed": "指纹解锁没有成功，请改用二级密码。",
+    "vaultErrorLocked": "私密笔记本已上锁，请先解锁。",
+    "vaultErrorRebuilt": "私密笔记本在别处重建过，请重新解锁。",
+    "vaultErrorServerLocked": "私密笔记本的解锁已过期，请重新解锁后再试。",
+    "settingsVaultUnlocked": "已解锁",
+    "settingsVaultLocked": "已上锁",
+    "settingsVaultLockNow": "立即上锁",
+    "settingsVaultGoUnlock": "去解锁",
+    "settingsVaultCreate": "创建私密笔记本",
+    "settingsVaultAbsentFooter": "私密笔记本端到端加密：内容在本机加密后才上传，服务端只存密文。进入要用二级密码。",
+    "settingsVaultLoading": "正在读取私密笔记本的状态…",
+    "settingsVaultLoadFailed": "读不到私密笔记本的状态，点这里重试",
+    "settingsVaultFingerprint": "用指纹解锁",
+    "settingsVaultLockAfter": "离开多久后上锁",
+    "settingsVaultChangePassword": "修改二级密码",
+    "settingsVaultRegenerate": "重新生成恢复密钥",
+    "settingsVaultFooter": "息屏或解锁满 8 小时会自动上锁，私密笔记本里禁止截屏。删除和重建要到网页版操作。",
+    "settingsVaultDates": "创建于 {created}，二级密码上次修改于 {changed}。",
+    "@settingsVaultDates": {
+        "placeholders": {
+            "created": {
+                "type": "String"
+            },
+            "changed": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsVaultNeedUnlockTitle": "要先解锁私密笔记本",
+    "settingsVaultNeedUnlockFingerprint": "打开指纹解锁要用到私密笔记本的钥匙，请先解锁。",
+    "vaultFingerprintEnabled": "已打开指纹解锁",
+    "vaultFingerprintDisabled": "已关闭指纹解锁",
+    "vaultNeedUnlock": "修改二级密码、重新生成恢复密钥都要先解锁私密笔记本。",
+    "vaultChangePasswordIntro": "只换二级密码，里面的内容、恢复密钥和指纹解锁都不变。",
+    "vaultCurrentPassword": "当前的二级密码",
+    "vaultCurrentRequired": "请输入当前的二级密码",
+    "vaultCurrentWrong": "当前的二级密码不正确。",
+    "vaultCurrentUseRecovery": "忘记了？用恢复密钥",
+    "vaultCurrentUsePassword": "用当前的二级密码",
+    "vaultResetOfferTitle": "设置新的二级密码？",
+    "vaultResetOfferMessage": "忘了二级密码的话，现在可以用恢复密钥设一个新的。",
+    "vaultResetOfferConfirm": "去设置",
+    "vaultResetOfferLater": "以后再说",
+    "vaultChangeSubmit": "修改二级密码",
+    "vaultSaving": "正在保存…",
+    "vaultChanged": "二级密码已修改",
+    "vaultRegenerateIntro": "旧的恢复密钥随即作废。恢复密钥丢了或担心泄露时使用。请先输入当前的二级密码。",
+    "vaultStepVerify": "核对二级密码",
+    "vaultStepNewRecovery": "保存新的恢复密钥",
+    "vaultRegenerateShow": "这是新的恢复密钥，只显示这一次，请现在保存好。完成下一步后，旧的才会作废。",
+    "vaultRegenerateSaved": "我已保存好新的恢复密钥",
+    "vaultRegenerateFinish": "启用新的恢复密钥",
+    "vaultRegenerating": "正在启用…",
+    "vaultRegenerated": "恢复密钥已更换，旧的已作废",
+    "vaultOpenTitle": "交给别的应用打开？",
+    "vaultOpenMessage": "「{name}」会解密后交给别的应用，那个应用可能自己留一份。",
+    "@vaultOpenMessage": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "vaultOpenConfirm": "打开",
+    "noticeVaultUploadFailed": "一个私密附件上传失败：{reason}。笔记里显示为「附件不可用」，可以删掉。",
+    "@noticeVaultUploadFailed": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "vaultReasonScreenOff": "息屏时已自动上锁。",
+    "a11yTitle": "已开启无障碍服务",
+    "a11yMessage": "下面的服务能读取屏幕上的内容，私密笔记本里的文字可能被它们读到：",
+    "a11yMessageOtp": "下面的服务能读取屏幕上的内容，验证码器里的账号和验证码可能被它们读到：",
+    "a11yToolSuffix": "（声明为辅助工具）",
+    "a11yContinue": "继续",
+    "a11yTurnOff": "去关闭",
+    "a11yImpostorTitle": "发现可疑的无障碍服务",
+    "a11yImpostorMessage": "它自称辅助工具，但不是预装或从应用商店安装的，存在冒充风险，能读取私密笔记的内容。关闭它才能进入私密笔记本。",
+    "a11yImpostorMessageOtp": "它自称辅助工具，但不是预装或从应用商店安装的，存在冒充风险，能读取验证码器里的内容。关闭它才能进入验证码器。",
+    "a11yImpostorDetails": "查看这个 App",
+    "a11yWarning": "已开启无障碍服务：{names}。私密笔记本里的内容可能被它们读到。",
+    "@a11yWarning": {
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "a11yWarningOtp": "已开启无障碍服务：{names}。验证码器里的账号和验证码可能被它们读到。",
+    "@a11yWarningOtp": {
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "a11yNamesSeparator": "、",
+    "a11yVerifyTitle": "验证后进入私密笔记本",
+    "a11yVerifyOtpTitle": "验证后进入验证码器",
+    "a11yVerifyHint": "按一下指纹",
+    "a11yPasswordTitle": "输入二级密码",
+    "a11yPasswordConfirm": "确定",
+    "screenshotAskTitle": "截图为敏感操作，是否允许？",
+    "screenshotAskMessage": "刚才那张截图是黑的，允许之后请再截一次。放开期间录屏也能录到内容。",
+    "screenshotAllowOnce": "允许一次",
+    "screenshotAllowFive": "允许 5 分钟",
+    "screenshotAuthTitle": "允许截屏",
+    "screenshotAuthHint": "用指纹或手机的锁屏密码验证",
+    "screenshotAuthReason": "验证之后放开私密笔记本里的截屏。",
+    "screenshotAuthReasonOtp": "验证之后放开验证码器里的截屏。",
+    "screenshotNoCredentials": "这台手机没有设置锁屏密码，不能放开截屏。",
+    "screenshotAuthFailed": "没有验证通过，截屏仍然禁止。",
+    "screenshotAllowedOnce": "截屏已允许（一张）",
+    "screenshotAllowedFor": "截屏已允许 {time}",
+    "@screenshotAllowedFor": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "screenshotEnd": "结束",
+    "zoneMoveIn": "移入私密笔记本",
+    "zoneMoveOut": "移出到普通区",
+    "zoneInNoteTitle": "把这篇笔记移入私密笔记本",
+    "zoneInFolderTitle": "把这个文件夹移入私密笔记本",
+    "zoneOutNoteTitle": "把这篇笔记移出到普通区",
+    "zoneOutFolderTitle": "把这个文件夹移出到普通区",
+    "zoneInNote": "「{title}」和附件会加密后放进私密笔记本的最外层，原来的彻底删除，不进回收站。",
+    "@zoneInNote": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneInFolder": "文件夹「{name}」里的全部内容会加密后放进私密笔记本的最外层，原来的彻底删除，不进回收站。内容多时会比较慢。",
+    "@zoneInFolder": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneOutNote": "「{title}」和附件会解密后以明文放到普通区的最外层，私密笔记本里的彻底删除。",
+    "@zoneOutNote": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneOutFolder": "文件夹「{name}」里的全部内容会解密后以明文放到普通区的最外层，私密笔记本里的彻底删除。",
+    "@zoneOutFolder": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneInResidue": "之前的明文还会留在备份里：Cloudflare 的历史备份最长 7 天，定期备份到轮换为止，导出的文件里一直都在。",
+    "zoneOutResidue": "移出后服务端（包括 Cloudflare 账号）能读到这些内容，之后的备份里也是明文。",
+    "zoneInNoteShares": "这篇笔记的分享会被撤销。",
+    "zoneInFolderShares": "这些笔记的分享会被撤销。",
+    "zoneTrashedGoAlong": "其中已在回收站里的内容也一并移过去，到那边仍在回收站里。",
+    "zonePurgeBackups": "同时删除现有的全部备份",
+    "zonePurgeBackupsHint": "此前的每份定期备份里都有这些内容的明文。删除后，下次定期备份会重新生成。",
+    "zonePreparing": "正在准备…",
+    "zoneStageReading": "正在读取…",
+    "zoneStageAttachments": "正在转存附件 {done} / {total}",
+    "@zoneStageAttachments": {
+        "placeholders": {
+            "done": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneStageCreating": "正在写入…",
+    "zoneStagePurging": "正在删除原来的那份…",
+    "zoneFolderProgress": "正在移动 {done} / {total}",
+    "@zoneFolderProgress": {
+        "placeholders": {
+            "done": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneRunningHint": "移完之前请留在这一页，屏幕会保持常亮。",
+    "zoneResultTitle": "移动结果",
+    "zoneClose": "知道了",
+    "zoneInMovedNote": "已移入私密笔记本",
+    "zoneInMovedFolder": "已把 {count} 篇笔记移入私密笔记本",
+    "@zoneInMovedFolder": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneOutMovedNote": "已移出到普通区",
+    "zoneOutMovedFolder": "已把 {count} 篇笔记移出到普通区",
+    "@zoneOutMovedFolder": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneInSourcePending": "普通区里原来的那份这次没能从服务器上删掉（请求没推上去），下次同步时会删掉。",
+    "zoneOutSourcePending": "私密笔记本里原来的那份这次没能从服务器上删掉，下次解锁着同步时会删掉。",
+    "zoneLostAttachments": "有 {count} 个附件没带过去，在正文里显示为占位。",
+    "@zoneLostAttachments": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneFailedNotes": "有 {count} 篇笔记没移过去，它们和原来的文件夹都还在原处。",
+    "@zoneFailedNotes": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneInBackupsPurged": "现有的备份已全部删除",
+    "zoneInBackupsKept": "备份没有删除：{reason} 可在网页版的「设置 · 备份」里删除。",
+    "@zoneInBackupsKept": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneBackupsKeptCancelled": "没有通过再次验证。",
+    "zoneNeedUnlockTitle": "先解锁私密笔记本",
+    "zoneNeedUnlock": "要先创建私密笔记本并解锁，才能移入内容。",
+    "zoneGoUnlock": "去私密笔记本",
+    "zoneGone": "要移动的内容已不存在。",
+    "zoneUnsynced": "这篇笔记还有改动没同步完，没有移动，请同步完成后再移。",
+    "zoneFailed": "没有移动：{reason}",
+    "@zoneFailed": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneReasonOffline": "连接服务器失败。",
+    "zoneReasonLocked": "私密笔记本上锁了。",
+    "zoneReasonNeedsLogin": "要重新登录这个实例。",
+    "zoneReasonBusy": "后台正在同步，请稍后再试。",
+    "zoneReasonTooLarge": "有附件超过了单个附件的大小上限。",
+    "zoneReasonStorageFull": "实例的存储空间满了。",
+    "zoneReasonVideoDisabled": "实例不允许上传视频。",
+    "zoneReasonRefused": "服务器没有接受（{code}）。",
+    "@zoneReasonRefused": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneReasonOther": "出了点问题，请稍后再试。",
+    "zoneResumeTitle": "接着做上次的移动",
+    "zoneResumeContinue": "继续",
+    "zoneResumeDiscard": "放弃",
+    "zoneDiscardHint": "放弃后不再提示。正在移的那篇可能两边各有一份，请自己检查并删除多余的。",
+    "zoneInResumeNote": "上次把笔记「{name}」移入私密笔记本时中断了。",
+    "@zoneInResumeNote": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneInResumeNoteUnnamed": "上次把笔记移入私密笔记本时中断了。",
+    "zoneInResumeFolder": "上次把文件夹「{name}」移入私密笔记本时中断了。",
+    "@zoneInResumeFolder": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneInResumeFolderUnnamed": "上次把文件夹移入私密笔记本时中断了。",
+    "zoneOutResumeNote": "上次把笔记「{name}」移出到普通区时中断了。",
+    "@zoneOutResumeNote": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneOutResumeNoteUnnamed": "上次把笔记移出到普通区时中断了。",
+    "zoneOutResumeFolder": "上次把文件夹「{name}」移出到普通区时中断了。",
+    "@zoneOutResumeFolder": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "zoneOutResumeFolderUnnamed": "上次把文件夹移出到普通区时中断了。",
+    "zoneResumeLeft": "还剩 {count} 篇没处理。",
+    "@zoneResumeLeft": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneResumeOnlyFolder": "只差删除原来的文件夹。",
+    "zoneResumed": "上次的移动已经做完了",
+    "zoneInterrupted": "移动中断了，下次解锁私密笔记本时接着做。",
+    "zoneInInterrupted": "移动中断了，原来的那份（含分享链接）还在普通区，下次解锁私密笔记本时接着做完。",
+    "zoneInDiscardHint": "放弃后不再提示。正在移的那篇可能两边各有一份，普通区里的明文和分享链接请自己检查并删除。",
+    "zoneBackupsPending": "移入时选了同时删除现有的全部备份：还没有删，接着做完时再删。",
+    "zoneResumeBackups": "做完之后会删除现有的全部备份（上次移入时选的）。",
+    "zoneDiscardBackups": "现有的备份没有删除，可在网页版的设置 · 备份里手动删除。",
+    "zoneInChangedElsewhere": "有 {count} 篇在中断期间被别处改过，普通区里的明文没删，两边各有一份。确认无误后请在普通区删除。",
+    "@zoneInChangedElsewhere": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneOutChangedElsewhere": "有 {count} 篇在中断期间被别处改过，私密笔记本里的没删，两边各有一份。",
+    "@zoneOutChangedElsewhere": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "zoneFolderKept": "原来的文件夹没删，还在原处（里面有在别处改过的笔记，或中断期间放进去的东西）。",
+    "receiveTitle": "保存到 SecureNote",
+    "receiveTitleLabel": "标题",
+    "receiveBodyLabel": "正文",
+    "receiveBodyPlaceholder": "可以补充几句（可以不填）",
+    "receiveAttachments": "附件（{count}）",
+    "@receiveAttachments": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "receiveRemove": "去掉「{name}」",
+    "@receiveRemove": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "receiveSkipFooter": "标红的文件不会加进笔记。",
+    "receiveTarget": "存到",
+    "receiveFolder": "位置",
+    "receiveFolderRoot": "最外层",
+    "receiveSave": "保存",
+    "receiveSaving": "正在保存（{done}/{total}）",
+    "@receiveSaving": {
+        "placeholders": {
+            "done": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "receiveSavingText": "正在保存",
+    "receiveSaved": "已保存到 SecureNote",
+    "receiveSkippedTitle": "有 {count} 个文件没有加进笔记",
+    "@receiveSkippedTitle": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "receiveSkippedLine": "「{name}」：{reason}",
+    "@receiveSkippedLine": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "receiveReasonTooLarge": "超过单个附件的大小上限（{max}）",
+    "@receiveReasonTooLarge": {
+        "placeholders": {
+            "max": {
+                "type": "String"
+            }
+        }
+    },
+    "receiveReasonEmpty": "是空文件",
+    "receiveReasonUnreadable": "读不出来（分享它的 App 不给读，或者文件已经不在了）",
+    "receiveNoInstance": "先连接一个实例，才能保存分享来的内容。",
+    "receiveVaultLocked": "私密笔记本上锁了，没有保存。",
+    "receiveMarkdownOnly": "本机 WebView 版本太低，会存成 Markdown 笔记。本机上显示源码，一些符号前会多出转义用的反斜杠；别的设备上正常。",
+    "receiveTooLong": "文字太长，超过了笔记的大小上限，没有保存。",
+    "receiveFailed": "没有保存：出了点问题，请再试一次。",
+    "uploadNoticeChannel": "附件上传",
+    "rootWarningTitle": "这台手机可能已被 root",
+    "rootWarningBody": "发现：{hits}。\n\n拿到 root 权限的 App 能读取本 App 的数据，去掉防截屏等保护。\n\n只是提醒，不影响使用；定制的系统也可能误报。",
+    "@rootWarningBody": {
+        "placeholders": {
+            "hits": {
+                "type": "String"
+            }
+        }
+    },
+    "rootWarningToolsTitle": "发现了 root 工具的痕迹",
+    "rootWarningToolsBody": "发现：{hits}。\n\n这类工具一般要 root 才能运行，能读取本 App 的数据、去掉防截屏等保护，也能把 root 藏起来。\n\n只是提醒，不影响使用。",
+    "@rootWarningToolsBody": {
+        "placeholders": {
+            "hits": {
+                "type": "String"
+            }
+        }
+    },
+    "rootWarningMute": "不再提醒",
+    "rootWarningOk": "知道了",
+    "rootWarningMuted": "之后不再提醒，可以在设置里重新打开",
+    "rootHitSuExecutable": "本 App 能执行的 su（{path}）",
+    "@rootHitSuExecutable": {
+        "placeholders": {
+            "path": {
+                "type": "String"
+            }
+        }
+    },
+    "rootHitRootManager": "root 管理器（{name}）",
+    "@rootHitRootManager": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "rootHitBootloaderUnlocked": "bootloader 已解锁",
+    "rootHitBootNotVerified": "系统没有通过校验",
+    "rootHitSuNotExecutable": "本 App 不能执行的 su（{path}）",
+    "@rootHitSuNotExecutable": {
+        "placeholders": {
+            "path": {
+                "type": "String"
+            }
+        }
+    },
+    "rootHitFramework": "注入框架（{name}）",
+    "@rootHitFramework": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "rootHitHider": "隐藏工具（{name}）",
+    "@rootHitHider": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "rootHitRevoked": "因为密钥泄露被 Google 吊销的证明证书（伪造证明的工具常用这种）",
+    "rootInjectionAdb": "/data/adb 下的模块",
+    "rootHitInjection": "本 App 里有注入框架的痕迹（{names}）",
+    "@rootHitInjection": {
+        "placeholders": {
+            "names": {
+                "type": "String"
+            }
+        }
+    },
+    "rootHitDebuggable": "调试版的系统",
+    "rootHitTestKeys": "测试密钥签名的系统",
+    "settingsRoot": "root 检测",
+    "settingsRootWarning": "检测到 root 时提醒",
+    "settingsRootFooter": "每次启动 App 时检查一次，发现 root 的迹象就提醒，不影响使用。",
+    "settingsRootChecking": "正在检查……",
+    "settingsRootUnavailable": "这台手机上检查不了。",
+    "settingsRootFound": "这次发现：{hits}。",
+    "@settingsRootFound": {
+        "placeholders": {
+            "hits": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsRootClean": "这次没有发现 root 的迹象。",
+    "settingsRootWeak": "另有{hits}，单凭这些不提醒。",
+    "@settingsRootWeak": {
+        "placeholders": {
+            "hits": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsRootAttested": "密钥证明：{lock}，{boot}。",
+    "@settingsRootAttested": {
+        "placeholders": {
+            "lock": {
+                "type": "String"
+            },
+            "boot": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsRootLocked": "bootloader 已锁定",
+    "settingsRootUnlocked": "bootloader 已解锁",
+    "settingsRootBootVerified": "系统校验通过",
+    "settingsRootBootSelfSigned": "系统用自己的密钥签名（第三方系统）",
+    "settingsRootBootUnverified": "系统没有校验",
+    "settingsRootBootFailed": "系统校验失败",
+    "settingsRootUnattested": "密钥证明无法验证（{reason}），只看本机的检查。",
+    "@settingsRootUnattested": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsRootIssueError": "生成密钥失败",
+    "settingsRootIssueBadChain": "证书链验签不通过",
+    "settingsRootIssueNotGoogle": "证书链不是 Google 的，模拟器一般是这样",
+    "settingsRootIssueRevoked": "证书已被吊销",
+    "settingsRootIssueUnreadable": "证明的内容读不懂",
+    "settingsRootIssueChallenge": "挑战值对不上",
+    "settingsRootIssueSoftware": "只有软件级的证明",
+    "settingsRootIssueNoRootOfTrust": "证明里没有启动状态",
+    "tabOtp": "验证码",
+    "otpName": "验证码器",
+    "otpLoading": "正在读取验证码器的状态…",
+    "otpLoadFailed": "读不到验证码器的状态。第一次打开要联网。",
+    "otpRetry": "重试",
+    "otpUnsupported": "这个实例的版本还不支持验证码器。",
+    "otpIntroTitle": "两步验证码，存在你自己的实例里",
+    "otpIntroBody": "验证码器只在 App 里用，可在几台手机间同步。账号在手机上加密后才上传，实例看不到。",
+    "otpIntroPoint1": "不用另设密码：每次打开都用指纹、人脸或手机的锁屏密码解锁。",
+    "otpIntroPoint2": "启用时会生成恢复密钥。换手机或去掉锁屏后，要用它或旧手机恢复。",
+    "otpIntroPoint3": "所有手机都丢了、恢复密钥也丢了，验证码就再也找不回来。",
+    "otpEnable": "启用验证码器",
+    "otpEnableTitle": "启用验证码器",
+    "otpKeyTitle": "保存恢复密钥",
+    "otpKeyIntro": "这是验证码器的恢复密钥，和私密笔记本的不同。请存到本机以外的地方。",
+    "otpKeyWarning": "所有手机都丢了、这个恢复密钥也丢了，就再也找不回验证码。它只显示这一次。",
+    "otpRecoveryKeyLabel": "恢复密钥，共 11 组，显示在屏幕上",
+    "otpRecoveryCopy": "复制",
+    "otpRecoveryCopied": "已复制，30 秒后从剪贴板清除",
+    "otpRecoverySave": "存成文件",
+    "otpRecoverySaved": "已保存",
+    "otpRecoverySaveFailed": "没有保存成功",
+    "otpSheetTitle": "SecureNote 验证码器的恢复密钥",
+    "otpSheetInstance": "实例",
+    "otpSheetGeneratedAt": "生成时间",
+    "otpSheetWarning": "换手机或去掉锁屏后，用它恢复验证码器。拿到它又能登录你实例的人，能读出全部验证码。",
+    "otpKeyNext": "已经保存，下一步",
+    "otpConfirmTitle": "核对恢复密钥",
+    "otpConfirmGroup": "第 {index} 组",
+    "@otpConfirmGroup": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "otpConfirmWrong": "这一组不对，再输一次。",
+    "otpConfirmBack": "回去看恢复密钥",
+    "otpKeyBackspace": "退格",
+    "otpFinishTitle": "最后一步",
+    "otpFinishIntro": "用指纹、人脸或锁屏密码确认，在这台手机上保存验证码器的钥匙，再交给实例登记。",
+    "otpFinish": "完成",
+    "otpFinishing": "正在保存…",
+    "otpEnabled": "验证码器已启用",
+    "otpPromptEnableTitle": "在这台手机上保存验证码器",
+    "otpPromptUnlockTitle": "解锁验证码器",
+    "otpCancelEnableTitle": "放弃启用？",
+    "otpCancelEnableMessage": "刚才生成的恢复密钥会作废，存下的那份也就没用了。",
+    "otpCancelEnableConfirm": "放弃",
+    "otpCancelEnableKeep": "继续启用",
+    "otpUnlockTitle": "验证码器上着锁",
+    "otpUnlockIntro": "用指纹、人脸或手机的锁屏密码解锁。离开 App、关掉屏幕时会马上锁上。",
+    "otpUnlock": "解锁",
+    "otpUnlocking": "正在解锁…",
+    "otpLockedManual": "已上锁。",
+    "otpLockedBackground": "离开了 App，已自动上锁。",
+    "otpLockedScreenOff": "屏幕关了，已自动上锁。",
+    "otpLockedExpired": "解锁满 1 小时，已自动上锁。",
+    "otpLockedServer": "实例上的解锁状态没有了，已上锁。",
+    "otpProblemNoLockScreen": "这台手机没有设锁屏，不能使用验证码器。先在系统设置里设一个锁屏密码。",
+    "otpProblemInvalidated": "本机保存的钥匙失效了，请用恢复密钥或旧手机重新设置。",
+    "otpProblemReplaced": "验证码器在别处停用后又重新启用过，本机保存的是之前那一个。",
+    "otpProblemWard": "系统不让 App 锁住一小块内存，验证码器不能在这台手机上使用。",
+    "otpProblemOffline": "连接服务器失败，暂不同步。验证码按本机时间计算。",
+    "otpNoDeviceTitle": "这台手机还没有设置验证码器",
+    "otpNoDeviceIntro": "验证码器是在别的手机上启用的。用旧手机扫码或输入恢复密钥即可使用。",
+    "otpReset": "恢复密钥和手机都丢了？重置验证码器",
+    "otpResetTitle": "重置验证码器？",
+    "otpResetMessage": "验证码器和全部账号都会删除，无法恢复，之后可以重新启用。",
+    "otpResetConfirm": "重置",
+    "otpResetDone": "验证码器已重置",
+    "otpEmpty": "还没有账号",
+    "otpLock": "上锁",
+    "otpMore": "更多",
+    "otpDisable": "停用验证码器",
+    "otpDisableTitle": "停用验证码器？",
+    "otpDisableMessage": "所有设备上的验证码器和账号都会删除，无法恢复。停用前请先在各网站关闭两步验证，或换用别的验证器。",
+    "otpDisableConfirm": "停用",
+    "otpDisabled": "验证码器已停用",
+    "otpErrorLockout": "错的次数太多，过一会儿再试。",
+    "otpErrorLockoutPermanent": "错的次数太多，先用锁屏密码解开手机再试。",
+    "otpErrorUnsupported": "这个平台还不支持验证码器。",
+    "otpErrorOffline": "连接服务器失败，请稍后再试。",
+    "otpErrorExists": "实例上已经启用了验证码器（可能刚在别的手机上启用）。",
+    "otpErrorChangedElsewhere": "验证码器刚在别处换过密钥或重新启用了，什么都没删。",
+    "otpErrorGeneric": "没有成功，稍后再试。",
+    "otpConfirmIntro": "照着保存的那份，用下面的键盘输入其中 {count} 组。",
+    "@otpConfirmIntro": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpConfirmProgress": "第 {current} 组，共 {total} 组",
+    "@otpConfirmProgress": {
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "otpConfirmTyped": "已输入 {typed} 个，共 {total} 个",
+    "@otpConfirmTyped": {
+        "placeholders": {
+            "typed": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "otpSearch": "搜索",
+    "otpAdd": "添加账号",
+    "otpAddScan": "扫描二维码",
+    "otpAddImage": "从图片识别",
+    "otpAddPaste": "粘贴链接",
+    "otpAddManual": "手动输入",
+    "otpPinned": "置顶",
+    "otpUngrouped": "未分组",
+    "otpEmptyHint": "点右上角的 + 添加：扫码、从图片识别、粘贴链接或者手动输入。",
+    "otpSearchEmpty": "没有找到",
+    "otpCodeCopied": "验证码已复制，30 秒后从剪贴板清除",
+    "otpCopyHint": "点一下复制验证码",
+    "otpNextCode": "下一个 {code}",
+    "@otpNextCode": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "otpSecondsLeft": "还剩 {seconds} 秒",
+    "@otpSecondsLeft": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "otpPin": "置顶",
+    "otpUnpin": "取消置顶",
+    "otpEdit": "编辑",
+    "otpDelete": "删除",
+    "otpDeletedToast": "已移到最近删除，{days} 天后彻底删除",
+    "@otpDeletedToast": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "otpUnreadable": "有 {count} 条解不开（不是这个验证码器的，或者被改过），没有显示。",
+    "@otpUnreadable": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpNoIssuer": "未命名",
+    "otpNewGroup": "新建分组",
+    "otpGroupName": "分组名",
+    "otpCreate": "新建",
+    "otpGroupCreated": "分组已建好",
+    "otpPickGroup": "放进哪个分组",
+    "otpNoGroup": "不分组",
+    "otpNewGroupEllipsis": "新建分组…",
+    "otpPasteEmpty": "剪贴板里没有文字",
+    "otpPasteUnknown": "剪贴板里不是验证码的链接（otpauth://）",
+    "otpLinkUnsupported": "这个账号的验证码存不了（比如 HOTP、Steam、超过 8 位）",
+    "otpImageNoCode": "图片里没有找到二维码",
+    "otpImageBad": "图片打不开，只支持 PNG 和 JPEG",
+    "otpAddTitle": "添加账号",
+    "otpManualTitle": "手动输入",
+    "otpFieldIssuer": "网站或服务",
+    "otpFieldIssuerPlaceholder": "例如 GitHub",
+    "otpFieldAccount": "账号",
+    "otpFieldAccountPlaceholder": "例如邮箱或用户名",
+    "otpFieldSecret": "密钥",
+    "otpSecretHint": "网站在「无法扫码」时给出的那串字母和数字，空格不用输。",
+    "otpSecretTyped": "已输入 {count} 个字符",
+    "@otpSecretTyped": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpSecretInvalid": "密钥不对：只能有 A 到 Z 和 2 到 7，检查一下有没有输错。",
+    "otpAdvanced": "高级",
+    "otpAlgorithm": "算法",
+    "otpDigits": "位数",
+    "otpPeriod": "周期",
+    "otpPeriodSeconds": "{seconds} 秒",
+    "@otpPeriodSeconds": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "otpSettingsSummary": "{algorithm} · {digits} 位 · 每 {period} 秒",
+    "@otpSettingsSummary": {
+        "placeholders": {
+            "algorithm": {
+                "type": "String"
+            },
+            "digits": {
+                "type": "int"
+            },
+            "period": {
+                "type": "int"
+            }
+        }
+    },
+    "otpAddSubmit": "添加",
+    "otpAdded": "已添加",
+    "otpDuplicateTitle": "已经有了",
+    "otpDuplicateAlert": "已经有了：下面这一条用的是同一个密钥，不会重复添加。",
+    "otpDuplicateMessage": "「{name}」用的是同一个密钥，不会重复添加。",
+    "@otpDuplicateMessage": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "otpDuplicateOpen": "打开那一条",
+    "otpCloudflareWarning": "实例就在 Cloudflare 上，手机丢了可能连 Cloudflare 都登录不了，务必另存它的备用恢复码。",
+    "otpFieldNote": "备注",
+    "otpFieldGroup": "分组",
+    "otpPinSwitch": "置顶",
+    "otpSave": "保存",
+    "otpSaved": "已保存",
+    "otpReadOnly": "这一条是更新版本的 App 存的，这个版本只能看、不能改。",
+    "otpItemTitle": "账号",
+    "otpDeleteTitle": "删除这个账号？",
+    "otpDeleteMessage": "先放进「最近删除」，{days} 天内可恢复。删除前请先在网站上关闭两步验证，或换用别的验证器。",
+    "@otpDeleteMessage": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "otpImageUnknown": "图片里的二维码不是验证码的链接（otpauth://）",
+    "otpScanHint": "把二维码放进框里",
+    "otpScanUnknown": "这个二维码不是验证码的链接（otpauth://）",
+    "otpScanTorchOn": "打开手电筒",
+    "otpScanTorchOff": "关掉手电筒",
+    "otpScanClose": "关闭",
+    "otpCameraDenied": "扫码要用相机。相机只在这一页打开，画面只在这台手机上找二维码，不保存、不上传。",
+    "otpCameraAllow": "允许使用相机",
+    "otpCameraBlocked": "相机权限关着，请到系统设置里打开。",
+    "otpCameraSettings": "打开系统设置",
+    "otpCameraFailed": "打不开相机，可能正被别的 App 占用。可以从图片识别，或粘贴链接、手动输入。",
+    "otpTapToReveal": "点击显示",
+    "otpRevealHint": "点击显示验证码，30 秒后隐藏",
+    "settingsOtp": "验证码器",
+    "settingsOtpShowCodes": "直接显示验证码",
+    "settingsOtpShowNext": "显示下一个验证码",
+    "settingsOtpLockAfter": "离开多久后上锁",
+    "settingsOtpLockAfterFooter": "只对本机生效。不选「立即」时，这段时间里密钥留在内存中，root 过的手机能读到。",
+    "settingsOtpFooter": "只对本机生效。点击显示 30 秒。开启「显示下一个验证码」时，后续验证码将被显示。",
+    "otpRecentlyDeleted": "最近删除",
+    "otpManageGroups": "管理分组",
+    "otpReorder": "调整顺序",
+    "otpReorderDone": "完成",
+    "otpReorderHint": "按住右边的把手拖动，调整同一处里的顺序。要换分组，在账号的编辑页里改。",
+    "otpDeletedEmpty": "「最近删除」是空的",
+    "otpDeletedFooter": "删除的账号和分组在这里保留 {days} 天，之后彻底删除。",
+    "@otpDeletedFooter": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "otpChangeRetention": "改保留天数",
+    "otpDaysLeft": "{days} 天后彻底删除",
+    "@otpDaysLeft": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "otpDaysLeftNow": "马上彻底删除",
+    "otpDeletedGroupLabel": "分组",
+    "otpRestore": "恢复",
+    "otpRestored": "已恢复",
+    "otpPurge": "彻底删除",
+    "otpPurgeTitle": "彻底删除这一条？",
+    "otpPurgeMessage": "彻底删除后无法恢复。如果是账号，请先在网站上关闭两步验证，或换用别的验证器。",
+    "otpPurged": "已彻底删除",
+    "otpPurgeAll": "全部彻底删除",
+    "otpPurgeAllTitle": "彻底删除全部 {count} 条？",
+    "@otpPurgeAllTitle": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpGroupsEmpty": "还没有分组",
+    "otpGroupsFooter": "拖动右边的把手调整顺序，点击改名，左滑删除。删除分组时，里面的账号回到「未分组」。",
+    "otpRename": "改名",
+    "otpRenameGroup": "改分组名",
+    "otpGroupRenamed": "分组已改名",
+    "otpDeleteGroupTitle": "删除这个分组？",
+    "otpDeleteGroupMessage": "里面的 {count} 个账号回到「未分组」，分组先放进「最近删除」。",
+    "@otpDeleteGroupMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpGroupDeletedToast": "分组已移到最近删除",
+    "otpGroupAccounts": "{count} 个账号",
+    "@otpGroupAccounts": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpNoticeUnknownItem": "一个账号",
+    "otpNoticeKeptAfterDelete": "「{title}」在一台手机上删了、在另一台上又改过，已经保留。",
+    "@otpNoticeKeptAfterDelete": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "otpNoticeRollback": "服务端的「{title}」比本机见过的更旧，没有采用。可能是服务端出错，也可能被人改过。",
+    "@otpNoticeRollback": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "otpNoticeSwapped": "服务端的「{title}」和本机见过的同一版内容不同，没有采用。可能是服务端出错，也可能被人改过。",
+    "@otpNoticeSwapped": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "otpNoticeInvalid": "服务端上有一条解不开（不是这个验证码器的，或者被改过），没有收下。",
+    "otpNoticeServerDeleted": "服务端彻底删除了「{title}」，但本机的还不该删，已保留，可以重新上传。",
+    "@otpNoticeServerDeleted": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "otpNoticeRejected": "「{title}」没能推上去（{reason}），过一会儿会再试。",
+    "@otpNoticeRejected": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            },
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "otpRejectTooMany": "验证码器的条目到了上限",
+    "otpRejectDatabaseFull": "实例的数据库满了",
+    "otpRejectOther": "服务端拒绝了",
+    "otpRejectBadVersion": "服务端回报的版本号不对",
+    "otpNoticeMergeFailed": "「{title}」两边的改动合并不了，已采用服务端的版本，本机未上传的改动没有保留。",
+    "@otpNoticeMergeFailed": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "otpNoticeReupload": "重新上传",
+    "otpNoticeDismiss": "知道了",
+    "otpReuploaded": "已重新上传",
+    "settingsOtpDeleted": "最近删除",
+    "settingsOtpRetention": "保留",
+    "settingsOtpRetentionDays": "{days} 天",
+    "@settingsOtpRetentionDays": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsOtpRetentionLocked": "解锁后显示",
+    "settingsOtpRetentionFooter": "删除的账号和分组在「最近删除」里保留这么多天，之后彻底删除。",
+    "otpRetentionTitle": "最近删除保留几天",
+    "otpRetentionHint": "30 到 3650 天（10 年）",
+    "otpRetentionPlaceholder": "天数",
+    "otpRetentionInvalid": "请填 30 到 3650 之间的整数",
+    "otpRetentionShortenTitle": "改成只保留 {days} 天？",
+    "@otpRetentionShortenTitle": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "otpRetentionShortenMessage": "以后删除的账号和分组只保留 {days} 天，到期彻底删除，无法恢复。",
+    "@otpRetentionShortenMessage": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "otpRetentionShortenPurge": "「最近删除」里超过 {days} 天的 {count} 条会马上彻底删除，无法恢复。",
+    "@otpRetentionShortenPurge": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpRetentionShortenConfirm": "确认改短",
+    "otpRetentionAuthTitle": "改短保留天数",
+    "otpRetentionSaved": "「最近删除」改成保留 {days} 天",
+    "@otpRetentionSaved": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "otpVerifyFailed": "没有通过验证，什么都没改",
+    "otpVerifyNoCredential": "这台手机没有设锁屏，验证不了，什么都没改",
+    "otpVerifyLockedOut": "验证错的次数太多，稍后再试",
+    "otpVerifyFailedView": "没有通过验证",
+    "otpVerifyNoCredentialView": "这台手机没有设锁屏，验证不了",
+    "otpDaysUnit": "天",
+    "otpAccounts": "账号",
+    "otpRecentlyDeletedCount": "最近删除（{count}）",
+    "@otpRecentlyDeletedCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsOtpRetentionUnlock": "先在「验证码」里解锁，再改这一项",
+    "otpPurgeAuthTitle": "彻底删除",
+    "otpRetentionAuthReason": "改短后，「最近删除」里超过天数的会彻底删除，无法恢复。",
+    "otpPurgeAuthReason": "彻底删除后无法恢复，所有手机上都会删除。",
+    "otpSkewFast": "本机时间比服务器快 {amount}，验证码已按服务器时间计算。请检查手机的时间设置。",
+    "@otpSkewFast": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "otpSkewSlow": "本机时间比服务器慢 {amount}，验证码已按服务器时间计算。请检查手机的时间设置。",
+    "@otpSkewSlow": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "otpSkewSeconds": "{count} 秒",
+    "@otpSkewSeconds": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpSkewMinutes": "{count} 分钟",
+    "@otpSkewMinutes": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpSkewHours": "{count} 小时",
+    "@otpSkewHours": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpSkewDays": "{count} 天",
+    "@otpSkewDays": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpTimeSyncing": "正在和服务器对时，稍等一下",
+    "otpTimeSyncingShort": "对时中",
+    "otpTimePhone": "没能和服务器对时，验证码先按这台手机的时间算，手机的时间不准时会对不上。",
+    "otpFieldIcon": "图标",
+    "otpIconAuto": "自动",
+    "otpIconLetter": "首字母",
+    "otpIconSearch": "搜索图标",
+    "otpIconSuggested": "按发行方找到的",
+    "otpIconCount": "{count} 个",
+    "@otpIconCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpIconNoPacks": "还没有图标包，可以在「设置 · 验证码器 · 图标」里下载或导入。",
+    "otpIconNotFound": "没有找到",
+    "settingsOtpIcons": "图标",
+    "settingsOtpIconsPacks": "{count} 个图标包",
+    "@settingsOtpIconsPacks": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsOtpIconsNone": "还没下载",
+    "settingsOtpIconsOff": "不下载",
+    "settingsOtpIconsDownloadHeader": "下载",
+    "settingsOtpIconsDownload": "下载图标包",
+    "settingsOtpIconsDownloadFooter": "只对本机生效。在 Wi-Fi 下从你的实例下载整个图标包，不会透露你用了哪些网站。",
+    "settingsOtpIconsPackInfo": "版本 {version} · {count} 个图标",
+    "@settingsOtpIconsPackInfo": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsOtpIconsChecking": "正在检查新版本…",
+    "settingsOtpIconsDownloading": "正在下载，约 {size}…",
+    "@settingsOtpIconsDownloading": {
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsOtpIconsWaitingWifi": "连上 Wi-Fi 后下载，约 {size}；也可以现在用流量下载。",
+    "@settingsOtpIconsWaitingWifi": {
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsOtpIconsFailed": "下载失败，下次打开验证码器时再试。",
+    "settingsOtpIconsFailedIntegrity": "下载的图标包和实例给的校验值对不上，没有使用。",
+    "settingsOtpIconsNow": "现在下载",
+    "settingsOtpIconsImportHeader": "导入的图标包",
+    "settingsOtpIconsImportFooter": "只对本机生效。支持 Aegis 格式的图标包（zip），优先于下载的图标包。",
+    "settingsOtpIconsImport": "导入图标包",
+    "settingsOtpIconsImported": "已导入 {name}，{count} 个图标",
+    "@settingsOtpIconsImported": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsOtpIconsImportFailed": "{name} 不是 Aegis 格式的图标包",
+    "@settingsOtpIconsImportFailed": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsOtpIconsRemoveTitle": "删除 {name}？",
+    "@settingsOtpIconsRemoveTitle": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsOtpIconsRemoveMessage": "用了这个包里图标的账号会改用别的图标包或首字母。以后可以再导入。",
+    "settingsOtpIconsRemove": "删除",
+    "otpNoDeviceTransfer": "用旧手机扫码",
+    "otpNoDeviceRecover": "输入恢复密钥",
+    "otpPromptSaveTitle": "在这台手机上保存验证码器",
+    "otpRecoverTitle": "输入恢复密钥",
+    "otpRecoverIntro": "输入验证码器的恢复密钥（11 组，每组 5 个字符），不是私密笔记本的。",
+    "otpRecoverTyped": "已输入 {count}/55",
+    "@otpRecoverTyped": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpRecoverSubmit": "找回",
+    "otpRecoverSubmitting": "正在找回…",
+    "otpRecoverClear": "清空",
+    "otpRecoverMalformed": "恢复密钥不对，检查有没有输错。",
+    "otpRecoverVaultKey": "这是私密笔记本的恢复密钥，要输入验证码器的。",
+    "otpRecoverWrong": "恢复密钥不对。",
+    "otpRecoverMismatch": "实例上的数据和这个恢复密钥对不上，没有找回。",
+    "otpSetUpDone": "验证码器已在这台手机上设置好",
+    "otpSaveRetry": "还没在这台手机上保存。用指纹、人脸或锁屏密码确认。",
+    "otpSaveHere": "保存到这台手机",
+    "otpReceiveTitle": "用旧手机扫码",
+    "otpReceiveSteps": "在旧手机上打开验证码器，点左上角「⋯」→「授权新手机」，扫这个码。",
+    "otpReceiveExpires": "{time} 后过期",
+    "@otpReceiveExpires": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "otpReceiveExpired": "二维码过期了。",
+    "otpReceiveRetry": "重新生成",
+    "otpReceiveReceived": "收到了，正在保存…",
+    "otpReceiveMismatch": "收到的内容和实例上的验证码器对不上，没有保存。",
+    "otpQrLabel": "二维码",
+    "otpAuthorizeDevice": "授权新手机",
+    "otpSendTitle": "授权新手机",
+    "otpSendIntro": "确认是你自己的手机再授权。授权后它能打开全部验证码。",
+    "otpSendDevice": "设备",
+    "otpSendSignedIn": "登录时间",
+    "otpSendUnknown": "未知",
+    "otpSendConfirm": "授权",
+    "otpSendSending": "正在授权…",
+    "otpSendDone": "已授权，新手机上马上就能用",
+    "otpSendBadCode": "这不是换手机的二维码。",
+    "otpSendOtherInstance": "新手机登录的不是这个实例。",
+    "otpSendExpired": "二维码过期了，在新手机上重新生成。",
+    "otpSendOwnSession": "这个码是用这台手机自己的登录发起的，不是新手机的，不能授权。",
+    "otpSendScanAgain": "重新扫码",
+    "otpSendAuthReason": "授权后那台手机能打开全部验证码。只授权你手上的新手机。",
+    "otpTransferCameraOnly": "换手机的码要用相机扫。",
+    "otpScanTransferTitle": "扫新手机上的码",
+    "otpScanImportTitle": "扫 Google Authenticator 的导出码",
+    "otpAddImport": "从文件导入",
+    "otpImportTitle": "导入",
+    "otpImportIntro": "支持 Aegis、2FAS、Ente Auth 的导出文件、本 App 的加密备份，以及每行一个 otpauth:// 链接的文本。",
+    "otpImportPickFile": "选择文件",
+    "otpImportScan": "扫描 Google Authenticator 导出码",
+    "otpImportPasswordTitle": "输入文件的密码",
+    "otpImportPasswordIntro": "这个文件是加密的，输入导出时设的密码。",
+    "otpImportPassword": "密码",
+    "otpImportOpen": "打开",
+    "otpImportWrongPassword": "密码不对。",
+    "otpImportRecoveryTitle": "输入备份的恢复密钥",
+    "otpImportRecoveryIntro": "这是 SecureNote 验证码器的加密备份，输入导出时的恢复密钥。",
+    "otpImportSkipFile": "不导入这个文件",
+    "otpImportFrom": "来自 {source}",
+    "@otpImportFrom": {
+        "placeholders": {
+            "source": {
+                "type": "String"
+            }
+        }
+    },
+    "otpImportFromLinks": "来自链接列表",
+    "otpImportFromBackup": "来自 SecureNote 备份",
+    "otpImportAccounts": "将导入 {count} 个账号",
+    "@otpImportAccounts": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpImportGroups": "{count} 个分组",
+    "@otpImportGroups": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpImportSkipped": "跳过 {count} 个",
+    "@otpImportSkipped": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpImportSkippedUnlisted": "还有 {count} 个跳过的没有列出。",
+    "@otpImportSkippedUnlisted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpImportShortened": "{count} 个账号的名字太长，截短了。",
+    "@otpImportShortened": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpImportBatches": "这次导出有 {size} 张二维码，已扫 {seen} 张。",
+    "@otpImportBatches": {
+        "placeholders": {
+            "size": {
+                "type": "int"
+            },
+            "seen": {
+                "type": "int"
+            }
+        }
+    },
+    "otpImportScanNext": "扫下一张",
+    "otpImportAnotherFile": "再选一个文件",
+    "otpImportSubmit": "导入",
+    "otpImportSaving": "正在导入…",
+    "otpImportNothing": "没有可以导入的账号。",
+    "otpImportDone": "已导入 {count} 个账号",
+    "@otpImportDone": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpImportErrorFormat": "这个文件不能导入。",
+    "otpImportErrorDamaged": "文件损坏了。",
+    "otpImportErrorTooLarge": "文件太大。",
+    "otpImportErrorIo": "读取文件失败。",
+    "otpImportErrorScan": "这不是 Google Authenticator 的导出码。",
+    "otpSkippedNoName": "（没有名字）",
+    "otpSkipDuplicate": "已经有了",
+    "otpSkipHotp": "计数器型（HOTP），不支持",
+    "otpSkipType": "类型不支持（如 Steam）",
+    "otpSkipAlgorithm": "算法不支持",
+    "otpSkipDigits": "位数不支持",
+    "otpSkipPeriod": "周期不支持",
+    "otpSkipSeed": "密钥无效",
+    "otpSkipLimit": "超出条目上限",
+    "otpSkipInvalid": "读不出来",
+    "otpSkipTrashed": "在原 App 的回收站里",
+    "otpExport": "导出",
+    "otpExportTitle": "导出",
+    "otpExportBackup": "加密备份",
+    "otpExportBackupNote": "全部账号和分组，用恢复密钥才能打开，可以导入到 SecureNote 验证码器。",
+    "otpExportLinks": "明文链接",
+    "otpExportLinksNote": "每个账号一行 otpauth:// 链接，大多数验证码 App 能导入。不加密。",
+    "otpExportQr": "逐个显示二维码",
+    "otpExportQrNote": "用别的验证码 App 逐个扫。",
+    "otpExportPlainTitle": "导出明文？",
+    "otpExportPlainMessage": "拿到这个文件的人能生成你全部账号的验证码。用完马上删掉。",
+    "otpExportQrTitle": "显示二维码？",
+    "otpExportQrMessage": "拍到二维码的人能生成这个账号的验证码。确认周围没有人和摄像头。",
+    "otpExportContinue": "继续",
+    "otpExportPlainAuthTitle": "导出明文",
+    "otpExportBackupAuthTitle": "导出加密备份",
+    "otpExportBackupAuthReason": "备份里是全部账号，用恢复密钥才能打开。",
+    "otpExportQrAuthTitle": "显示二维码",
+    "otpExportDone": "已导出 {count} 个账号",
+    "@otpExportDone": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpExportFailed": "导出失败。",
+    "otpExportEmpty": "没有账号可以导出。",
+    "otpExportSlotUnverified": "没能核对实例上的恢复信息，加密备份没有导出。",
+    "otpQrTitle": "二维码",
+    "otpQrCounter": "{index}/{count}",
+    "@otpQrCounter": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpQrPrevious": "上一个",
+    "otpQrNext": "下一个",
+    "otpItemShowQr": "显示二维码",
+    "otpRekey": "换恢复密钥",
+    "otpRekeyTitle": "换恢复密钥",
+    "otpRekeyIntro": "旧的恢复密钥随即作废，其他手机要用新的恢复密钥或本机扫码重新设置。之前导出的加密备份仍要用旧的打开。",
+    "otpRekeyDeleteBackups": "同时删除实例备份",
+    "otpRekeyDeleteBackupsNote": "实例备份里有旧的恢复密钥能打开的副本。笔记的备份也会一起删掉。",
+    "otpRekeyMarkRebind": "全部账号标成建议重新绑定",
+    "otpRekeyMarkRebindNote": "列表上会标出每个账号，到网站换好一个去掉一个。",
+    "otpRekeyStart": "继续",
+    "otpRekeyPreparing": "正在准备…",
+    "otpRekeyKeyTitle": "保存新的恢复密钥",
+    "otpRekeyKeyIntro": "换好后旧的恢复密钥作废。把新的存成文件或者抄下来，放在这台手机以外的地方。",
+    "otpRekeyFinishIntro": "用指纹、人脸或锁屏密码确认，换上新的钥匙。",
+    "otpRekeyCommit": "更换",
+    "otpRekeyCommitting": "正在更换…",
+    "otpRekeySealRetry": "已经换好了，还要在这台手机上保存新的钥匙。不保存的话，下次要用新的恢复密钥解锁。",
+    "otpRekeyDoneTitle": "换好了",
+    "otpRekeyDoneIntro": "旧的恢复密钥已作废。其他手机要用新的恢复密钥或这台手机扫码重新设置。",
+    "otpRekeyDoneRebind": "需要重新绑定的账号已在列表里标出。到网站换好后，在账号编辑页点「更换密钥」扫新的二维码。",
+    "otpRekeyBackupsDeleted": "{count, plural, =0{没有实例备份。} other{删除了 {count} 份实例备份。}}",
+    "@otpRekeyBackupsDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpRekeyBackupsKept": "实例备份没有删掉，可以在网页的设置里删。",
+    "otpRekeyPending": "有改动还没同步，或者有在别处彻底删除的账号还没处理。处理完再换。",
+    "otpRekeyChanged": "别的手机正在改动，稍后再试。",
+    "otpRekeyKeyChanged": "验证码器在别处换过密钥了。",
+    "otpRekeyTooMany": "条目超过了实例的上限，没有换。",
+    "otpRekeyDatabaseFull": "实例的数据库满了，没有换。",
+    "otpRekeyDone": "完成",
+    "otpCancelRekeyTitle": "放弃更换？",
+    "otpCancelRekeyMessage": "刚生成的新恢复密钥会作废，存下的那份也就没用了。",
+    "otpCancelRekeyKeep": "继续更换",
+    "otpRebindBadge": "建议重新绑定",
+    "otpRekeyOrder": "怀疑恢复密钥泄露时：先在这里换恢复密钥，再到各网站重新绑定。",
+    "otpRekeyDoneOrder": "怀疑恢复密钥泄露的话，现在到各网站重新绑定，换上新的密钥。",
+    "otpProblemRekeyed": "验证码器在别的手机上换过恢复密钥，请用新的恢复密钥或那台手机扫码重新设置。",
+    "otpNoticeStaleKey": "「{title}」本机的改动早于更换恢复密钥，打不开了，已采用服务端的版本。",
+    "@otpNoticeStaleKey": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "otpReplaceSeed": "更换密钥",
+    "otpReplaceSeedIntro": "输入网站给的新密钥。名字和分组不变，「建议重新绑定」的标记会去掉。",
+    "otpReplaceSeedSubmit": "更换",
+    "otpReplaceSeedTitle": "更换密钥？",
+    "otpReplaceSeedMessage": "换好后旧的密钥不能再用。先确认网站上已经换成了新的。",
+    "otpReplaceSeedScanned": "二维码里是：{name}",
+    "@otpReplaceSeedScanned": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "otpReplaceSeedDone": "密钥已更换",
+    "otpScanSeedTitle": "扫网站给的新二维码",
+    "otpSeedNotLink": "这不是一个账号的二维码。",
+    "otpRebindHint": "建议到网站重新绑定。换好后点下面的「更换密钥」，扫进新的二维码。",
+    "settingsLicenses": "开源许可",
+    "licensesIntro": "SecureNote 按 GNU AGPL 3.0 或更新版本发布。下面是它用到的开源软件。",
+    "licenseGroupFlutter": "Flutter 和 Dart",
+    "licenseGroupAndroid": "安卓库",
+    "licenseGroupNative": "加密和原生库",
+    "licenseGroupCode": "代码编辑",
+    "licenseGroupRichtext": "富文本",
+    "licenseGroupDiagrams": "图表和公式",
+    "licenseGroupUi": "界面和基础库"
+}

@@ -1,0 +1,77 @@
+{
+    "name": "@securenote/editor",
+    "version": "0.1.0",
+    "private": true,
+    "license": "AGPL-3.0-or-later",
+    "author": {
+        "name": "Max Sky",
+        "email": "maxosky@gmail.com",
+        "url": "https://maxsky.cc"
+    },
+    "type": "module",
+    "description": "编辑器包：schema、转换器、富文本编辑器（Tiptap 3）、Markdown 源码编辑器（CodeMirror 6）、只读渲染器。规范见 docs/13-editor-spec.md。",
+    "exports": {
+        ".": "./src/index.ts",
+        "./convert": "./src/convert/index.ts",
+        "./viewer": "./src/viewer/index.ts",
+        "./rich": "./src/rich/index.ts",
+        "./markdown": "./src/source/index.ts",
+        "./vue/viewer": "./src/vue/viewer.ts",
+        "./vue/rich": "./src/vue/rich.ts",
+        "./vue/markdown": "./src/vue/markdown.ts",
+        "./style.css": "./src/styles/editor.css"
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "demo:dev": "vite --config demo/vite.config.ts",
+        "demo:build": "vite build --config demo/vite.config.ts",
+        "webview:build": "vite build --config webview/vite.config.ts",
+        "reader:build": "vite build --config reader/vite.config.ts",
+        "drawing:build": "vite build --config drawing/vite.config.ts",
+        "e2e": "node e2e/run.mjs"
+    },
+    "dependencies": {
+        "@codemirror/autocomplete": "6.20.4",
+        "@codemirror/commands": "6.11.2",
+        "@codemirror/lang-markdown": "6.5.3",
+        "@codemirror/language": "6.13.1",
+        "@codemirror/language-data": "6.5.2",
+        "@codemirror/search": "6.7.3",
+        "@codemirror/state": "6.7.6",
+        "@codemirror/view": "6.44.5",
+        "@lezer/highlight": "1.2.5",
+        "@tiptap/core": "3.35.3",
+        "@tiptap/extension-code-block": "3.35.3",
+        "@tiptap/extension-code-block-lowlight": "3.35.3",
+        "@tiptap/extension-highlight": "3.35.3",
+        "@tiptap/extension-link": "3.35.3",
+        "@tiptap/extension-list": "3.35.3",
+        "@tiptap/extension-paragraph": "3.35.3",
+        "@tiptap/extension-subscript": "3.35.3",
+        "@tiptap/extension-superscript": "3.35.3",
+        "@tiptap/extension-table": "3.35.3",
+        "@tiptap/extension-underline": "3.35.3",
+        "@tiptap/markdown": "3.35.3",
+        "@tiptap/pm": "3.35.3",
+        "@tiptap/starter-kit": "3.35.3",
+        "highlight.js": "11.13.0",
+        "katex": "0.19.4",
+        "linkifyjs": "4.4.0",
+        "lowlight": "3.3.0",
+        "marked": "18.4.4",
+        "mermaid": "12.4.1"
+    },
+    "peerDependencies": {
+        "vue": "^3.5.0"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.66.1",
+        "@types/node": "26.6.12",
+        "jsdom": "31.3.0",
+        "typescript": "6.0.3",
+        "vite": "8.4.6",
+        "vitest": "5.1.2",
+        "vue": "3.5.48"
+    }
+}

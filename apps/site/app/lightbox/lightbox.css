@@ -1,0 +1,49 @@
+/*
+ * 图片预览（PhotoSwipe）的样式，盖在它自带的 photoswipe/style.css 上面，和它一起在点开时才载入（core.ts）。
+ * 选择器都带上 .pswp.site-lightbox（useLightbox.ts 的 mainClass），比自带的更具体，不靠先后顺序。
+ * 预览挂在 body 下面，拿不到页面主题的颜色变量：用 PhotoSwipe 自带的配色，背景在浅色和深色模式下都是黑的，按钮和文字是白的。
+ */
+
+/* 图片一圈细线，和页面上缩略图的边框一样：深色的截图在黑底上也看得出边。
+   占位图（缩略图放大）是用 transform 放大的，细线会跟着变粗，不加 */
+.pswp.site-lightbox .pswp__img:not(.pswp__img--placeholder) {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* 键盘操作时按钮的焦点框 */
+.pswp.site-lightbox .pswp__button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -8px;
+    border-radius: 8px;
+}
+
+/* 计数：和说明同一套字体，等宽数字 */
+.pswp.site-lightbox .pswp__counter {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 说明：图片下面留出的那一条里（useLightbox.ts 的 PADDING.bottom），居中。
+   不接收点击和触摸，在它上面也能左右滑动、点按 */
+.pswp.site-lightbox .pswp__caption {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+    padding: 0 20px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* 加载失败的提示 */
+.pswp.site-lightbox .pswp__error-msg {
+    font-size: 15px;
+}

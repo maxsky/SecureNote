@@ -1,0 +1,7 @@
+# 构建时从 Vant 的样式里取出来的图标字体，文件名只有 hash（build/vant-icon-font.ts）
+public/fonts/*.woff2
+
+# Playwright 的输出
+e2e/.results/
+test-results/
+playwright-report/

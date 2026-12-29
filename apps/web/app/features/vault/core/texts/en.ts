@@ -1,0 +1,256 @@
+// English copy for the vault.
+import type { Translation } from '../../../../utils/helper/locale';
+import type zh from './zh-CN';
+
+const en: Translation<typeof zh> = {
+    name: 'Vault',
+    searchPlaceholder: 'Search titles and content, press Enter',
+    searchingBody: 'Searching content…',
+    trashTitle: 'Vault trash',
+    attachmentsDisabled:
+        "Attachments aren't enabled on this instance. You can use external images starting with https://.",
+    changeOffline: "Couldn't connect to the server. The vault is read-only for now.",
+    attachments: {
+        preparing: (percent) => `Downloading and decrypting attachment ${percent}%`,
+        largeVideo: (name, megabytes) =>
+            `"${name || 'Video'}" is ${megabytes} MB and must be fully downloaded and decrypted before it plays.`,
+        downloadFailed: (reason) => `The file couldn't be downloaded: ${reason}`,
+    },
+    loading: 'Reading the vault status…',
+    loadFailed: "Couldn't read the vault status",
+    retry: 'Retry',
+    backToNormal: 'Back',
+
+    banner: {
+        badge: 'Vault',
+        hint: "Content here is encrypted on this device before upload; the server can't read it.",
+        lock: 'Lock',
+        locked: 'Locked',
+        broken: (count) => `${count} item(s) can't be decrypted`,
+    },
+
+    broken: {
+        title: "Items that can't be decrypted",
+        intro: "The ciphertext of these items can't be opened: it may be damaged or belong to another vault. Everything else is unaffected.",
+        folderName: '(undecryptable folder)',
+        folder: 'Folder',
+        note: 'Note',
+        folderHint: "Rename it to fix it; its contents aren't affected.",
+        noteHint: "The content can't be read anymore; it can only be deleted.",
+        updatedAt: (time) => `Last edited ${time}`,
+        inTrash: 'In the trash',
+        purge: 'Delete permanently',
+        purgeTitle: 'Delete permanently',
+        purgeMessage: "This note will be deleted permanently. This can't be undone.",
+        purged: 'Deleted permanently',
+        close: 'Close',
+    },
+
+    create: {
+        title: 'Create vault',
+        intro: [
+            'Vault contents are encrypted on this device before upload. The server, including the Cloudflare account, sees only ciphertext.',
+            'Opening it takes a second password, the vault password. Your master password signs you in; the vault password unlocks the vault.',
+            'The vault password is never sent to the server, so no one can recover it. The recovery key is the only way back if you forget it.',
+        ],
+        steps: { password: 'Set vault password', recovery: 'Save recovery key', confirm: 'Confirm recovery key' },
+        password: 'Vault password',
+        passwordPlaceholder: 'At least 8 characters',
+        passwordConfirm: 'Enter it again',
+        next: 'Next',
+        deriving: 'Deriving keys…',
+        weakTitle: 'Weak vault password',
+        weakMessage: 'This vault password is easy to guess. Use it anyway?',
+        weakConfirm: 'Use anyway',
+        weakCancel: 'Choose another',
+        recoveryIntro:
+            "This is your recovery key. It's shown only this once, so save it now. If you forget the vault password, only this key can open the vault.",
+        saved: "I've saved the recovery key",
+        back: 'Back',
+        confirmIntro: "To make sure it's copied correctly, enter these groups from the copy you saved.",
+        finish: 'Create vault',
+        creating: 'Creating…',
+        created: 'Vault created',
+        cancel: 'Cancel',
+        exists: 'The vault has already been created elsewhere.',
+    },
+
+    password: {
+        required: 'Enter the vault password',
+        tooShort: 'The vault password needs at least 8 characters',
+        mismatch: "The vault passwords don't match",
+        sameAsMaster: 'Must be different from your master password',
+        strengthLabel: 'Strength',
+        strength: { weak: 'Weak', fair: 'Fair', strong: 'Strong' },
+    },
+
+    recovery: {
+        label: 'Recovery key',
+        download: 'Download as a file',
+        print: 'Print',
+        copy: 'Copy',
+        copied: 'Copied to clipboard',
+        copyFailed: "Couldn't copy. Select it and copy manually.",
+        mail: 'Email it to yourself',
+        mailHint: 'Email is stored in plaintext, so the recovery key leaks if your mailbox is compromised.',
+        localOnly: 'All four options happen in your browser; the recovery key is never sent to the server.',
+        group: (index) => `Group ${index}`,
+        groupPlaceholder: '5 characters',
+        groupWrong: "Doesn't match the recovery key",
+    },
+
+    sheet: {
+        title: 'SecureNote vault recovery key',
+        recoveryKey: 'Recovery key',
+        instance: 'Instance address',
+        generatedAt: 'Generated on',
+        notes: [
+            'If you forget the vault password, choose "Unlock with recovery key" on the unlock screen and enter the key above.',
+            'Anyone who has it can decrypt everything in the vault.',
+            "If both the vault password and the recovery key are lost, the vault's contents can't be recovered, and the server can't help.",
+            'Generating a new recovery key in Settings makes this one invalid.',
+        ],
+    },
+
+    unlock: {
+        title: 'Unlock vault',
+        intro: "Enter the vault password. It's used only on this device and never sent to the server.",
+        password: 'Vault password',
+        recoveryKey: 'Recovery key',
+        recoveryPlaceholder: 'XXXXX-XXXXX-… (11 groups; spaces and case don’t matter)',
+        recoveryIntro: 'Enter the recovery key you saved when creating the vault.',
+        submit: 'Unlock',
+        useRecovery: 'Forgot the vault password? Unlock with recovery key',
+        usePassword: 'Unlock with vault password',
+        forgotAll: "Can't find the vault password or the recovery key?",
+        newPasswordTitle: 'Set a new vault password?',
+        newPasswordMessage: 'If you forgot the old one, you can set a new one with your recovery key.',
+        newPasswordConfirm: 'Set it now',
+        newPasswordLater: 'Later',
+        passwordRequired: 'Enter the vault password',
+        recoveryRequired: 'Enter the recovery key',
+        usePasskey: 'Unlock with a passkey',
+        passkeyHint:
+            'Unlock with a registered passkey (fingerprint, face or security key) instead of the vault password.',
+        stage: {
+            deriving: 'Deriving keys…',
+            verifying: 'Verifying…',
+            decrypting: 'Decrypting…',
+        },
+        reason: {
+            manual: 'Locked.',
+            idle: 'Locked automatically after 5 minutes of inactivity.',
+            hidden: 'Locked automatically after the page was in the background for 5 minutes.',
+            broadcast: 'Locked in another tab.',
+            server: 'The unlock has expired. Unlock again.',
+            session: '',
+        },
+    },
+
+    passkey: {
+        use: 'Use to unlock the vault',
+        hint: 'Let this passkey unlock the vault too. Your browser will ask you to confirm with it once more.',
+        enrolled: 'This passkey can now unlock the vault',
+        noPrf: "This passkey can't unlock the vault; it can only sign in.",
+        mismatch: (name) =>
+            `The passkey you just used wasn't "${name}", so nothing was set up. Try again and pick it in the browser prompt.`,
+        unlockNoPrf: "This passkey didn't provide the unlocking key this time. Use the vault password instead.",
+        unlockUnknown: "This passkey isn't set up to unlock the vault. Use the vault password instead.",
+    },
+
+    section: {
+        name: 'Vault',
+        what: [
+            'The vault is end-to-end encrypted: contents are encrypted on this device before upload, and the server stores only ciphertext.',
+            'Opening it takes the vault password. It locks on reload, or after 5 minutes idle or in the background.',
+            "Vault notes can't be shared. The server can still see item counts, sizes, modification times and the folder structure.",
+        ],
+        create: 'Create vault',
+        open: 'Open vault',
+        createdAt: (time) => `Created ${time}`,
+        passwordChangedAt: (time) => `Vault password last changed ${time}`,
+        stateUnlocked: 'Unlocked in this tab',
+        stateLocked: 'Locked',
+        needUnlock: 'Unlock the vault to change its password or generate a new recovery key.',
+        unlock: 'Unlock',
+        lock: 'Lock now',
+        changePassword: 'Change vault password',
+        changeIntro: 'Only the vault password changes; the contents and the recovery key stay the same.',
+        current: 'Current vault password',
+        newPassword: 'New vault password',
+        newPasswordConfirm: 'Enter it again',
+        change: 'Change vault password',
+        changed: 'Vault password changed',
+        currentRequired: 'Enter the current vault password',
+        useRecovery: 'Forgot it? Use the recovery key',
+        useCurrent: 'Use the current password',
+        currentWrong: 'The current vault password is incorrect.',
+        regenerate: 'New recovery key',
+        regenerateIntro:
+            'The old recovery key stops working. Use this if you lost the recovery key or worry it leaked.',
+        regenerateStart: 'Generate a new recovery key',
+        regenerateVerify: 'Enter the current vault password first.',
+        regenerateNext: 'Next',
+        regenerateShow:
+            "This is the new recovery key. It's shown only this once, so save it. The old one stops working after the next step.",
+        regenerateFinish: 'Activate the new recovery key',
+        regenerated: 'Recovery key replaced; the old one no longer works',
+        saved: "I've saved the new recovery key",
+        confirmIntro: "To make sure it's copied correctly, enter these groups from the copy you saved.",
+        back: 'Back',
+        retry: 'Retry',
+        cancel: 'Cancel',
+
+        danger: 'Delete and reset',
+        removeTitle: 'Delete vault',
+        removeIntro: 'Only an empty vault can be deleted: delete its contents, then empty its trash.',
+        remove: 'Delete vault',
+        removeConfirm: 'The vault will be deleted, and its password, recovery key and unlocking passkeys stop working.',
+        removed: 'Vault deleted',
+        notEmpty: (notes, folders) =>
+            `There are still ${notes} note(s) and ${folders} folder(s), including the trash. Delete them permanently first.`,
+        resetTitle: 'Reset vault',
+        resetIntro:
+            'For when both the vault password and the recovery key are lost: erases all contents and creates a new vault.',
+        reset: 'Reset vault…',
+        resetWarning: [
+            "Every folder, note and attachment in the vault will be deleted permanently, on all devices. This can't be undone.",
+            'These contents are encrypted; without the vault password or recovery key nobody, including you and the server, can read them.',
+            "If you still remember the vault password or can find the recovery key, don't reset. Unlock it and export or move out what you need first.",
+            'Scheduled backups still hold the contents from before the reset (encrypted). If you later find that vault password or recovery key, you can restore them under Backups.',
+        ],
+        resetPhrase: 'erase my vault',
+        resetPhraseLabel: (phrase) => `Type "${phrase}" to confirm`,
+        resetRun: 'Erase and reset',
+        resetRunning: 'Erasing…',
+        resetLeft: (notes, folders) => `${notes} note(s) and ${folders} folder(s) left`,
+        resetDone: 'The vault has been erased. You can create a new one now',
+    },
+
+    errors: {
+        weakKdf:
+            "The server sent key parameters below the safe minimum. The instance's data may have been tampered with; don't enter your vault password.",
+        unsupportedKdf:
+            "This version can't compute the server's key derivation parameters. Reload the page and try again.",
+        kdfFailed: "Key derivation didn't finish: the browser is low on memory or lacks a required feature.",
+        recoveryCharacter:
+            'The recovery key has characters that aren’t used. It contains only digits and capital letters (no I, L, O or U).',
+        recoveryLength: 'The recovery key has the wrong length: it should be 11 groups of 5 characters.',
+        recoveryChecksum: 'The recovery key failed its check. Compare it with the copy you saved for typos.',
+        keyslotUnreadable:
+            "The key slot from the server can't be opened; it may be damaged. Try another way to unlock.",
+        locked: 'The vault is locked. Unlock it again and retry.',
+        absent: "The vault hasn't been created yet.",
+        noInstance: "The instance details haven't loaded yet. Reload the page and try again.",
+        noPasskey: "This browser or instance doesn't support passkeys.",
+        resetIncomplete: 'Not everything has been erased yet. Try again.',
+        wrongPassword: 'Incorrect vault password.',
+        wrongRecoveryKey: 'Incorrect recovery key.',
+        lockedOutGlobal: (when) =>
+            `Too many failed attempts across all devices, so unlocking is paused. Try again ${when}.`,
+        lockedOut: (when) => `Too many failed attempts, so unlocking is paused on this device. Try again ${when}.`,
+        changedElsewhere: 'The vault was just changed elsewhere. Reload the page and try again.',
+    },
+};
+
+export default en;

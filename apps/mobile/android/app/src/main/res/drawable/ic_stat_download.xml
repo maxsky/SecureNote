@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知栏的小图标（下载新版本，UpdateChannel.kt）：向下的箭头加一条底线，只用形状，颜色由系统给 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13,4v8.2l3.6,-3.6L18,10l-6,6 -6,-6 1.4,-1.4L11,12.2V4z M5,18h14v2H5z" />
+</vector>

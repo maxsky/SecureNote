@@ -1,0 +1,69 @@
+// SecureNote 的 Worker 配置。放在仓库根目录以适配「Deploy to Cloudflare」按钮。
+// 设计说明见 docs/16-deployment.md。
+//
+// 这个文件属于项目，升级时跟着上游变，不要为自己的部署改它。自己的设置（Worker 的名字、自定义域名、
+// 邮件通知、限额的封顶……）写在单独的部署配置里，部署时叠加上来：
+//   yarn deploy --config deploy/production.jsonc
+// 写法见 deploy/example.jsonc 和 docs/16-deployment.md 第 2.3 节。
+{
+    "name": "securenote",
+    "main": "apps/server/src/index.ts",
+    "compatibility_date": "2026-11-23",
+
+    // Web 前端的静态文件（yarn build:web 的产物）。页面路径回退到 index.html，由前端路由接管；
+    // /api/* 一律先交给 Worker，未知的接口路径返回 JSON 的 404 而不是页面
+    "assets": {
+        "directory": "./apps/web/.output/public",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*"],
+    },
+
+    // 省略 database_id：部署时自动创建并绑定
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "securenote",
+            "migrations_dir": "apps/server/migrations",
+            "migrations_pattern": "apps/server/migrations/*/migration.sql",
+        },
+    ],
+
+    // 附件与定期备份用的 R2 存储桶，这里特意不写：「Deploy to Cloudflare」按钮会照着这个文件建资源，
+    // 账号没开通 R2 时可能直接失败。由部署脚本（scripts/deploy.mjs）决定带不带：
+    // - yarn deploy：账号开通了 R2 就带上，这时必须用 --r2-location <区域> 指定存储桶的区域，
+    //   存储桶叫 securenote-files-<区域>，没有就在那个区域建好（docs/16-deployment.md 第 2.4 节）；
+    // - Workers Builds（按钮、连接仓库的自动部署）：默认不带，构建变量 SECURENOTE_R2_LOCATION 设了区域时带上。
+    // 想用别的存储桶名，在部署配置里写 r2_buckets（绑定名必须是 FILES），部署脚本就照它来。
+    // 部署之后才开通 R2 的，也可以不重新部署，在设置的「附件存储」里填 R2 的访问密钥（docs/16-deployment.md 第 2.2 节）。
+
+    // 邮件通知（可选，docs/16-deployment.md 第 5.3 节）的发信绑定和收发地址写在部署配置里，见 deploy/example.jsonc。
+
+    "ratelimits": [
+        { "name": "RL_AUTH", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+        { "name": "RL_SHARE", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+    ],
+
+    // 定时任务：每 10 分钟触发一次（UTC）。
+    // 每小时的第一次做清理（回收站到期的条目、过期的墓碑和会话、没人用的附件），
+    // 具体做什么按时刻决定，见 apps/server/src/services/maintenance.service.ts；
+    // 每一次都推进定期备份，没有启用 R2 时什么都不做。见 apps/server/src/scheduled.ts
+    "triggers": { "crons": ["*/10 * * * *"] },
+
+    // 限额的封顶（LIMIT_MAX_*）、邮件通知的地址（NOTIFY_FROM、NOTIFY_TO）等变量写在部署配置的 vars 里，见 deploy/example.jsonc。
+
+    // Workers Logs 和 Issues（把同类错误归成一条）。Issues 只在控制台打开的话，下一次部署会把它关掉，所以写在这里。
+    // 关掉 Cloudflare 自动写的调用日志：它记完整的地址，分享 id 在路径里。每个请求的日志由应用自己写，只记路由模板。
+    // 地址去掉查询字符串（搜索的关键词在里面），给仍然会带上地址的地方兜底。
+    // Traces 不开：和日志共用每天的额度，还会记下完整的地址、对象 key 和 SQL。
+    "observability": {
+        "enabled": true,
+        "logs": { "enabled": true, "invocation_logs": false },
+        "redact_query_string": true,
+        "issues": { "enabled": true },
+    },
+
+    // 绑定自定义域名之后，在部署配置里改为 false。WAF 规则、分享熔断、Cloudflare Access 都只保护自定义域名。
+    "workers_dev": true,
+    // 预览部署会和正式环境共用同一个数据库，所以关闭
+    "preview_urls": false,
+}

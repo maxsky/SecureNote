@@ -1,0 +1,10 @@
+{
+    // 编辑器只认名叫 tsconfig.json 的文件：没有这一份，它按很老的默认目标理解这些脚本，
+    // 会报「Set 只能在 ES2015 以上遍历」之类的错。这些脚本目前不做类型检查（不开 checkJs）
+    "extends": "../tsconfig.base.json",
+    "compilerOptions": {
+        "types": ["node"],
+        "allowJs": true
+    },
+    "include": ["."]
+}

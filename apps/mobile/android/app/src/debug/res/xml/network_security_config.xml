@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  只在 debug 包里：在正式包的基础上再放开 localhost，模拟器、真机经 adb reverse 访问开发机上的本地实例（wrangler dev）。
+  有了网络安全配置之后，清单里的 usesCleartextTraffic 不再起作用，所以要在这里写（M9 的试验台踩过）。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

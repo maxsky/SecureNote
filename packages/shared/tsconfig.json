@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        // build/ 下是构建工具（Vite 插件），跑在 Node 里
+        "lib": ["ES2023"],
+        "types": ["node"]
+    },
+    "include": ["build", "test", "vitest.config.ts"]
+}

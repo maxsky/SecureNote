@@ -1,0 +1,169 @@
+{
+    "description": "口令派生的测试向量：口令 → Argon2id → HKDF-SHA256 → 登录认证值。规范见 docs/06-crypto-spec.md 第 1、3、8 节。TypeScript 和 Dart 的测试读同一份文件。",
+    "provenance": "期望值由 Node.js 26 的 node:crypto（argon2Sync、hkdfSync，底层是 OpenSSL）算出，再与 libsodium 的 crypto_pwhash 加 WebCrypto 的 HKDF 逐字节核对一致后写入。",
+    "conventions": {
+        "password": "口令按 UTF-8 编码，不裁剪空白，不做 Unicode 规范化。password_utf8_hex 是它的 UTF-8 字节（十六进制）",
+        "argon2id": "Argon2id v1.3，盐 16 字节，输出 32 字节。memory_kib 是内存（KiB），iterations 是迭代次数，parallelism 是并行度",
+        "hkdf": "HKDF-SHA256（RFC 5869），输入是 Argon2id 的输出，盐为空，info 是 hkdf_info 的 UTF-8 字节，输出 32 字节",
+        "encoding": "*_hex 是小写十六进制；*_base64url 是无填充的 Base64URL",
+        "hkdf_vectors": "hkdf_vectors 只验证 HKDF 本身：对每个输入 ikm_hex 都算了 hkdf_info 里全部标签的输出（okm_hex 的键与 hkdf_info 的键对应）。哪个标签配哪种输入见规范第 3 节；前几条的输入就是 vectors 里同名条目的 Argon2id 输出"
+    },
+    "hkdf_info": {
+        "login_auth": "securenote/v1/login-auth",
+        "vault_kek": "securenote/v1/vault-kek",
+        "vault_auth": "securenote/v1/vault-auth",
+        "recovery_kek": "securenote/v1/recovery-kek",
+        "recovery_auth": "securenote/v1/recovery-auth",
+        "prf_kek": "securenote/v1/prf-kek"
+    },
+    "vectors": [
+        {
+            "name": "ascii-default",
+            "note": "ASCII 口令，默认参数",
+            "password": "correct horse battery staple",
+            "password_utf8_hex": "636f727265637420686f727365206261747465727920737461706c65",
+            "salt_hex": "000102030405060708090a0b0c0d0e0f",
+            "salt_base64url": "AAECAwQFBgcICQoLDA0ODw",
+            "kdf": {
+                "alg": "argon2id",
+                "memory_kib": 65536,
+                "iterations": 3,
+                "parallelism": 1
+            },
+            "argon2id_hex": "0d1a3c6523c8f06e4e0af9c515aa5b5448cfebd6838f2d52c3d8b6ef8ddc3c2e",
+            "login_auth_hex": "899388f8e807ce0b12374ef89501f2cbb57b7f16d77954b9739a43b8df90daa8",
+            "login_auth_base64url": "iZOI-OgHzgsSN074lQHyy7V7fxbXeVS5c5pDuN-Q2qg"
+        },
+        {
+            "name": "chinese-default",
+            "note": "中文口令，默认参数",
+            "password": "安全笔记的主密码：测试一二三",
+            "password_utf8_hex": "e5ae89e585a8e7ac94e8aeb0e79a84e4b8bbe5af86e7a081efbc9ae6b58be8af95e4b880e4ba8ce4b889",
+            "salt_hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "salt_base64url": "obLD1OX2BxgpOktcbX6PkA",
+            "kdf": {
+                "alg": "argon2id",
+                "memory_kib": 65536,
+                "iterations": 3,
+                "parallelism": 1
+            },
+            "argon2id_hex": "dc9fdbed093da1daedd703860e53a47f781682c07a5d4d63502bccca2aa48df1",
+            "login_auth_hex": "dea9f8c77f08a65d1655165f9ea3562e25dc103a6ea2a87d4b0c90631f2effab",
+            "login_auth_base64url": "3qn4x38Ipl0WVRZfnqNWLiXcEDpuoqh9SwyQYx8u_6s"
+        },
+        {
+            "name": "mixed-floor",
+            "note": "混合文字与表情符号，参数取下限（32 MiB、2 次）",
+            "password": "Pässwörd-密码-🔐",
+            "password_utf8_hex": "50c3a4737377c3b672642de5af86e7a0812df09f9490",
+            "salt_hex": "ffeeddccbbaa99887766554433221100",
+            "salt_base64url": "_-7dzLuqmYh3ZlVEMyIRAA",
+            "kdf": {
+                "alg": "argon2id",
+                "memory_kib": 32768,
+                "iterations": 2,
+                "parallelism": 1
+            },
+            "argon2id_hex": "b5fef8b4a31015dec7a86bcba3ee7c0c36cf82a7ed7c38c986c6256a4461cdc5",
+            "login_auth_hex": "df923f6908e952e8c2721f2e8d2de8d129e4875f8052d0462828639790e6dd85",
+            "login_auth_base64url": "35I_aQjpUujCch8ujS3o0Snkh1-AUtBGKChjl5Dm3YU"
+        },
+        {
+            "name": "spaces-alt",
+            "note": "口令首尾带空格（不做裁剪），参数取规范里的备选值（32 MiB、4 次）",
+            "password": " 前后有空格 ",
+            "password_utf8_hex": "20e5898de5908ee69c89e7a9bae6a0bc20",
+            "salt_hex": "5ec0de5ec0de5ec0de5ec0de5ec0de00",
+            "salt_base64url": "XsDeXsDeXsDeXsDeXsDeAA",
+            "kdf": {
+                "alg": "argon2id",
+                "memory_kib": 32768,
+                "iterations": 4,
+                "parallelism": 1
+            },
+            "argon2id_hex": "a0a6dfe85b9c0f1f0db2ebb17c4ff21dee1646a1ea727fd039fe88113dc8e61d",
+            "login_auth_hex": "342094afa012b03ec3e05eea69ebe2cecb841291b19bd0fbbf6cc9cb28bec861",
+            "login_auth_base64url": "NCCUr6ASsD7D4F7qaevizsuEEpGxm9D7v2zJyyi-yGE"
+        }
+    ],
+    "hkdf_vectors": [
+        {
+            "name": "ascii-default",
+            "note": "输入是 vectors 里 ascii-default 的 Argon2id 输出",
+            "ikm_hex": "0d1a3c6523c8f06e4e0af9c515aa5b5448cfebd6838f2d52c3d8b6ef8ddc3c2e",
+            "okm_hex": {
+                "login_auth": "899388f8e807ce0b12374ef89501f2cbb57b7f16d77954b9739a43b8df90daa8",
+                "vault_kek": "785c267696975ebd8e95e8fa4ecdf54cf90a51b5bdf801db4af4d87a72e25578",
+                "vault_auth": "7fda58a82137357df98df4969adc8133f9aba685874dac97ce03de7909925acb",
+                "recovery_kek": "da9073a85d761ad177c247eb68e956e014292c55172db5efd1823be7bcb5b714",
+                "recovery_auth": "3264f20df90607b16b523f4f1e3142c8ae743d7388ad16695aed021d924316a2",
+                "prf_kek": "9c5ce037898989df6c956a5d2befa1ec8aef23873ea65a316d503abf82f8f1fe"
+            }
+        },
+        {
+            "name": "chinese-default",
+            "note": "输入是 vectors 里 chinese-default 的 Argon2id 输出",
+            "ikm_hex": "dc9fdbed093da1daedd703860e53a47f781682c07a5d4d63502bccca2aa48df1",
+            "okm_hex": {
+                "login_auth": "dea9f8c77f08a65d1655165f9ea3562e25dc103a6ea2a87d4b0c90631f2effab",
+                "vault_kek": "a24a201da0901f753004918889576e3978686573fb0169abc3aa904a0442c5ca",
+                "vault_auth": "2acdb109dfae46da652cc69304c64c84611e7e1813e8c7e20bb80cfedcbda5ba",
+                "recovery_kek": "103ceaeb668b91802e304fb1a9c6415f62787afe59d30a2d31ca914010107708",
+                "recovery_auth": "5cc67d5be01a76ec53cd28e51f87bf9c7796b64537f13754d937de85957fe7d7",
+                "prf_kek": "c28c43de83f68ecb0bf10df3bc0cd292025e2026aed51c9149ef8c2b2dae1797"
+            }
+        },
+        {
+            "name": "mixed-floor",
+            "note": "输入是 vectors 里 mixed-floor 的 Argon2id 输出",
+            "ikm_hex": "b5fef8b4a31015dec7a86bcba3ee7c0c36cf82a7ed7c38c986c6256a4461cdc5",
+            "okm_hex": {
+                "login_auth": "df923f6908e952e8c2721f2e8d2de8d129e4875f8052d0462828639790e6dd85",
+                "vault_kek": "a0da1be578d0669794abb04fa956370c0d7849531c87eef8f9c0dabb4df77a5b",
+                "vault_auth": "06f33bfc1e427e1f87c80ce7ec9295937ba038777f2f64152ccb48fcaae8ca89",
+                "recovery_kek": "661c4c7420117034ea1bb896411ace7e87c98337d5c37152d30e5da7614d6e69",
+                "recovery_auth": "396411a743787015e61d69c91453fcdb3060a351b05cf56d56469d2cf2e37c4e",
+                "prf_kek": "777d730540cc595affabfc2e70c0cbbd275e283e7a9dbc97fe39597d4e0b1335"
+            }
+        },
+        {
+            "name": "spaces-alt",
+            "note": "输入是 vectors 里 spaces-alt 的 Argon2id 输出",
+            "ikm_hex": "a0a6dfe85b9c0f1f0db2ebb17c4ff21dee1646a1ea727fd039fe88113dc8e61d",
+            "okm_hex": {
+                "login_auth": "342094afa012b03ec3e05eea69ebe2cecb841291b19bd0fbbf6cc9cb28bec861",
+                "vault_kek": "2970334be149fa8e67acbd6de0efd476927b6cff62d547ee112250f594b7657d",
+                "vault_auth": "36a18f7c6dcaadebe63671aed4224d233bef96703de64d786585b30e06d2971a",
+                "recovery_kek": "28487d670911efb191956e20c461c24916a8f4926a7d6b69d559ca6b3ca79c6e",
+                "recovery_auth": "8e96b4d392b36d66351ff471391adcf5a2009b2dcb67775aa682b55ce16a09e3",
+                "prf_kek": "1b53d45a00cd95fe6a755ad90a9fd9428f0589359bafac5a0f9f8e681b844255"
+            }
+        },
+        {
+            "name": "random-32-a",
+            "note": "32 字节的随机输入（恢复密钥、PRF 输出都是这种形式）",
+            "ikm_hex": "05411b7c8ba584377c2f928afc02047f9456624e6d8402533db2ae972b0587f9",
+            "okm_hex": {
+                "login_auth": "72b296c8b09401a5ede54ed25e196c58ed481be553e22d3cf8c140e38f4cbdff",
+                "vault_kek": "833ed3cf60724960b357734a42189da28f8235ed8421b7bf403886344ce1e556",
+                "vault_auth": "02a0dfe6f6bb8f507ebf1f0b9f5bee1005ae78b7ac25e85ac5bb51c78e785e6c",
+                "recovery_kek": "5f0944407359cfd66ee6d67032b40d181f4ac875b1b572e2074fe4b64eca750b",
+                "recovery_auth": "4a6b0af9960b82c9e3400cc70189ecdeff25211d629bc21e752880a0198e57f1",
+                "prf_kek": "abb540b2de4c0af513395def31c6384839fa1c1b7709206e36f9e3026e7b9309"
+            }
+        },
+        {
+            "name": "random-32-b",
+            "note": "另一组 32 字节的随机输入",
+            "ikm_hex": "993725f116a9fd25ec3001f5fe7b42481470f81cf3d000ddb9ff15d21c31ce6b",
+            "okm_hex": {
+                "login_auth": "d53a75cab1f8df2ea9a671b4d3f791f472d59cc456106e0e773da810a38a145a",
+                "vault_kek": "7cd9e6e4050fa5ab36c7246a471ee5b226a2c07ecac51fbe369d1b4b84be7105",
+                "vault_auth": "3e49d33e4a64366b4fa2e444bc8d8991a1749c8f4b934d33291a279760143b0b",
+                "recovery_kek": "f57a05fe51616c64f5b9d5b32db9b9d36be8e0bfb1d65af63483eff938c1adb8",
+                "recovery_auth": "9a39249317353a601cc03a0e04ffce023bdb7a922a5637d426ddd304ad35aec5",
+                "prf_kek": "e517e5505f20eaeb03efee34ac9a078f71711e9f128dfbff83234981d2ca83ba"
+            }
+        }
+    ]
+}

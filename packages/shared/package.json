@@ -1,0 +1,27 @@
+{
+    "name": "@securenote/shared",
+    "version": "0.1.0",
+    "private": true,
+    "license": "AGPL-3.0-or-later",
+    "author": {
+        "name": "Max Sky",
+        "email": "maxosky@gmail.com",
+        "url": "https://maxsky.cc"
+    },
+    "type": "module",
+    "description": "各端共用的数据：加密测试向量（JSON，TypeScript 和 Dart 的测试读同一份文件）；官网和 Web 版的标志（和 App 的启动图标是同一个笔尖）；构建时收集第三方许可声明的 Vite 插件（网页、官网和编辑页离线包共用）。",
+    "exports": {
+        "./vectors/*.json": "./vectors/*.json",
+        "./brand/*": "./brand/*"
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "@types/node": "26.6.12",
+        "typescript": "6.0.3",
+        "vite": "8.4.6",
+        "vitest": "5.1.2"
+    }
+}

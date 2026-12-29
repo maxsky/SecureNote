@@ -1,0 +1,14 @@
+# 生成接口客户端（docs/15-mobile-client.md 第 2 节）：在本包目录里运行 `dart run swagger_parser`。
+# 直接读仓库里的契约（M9 时要先打补丁，M10 阶段 1 改好了契约，不再需要）。生成的代码入库，CI 重新生成一遍并比较
+swagger_parser:
+  schema_path: ../../../../packages/api-contract/openapi.json
+  output_directory: lib/generated
+  generation:
+    root_api_class_name: SecureNoteApi
+    http_client: dio
+    serializer: plain
+    response_mode: first_success
+    unknown_enum_values: preserve
+    generate_docs: false
+    # 和 analysis_options.yaml 的 formatter.page_width 一致：生成的代码经过 dart format 不再变化
+    page_width: 120

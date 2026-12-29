@@ -1,0 +1,22 @@
+{
+    // 测试、端到端测试和配置文件的类型检查。它们跑在 Node 里，不经过 Nuxt。
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "types": ["node"],
+        "allowJs": true,
+        "checkJs": true,
+        // scripts 里的脚本直接用 Node 运行（去掉类型注解），import 要写 .ts 后缀
+        "allowImportingTsExtensions": true
+    },
+    // 测试会 import 网页的代码：构建时才有的虚拟模块（开源许可）要带上它的类型声明
+    "include": [
+        "test",
+        "e2e",
+        "scripts",
+        "playwright.config.ts",
+        "playwright.upgrade.config.ts",
+        "vitest.config.ts",
+        "app/types/third-party-licenses.d.ts"
+    ]
+}

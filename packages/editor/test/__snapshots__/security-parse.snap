@@ -1,0 +1,916 @@
+{
+  "scriptInline": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "前 <script>alert(1)</script> 后"
+          }
+        ]
+      }
+    ]
+  },
+  "scriptBlock": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<script>\nalert(1)\n</script>"
+          }
+        ]
+      }
+    ]
+  },
+  "imgOnerror": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<img src=x onerror=alert(1)>"
+          }
+        ]
+      }
+    ]
+  },
+  "imgOnerrorInline": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "前 <img src=x onerror=alert(1)> 后"
+          }
+        ]
+      }
+    ]
+  },
+  "imgHttps": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<img src=\"https://tracker.example.com/p.gif\" onerror=\"alert(1)\" onload=\"alert(2)\">"
+          }
+        ]
+      }
+    ]
+  },
+  "iframe": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<iframe src=\"https://example.com\"></iframe>"
+          }
+        ]
+      }
+    ]
+  },
+  "iframeInline": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "前 <iframe src=\"https://example.com\"></iframe> 后"
+          }
+        ]
+      }
+    ]
+  },
+  "aJavascript": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<a href=\"javascript:alert(1)\">x</a>"
+          }
+        ]
+      }
+    ]
+  },
+  "aJavascriptInline": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "前 <a href=\"javascript:alert(1)\">x</a> 后"
+          }
+        ]
+      }
+    ]
+  },
+  "divStyle": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<div style=\"position:fixed;inset:0;background:red\" onclick=\"alert(1)\">"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ],
+            "text": "里面"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "</div>"
+          }
+        ]
+      }
+    ]
+  },
+  "details": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<details open ontoggle=\"alert(1)\">\n<summary>摘要</summary>\n正文\n</details>"
+          }
+        ]
+      }
+    ]
+  },
+  "svgOnload": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<svg onload=\"alert(1)\"><script>alert(2)</script></svg>"
+          }
+        ]
+      }
+    ]
+  },
+  "styleTag": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<style>body{display:none}</style>"
+          }
+        ]
+      }
+    ]
+  },
+  "formInput": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<form action=\"https://evil.example.com\"><input autofocus onfocus=\"alert(1)\"></form>"
+          }
+        ]
+      }
+    ]
+  },
+  "videoTag": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<video src=\"https://evil.example.com/a.mp4\" onerror=\"alert(1)\" autoplay></video>"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<audio src=x onerror=alert(1)></audio>"
+          }
+        ]
+      }
+    ]
+  },
+  "objectEmbed": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<object data=\"https://evil.example.com/x\"></object><embed src=\"https://evil.example.com/y\"><meta http-equiv=\"refresh\" content=\"0;url=https://evil.example.com\"><base href=\"https://evil.example.com/\"><link rel=\"stylesheet\" href=\"https://evil.example.com/a.css\">"
+          }
+        ]
+      }
+    ]
+  },
+  "mathAttr": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<span data-type=\"inline-math\" data-latex=\"\\href{javascript:alert(1)}{x}\"></span>"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<div data-type=\"block-math\" data-latex=\"\\htmlClass{x}{y}\"></div>"
+          }
+        ]
+      }
+    ]
+  },
+  "linkJavascript": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "[x](javascript:alert(1))"
+          }
+        ]
+      }
+    ]
+  },
+  "linkJavascriptObf": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "[a](JaVaScRiPt:alert(1)) [b](&#106;avascript:alert(1)) [c](java&#x09;script:alert(1)) [d](  javascript:alert(1)) [e](vbscript:msgbox(1))"
+          }
+        ]
+      }
+    ]
+  },
+  "imageJavascript": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "![x](javascript:alert(1))"
+          }
+        ]
+      }
+    ]
+  },
+  "linkData": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "[x](data:text/html,<script>alert(1)</script>)"
+          }
+        ]
+      }
+    ]
+  },
+  "linkDataB64": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)"
+          }
+        ]
+      }
+    ]
+  },
+  "imageData": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "![x](data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20onload=%22alert(1)%22/%3E)"
+          }
+        ]
+      }
+    ]
+  },
+  "autolinkJavascript": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<javascript:alert(1)>"
+          }
+        ]
+      }
+    ]
+  },
+  "refJavascript": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "[x][r]"
+          }
+        ]
+      }
+    ]
+  },
+  "linkTitleBreakout": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "https://example.com"
+                }
+              }
+            ],
+            "text": "x"
+          },
+          {
+            "type": "text",
+            "text": " "
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "attrs": {
+          "attachmentId": null,
+          "src": "https://img.example.com/a.png",
+          "alt": "\"><img src=x onerror=alert(1)>",
+          "width": null
+        }
+      }
+    ]
+  },
+  "allowedTags": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "underline"
+              }
+            ],
+            "text": "下划线"
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "highlight",
+                "attrs": {
+                  "color": null
+                }
+              }
+            ],
+            "text": "高亮"
+          },
+          {
+            "type": "text",
+            "text": " x"
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "superscript"
+              }
+            ],
+            "text": "2"
+          },
+          {
+            "type": "text",
+            "text": " H"
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "subscript"
+              }
+            ],
+            "text": "2"
+          },
+          {
+            "type": "text",
+            "text": "O 一"
+          },
+          {
+            "type": "hardBreak"
+          },
+          {
+            "type": "text",
+            "text": "二"
+          }
+        ]
+      }
+    ]
+  },
+  "allowedTagsEvil": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<u onmouseover=\"alert(1)\">u</u> <mark style=\"position:fixed\" onclick=\"alert(1)\">m</mark> <sup onclick=alert(1)>s</sup> <br onclick=alert(1)>"
+          }
+        ]
+      }
+    ]
+  },
+  "footnote": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "正文[^1]。"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "[^1]: 脚注内容"
+          }
+        ]
+      }
+    ]
+  },
+  "defList": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "术语\n: 定义一\n: 定义二"
+          }
+        ]
+      }
+    ]
+  },
+  "toc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "[TOC]"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 1
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "标题"
+          }
+        ]
+      }
+    ]
+  },
+  "comment": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "前 <!-- 行内注释 --> 后"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<!--\n块级注释\n<script>alert(1)</script>\n-->"
+          }
+        ]
+      }
+    ]
+  },
+  "callout": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "blockquote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "[!NOTE]\n提示内容"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": ":::tip\n容器\n:::"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "{{< shortcode >}} [[wiki link]] :smile: ^[inline note]"
+          }
+        ]
+      }
+    ]
+  },
+  "frontMatter": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "horizontalRule"
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "title: x\ntags: [a, b]"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "正文"
+          }
+        ]
+      }
+    ]
+  },
+  "cdata": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<![CDATA[ <script>alert(1)</script> ]]>"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<?php echo 1 ?>"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<!DOCTYPE html>"
+          }
+        ]
+      }
+    ]
+  },
+  "unclosed": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<script\n\n<img src=x onerror=alert(1)\n\n<<script>alert(1)//<</script>"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<scr<script>ipt>alert(1)</scr</script>ipt>"
+          }
+        ]
+      }
+    ]
+  },
+  "entityScript": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "<script>alert(1)</script> <img src=x onerror=alert(1)>"
+          }
+        ]
+      }
+    ]
+  },
+  "codeScript": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ],
+            "text": "<script>alert(1)</script>"
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "html"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "<img src=x onerror=alert(1)>"
+          }
+        ]
+      }
+    ]
+  },
+  "tableHtml": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "table",
+        "content": [
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableHeader",
+                "attrs": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "colwidth": null,
+                  "align": null
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "a"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "attrs": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "colwidth": null,
+                  "align": null
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "b"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "attrs": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "colwidth": null,
+                  "align": null
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "<img src=x onerror=alert(1)>"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "attrs": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "colwidth": null,
+                  "align": null
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "<script>alert(1)</script>"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "<iframe src=\"https://example.com\"></iframe>"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "<a href=\"javascript:alert(1)\">x</a>"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "headingHtml": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 1
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "<img src=x onerror=alert(1)> 标题 <script>alert(1)</script>"
+          }
+        ]
+      }
+    ]
+  }
+}

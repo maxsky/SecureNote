@@ -1,0 +1,28 @@
+name: sn_store
+description: App 的本地库（drift + SQLite3MultipleCiphers）和同步引擎（docs/09-sync-protocol.md、docs/15-mobile-client.md 第 4、7 节）。纯 Dart，电脑上就能测。
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  # 见过的验证码器条目记下密文的 SHA-256（安全审查 A-8）。锁文件里已有（App、sn_crypto 都用它）
+  crypto: ^3.0.8
+  drift: ^2.36.0
+  sn_api:
+    path: ../sn_api
+  # 私密笔记本：冲突副本、另存为新笔记、重新加密正文都要在同步时用 Vault Key（M11）
+  sn_crypto:
+    path: ../sn_crypto
+  sqlite3: ^3.9.3
+
+dev_dependencies:
+  build_runner: ^2.17.2
+  dio: ^5.11.1
+  drift_dev: ^2.36.0
+  lints: ^6.1.0
+  # test 的版本受 Flutter 固定的 test_api 限制，跟着工作区里 flutter_test 能用的那一版走
+  test: ^1.32.0

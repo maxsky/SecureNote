@@ -1,0 +1,912 @@
+{
+    "description": "应当解密失败的测试向量：换 id、换种类、换修订号、换实例 id、改一个字节、重排分块、截断、把非末块标成末块。规范见 docs/06-crypto-spec.md 第 5、8 节。TypeScript 和 Dart 的测试读同一份文件。",
+    "provenance": "由 packages/crypto/scripts/generate-vectors.ts 用 Web 端的实现（libsodium-wrappers-sumo 加 WebCrypto）生成。M6 阶段 1 入库的这一版另用一个与它无关的 Go 程序（golang.org/x/crypto 的 chacha20poly1305、argon2、hkdf，信封、Base32 和分块按规范另写一遍）逐条核对一致；那个程序是一次性的验证代码，不入库，重新生成向量后需要再核对。密钥、nonce、盐都由固定标签的 SHA-256 得出，只是测试数据。",
+    "conventions": {
+        "encoding": "*_hex 是小写十六进制；*_sha256_hex 是对应字节的 SHA-256。长度和偏移的单位都是字节",
+        "how_to_verify": "每一组都先验证基准（envelope_bases、chunk_base、file_base）能正常解密并得到给定的明文，再验证各条反例全部解密失败。只验证「失败」而不验证基准的话，实现写错了也会通过",
+        "envelope_cases": "envelope_cases：按 kind、key_hex、aad 解开 envelope_hex，必须失败。每一条都写全了解密要用的输入；base 指出它是从哪个基准改出来的，note 说明改了什么。aad_utf8 是由 kind 和 aad 的各字段拼出的附加认证数据",
+        "chunk_cases": "chunk_cases：用 dek_hex、nonce_prefix_hex、instance_id、attachment_id、index、is_last 解密 ciphertext_hex 这一个分块，必须失败。nonce_hex 和 aad_utf8 是按这些输入算出的 nonce 和附加认证数据",
+        "file_base": "file_base：一个 3 块的文件。明文按 plaintext_pattern.rule 生成 plain_size 个字节，用 dek_hex、nonce_prefix_hex、instance_id、attachment_id 加密后，密文的 SHA-256 应当等于 ciphertext_sha256_hex",
+        "file_cases": "file_cases：把基准密文的若干段（segments，每段是基准密文里从 offset 起的 length 个字节）按顺序拼接；flip_byte_at 不是 null 时，再把拼接结果里这个偏移上的字节异或 0x01。得到的字节应当有 tampered_cipher_size 个、SHA-256 等于 tampered_ciphertext_sha256_hex。把它当作完整的密文整体解密，必须失败",
+        "file_chunk_cases": "file_chunk_cases：从基准密文里取出 segment 这一段，按给定的 index 和 is_last 当作单个分块解密，必须失败"
+    },
+    "envelope_format": {
+        "layout": "信封 = 魔数（2 字节）‖ 版本（1 字节）‖ 种类编号（1 字节）‖ nonce（24 字节）‖ 密文 ‖ 认证标签（16 字节）",
+        "magic_hex": "534e",
+        "version": 1,
+        "nonce_bytes": 24,
+        "tag_bytes": 16,
+        "cipher": "XChaCha20-Poly1305（IETF）",
+        "kinds": {
+            "keyslot": 1,
+            "wrapped_dek": 2,
+            "note_meta": 3,
+            "note_content": 4,
+            "folder_meta": 5,
+            "attachment_meta": 6,
+            "thumbnail": 7
+        },
+        "aad_template": "securenote/v1|<kind>|<instance_id>|<vk_id>|<item_id>|<revision>",
+        "aad_revision": "只有种类 4（笔记正文）带修订号，写成不带前导零的十进制；其它种类这一段是空串，末尾的 \"|\" 保留。向量里 aad.revision 为 null 表示留空"
+    },
+    "chunk_format": {
+        "chunk_plain_bytes": 1048576,
+        "chunk_cipher_bytes": 1048592,
+        "tag_bytes": 16,
+        "nonce_prefix_bytes": 19,
+        "cipher": "XChaCha20-Poly1305（IETF），每块独立加密，密文分块直接拼接，没有文件头",
+        "nonce": "nonce（24 字节）= nonce 前缀（19 字节）‖ 块序号（4 字节，大端）‖ 末块标志（1 字节，末块为 1，否则为 0）",
+        "aad_template": "securenote/v1|chunk|<instance_id>|<attachment_id>|<index>|<last_flag>",
+        "aad_fields": "index 是从 0 开始的块序号，写成不带前导零的十进制；last_flag 是 \"1\"（末块）或 \"0\"",
+        "splitting": "明文每 1048576 字节一块，末块可以更短。0 字节的文件是 1 个空的末块（密文只有 16 字节的标签）；其它文件的末块至少 1 字节：明文恰好是整数个 1 MiB 时，最后那个满块就是末块，后面不再跟空块"
+    },
+    "plaintext_pattern": {
+        "rule": "pattern-v1：第 i 个字节（i 从 0 数）= (i + floor(i / 251)) mod 256"
+    },
+    "envelope_bases": [
+        {
+            "name": "note-meta",
+            "note": "笔记 A 的元数据（种类 3）",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "plaintext_hex": "7b227469746c65223a22e58faae69c89e68891e883bde79c8be79a84e6a087e9a298227d",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "note-content",
+            "note": "笔记 A 的正文（种类 4），修订号 7。与 note-meta 用同一把 DEK",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": 7
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|7",
+            "plaintext_hex": "7b22666f726d6174223a226d61726b646f776e222c226d61726b646f776e223a22e7acac203720e78988e79a84e6ada3e696875c6e227d",
+            "envelope_hex": "534e010446234acd2b67ad2df7caf2b7fa709d5c85464267966603700ee084690b40225bcb0f919de756471ae1ac7f7f656a9abdaa6b829fb24f3199061722aac0d141529e44d98d4e8f560462eeb91a35357a3e0feef4fa6d74925a11638596ddb5bd"
+        },
+        {
+            "name": "keyslot",
+            "note": "二级密码槽（种类 1）",
+            "kind": 1,
+            "kind_name": "keyslot",
+            "key_hex": "dfa5a562860bcab85f8a57d020db09524801f188278ace5e149d7f03d7c9ae62",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "44444444-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|1|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|44444444-aaaa-4bbb-8ccc-000000000001|",
+            "plaintext_hex": "45a6475e21f094a735a689c6021f654c0c24a2c1b37b6a0beed415acefd24cd4",
+            "envelope_hex": "534e0101ebce2a73f6c6bcd36bc34ed5f90f8d37b7637b16418bd26737c0cd3057ce20d89a55b7c1f2e4de61625eac4fd15a4e927236f7e866ec1388be8ae79e0c8d4599c490024e95a8b615"
+        }
+    ],
+    "envelope_cases": [
+        {
+            "name": "other-item-id",
+            "note": "换 id：把笔记 A 的元数据当成笔记 B 的来解",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000002",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000002|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "other-instance-id",
+            "note": "换实例 id：把这个实例的密文搬到另一个实例",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "c0ffee00-1234-4abc-8def-0123456789ab",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|c0ffee00-1234-4abc-8def-0123456789ab|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "other-vk-id",
+            "note": "换 Vault Key 的 id",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "9a8b7c6d-5e4f-4321-a0b1-c2d3e4f5a6b7",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|9a8b7c6d-5e4f-4321-a0b1-c2d3e4f5a6b7|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "meta-opened-as-content",
+            "note": "换种类：把元数据的信封原样放到正文的位置（信封里的种类编号仍是 3，期望的是 4）",
+            "base": "note-meta",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": 7
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|7",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "meta-relabelled-as-content",
+            "note": "换种类：把信封里的种类编号也改成 4。文件头对上了，但附加认证数据里的种类不同，认证不通过",
+            "base": "note-meta",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": 7
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|7",
+            "envelope_hex": "534e0104a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "content-relabelled-as-meta",
+            "note": "换种类：把正文的信封改成种类 3，放到元数据的位置",
+            "base": "note-content",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e010346234acd2b67ad2df7caf2b7fa709d5c85464267966603700ee084690b40225bcb0f919de756471ae1ac7f7f656a9abdaa6b829fb24f3199061722aac0d141529e44d98d4e8f560462eeb91a35357a3e0feef4fa6d74925a11638596ddb5bd"
+        },
+        {
+            "name": "newer-revision",
+            "note": "换修订号：第 7 版的正文配上修订号 8",
+            "base": "note-content",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": 8
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|8",
+            "envelope_hex": "534e010446234acd2b67ad2df7caf2b7fa709d5c85464267966603700ee084690b40225bcb0f919de756471ae1ac7f7f656a9abdaa6b829fb24f3199061722aac0d141529e44d98d4e8f560462eeb91a35357a3e0feef4fa6d74925a11638596ddb5bd"
+        },
+        {
+            "name": "older-revision",
+            "note": "换修订号：第 7 版的正文配上修订号 6",
+            "base": "note-content",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": 6
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|6",
+            "envelope_hex": "534e010446234acd2b67ad2df7caf2b7fa709d5c85464267966603700ee084690b40225bcb0f919de756471ae1ac7f7f656a9abdaa6b829fb24f3199061722aac0d141529e44d98d4e8f560462eeb91a35357a3e0feef4fa6d74925a11638596ddb5bd"
+        },
+        {
+            "name": "content-other-item-id",
+            "note": "换 id：把笔记 A 的正文当成笔记 B 的来解，修订号相同",
+            "base": "note-content",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000002",
+                "revision": 7
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000002|7",
+            "envelope_hex": "534e010446234acd2b67ad2df7caf2b7fa709d5c85464267966603700ee084690b40225bcb0f919de756471ae1ac7f7f656a9abdaa6b829fb24f3199061722aac0d141529e44d98d4e8f560462eeb91a35357a3e0feef4fa6d74925a11638596ddb5bd"
+        },
+        {
+            "name": "ciphertext-byte-changed",
+            "note": "改一个字节：密文的第 1 个字节（偏移 28）",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613225d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "tag-byte-changed",
+            "note": "改一个字节：认证标签的最后 1 个字节",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45325"
+        },
+        {
+            "name": "nonce-byte-changed",
+            "note": "改一个字节：nonce 的第 1 个字节（偏移 4）",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a5324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "bad-magic",
+            "note": "魔数不对：第 1 个字节从 \"S\" 改成 \"s\"",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "734e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "unknown-version",
+            "note": "版本不认识：版本字节改成 2",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0203a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "truncated-by-one-byte",
+            "note": "截断：少了最后 1 个字节",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df453"
+        },
+        {
+            "name": "truncated-below-minimum",
+            "note": "截断：只剩 43 个字节，比最短的信封（44 字节）还短",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5"
+        },
+        {
+            "name": "header-only",
+            "note": "截断：只剩 4 个字节的文件头",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103"
+        },
+        {
+            "name": "empty",
+            "note": "空的信封",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": ""
+        },
+        {
+            "name": "trailing-byte",
+            "note": "末尾多了 1 个字节",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "0eb70cb62a5e879996909701e274f8b9b1ec6552b9801b1a86d5f64279df3a13",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df4532400"
+        },
+        {
+            "name": "wrong-key",
+            "note": "密钥不对：用另一把 DEK 解",
+            "base": "note-meta",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "7918e8483436e82fe53a49dfc0f0c11a00765e6aa92a49fd50aa1f1e43cbfdd0",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0103a4324ed0644787aac751e1cf69a007093f19cdbc45eabb613325d159ab8f15e8d8bbc7a95d4fa5f364d2780c29c9aaf66f7d8ba08436c7020185121340a4b91b147b8b83101e467a7df45324"
+        },
+        {
+            "name": "keyslot-wrong-kek",
+            "note": "密钥不对：二级密码输错了，派生出的是另一把 KEK",
+            "base": "keyslot",
+            "kind": 1,
+            "kind_name": "keyslot",
+            "key_hex": "2cc6687e297a4607104fec09fed229c33346951c51bbf1025979c33087a8ff44",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "44444444-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|1|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|44444444-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0101ebce2a73f6c6bcd36bc34ed5f90f8d37b7637b16418bd26737c0cd3057ce20d89a55b7c1f2e4de61625eac4fd15a4e927236f7e866ec1388be8ae79e0c8d4599c490024e95a8b615"
+        },
+        {
+            "name": "keyslot-other-slot-id",
+            "note": "换 id：把二级密码槽的密文当成恢复密钥槽的来解",
+            "base": "keyslot",
+            "kind": 1,
+            "kind_name": "keyslot",
+            "key_hex": "dfa5a562860bcab85f8a57d020db09524801f188278ace5e149d7f03d7c9ae62",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "44444444-aaaa-4bbb-8ccc-000000000002",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|1|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|44444444-aaaa-4bbb-8ccc-000000000002|",
+            "envelope_hex": "534e0101ebce2a73f6c6bcd36bc34ed5f90f8d37b7637b16418bd26737c0cd3057ce20d89a55b7c1f2e4de61625eac4fd15a4e927236f7e866ec1388be8ae79e0c8d4599c490024e95a8b615"
+        },
+        {
+            "name": "keyslot-relabelled-as-wrapped-dek",
+            "note": "换种类：把密钥槽的信封改成种类 2（被加密的 DEK）",
+            "base": "keyslot",
+            "kind": 2,
+            "kind_name": "wrapped_dek",
+            "key_hex": "dfa5a562860bcab85f8a57d020db09524801f188278ace5e149d7f03d7c9ae62",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "44444444-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|2|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|44444444-aaaa-4bbb-8ccc-000000000001|",
+            "envelope_hex": "534e0102ebce2a73f6c6bcd36bc34ed5f90f8d37b7637b16418bd26737c0cd3057ce20d89a55b7c1f2e4de61625eac4fd15a4e927236f7e866ec1388be8ae79e0c8d4599c490024e95a8b615"
+        }
+    ],
+    "chunk_base": {
+        "note": "一个不足一块的附件，整个文件只有 1 个分块（序号 0，末块）",
+        "plaintext_hex": "e4b880e4b8aae4b88de8b6b3e4b880e59d97e79a84e99984e4bbb6efbc9ae695b4e4b8aae69687e4bbb6e58faae69c89e8bf99e4b880e59d97e380820a",
+        "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+        "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+        "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+        "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+        "index": 0,
+        "is_last": true,
+        "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+        "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+        "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af"
+    },
+    "chunk_cases": [
+        {
+            "name": "last-chunk-as-non-last",
+            "note": "末块标志不对：把末块当成非末块来解",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": false,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000000",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|0",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af"
+        },
+        {
+            "name": "wrong-index",
+            "note": "块序号不对：把第 0 块当成第 1 块来解",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 1,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000101",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|1|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af"
+        },
+        {
+            "name": "other-attachment-id",
+            "note": "换 id：把这个附件的分块当成另一个附件的来解",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000002",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000002|0|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af"
+        },
+        {
+            "name": "other-instance-id",
+            "note": "换实例 id",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "c0ffee00-1234-4abc-8def-0123456789ab",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|c0ffee00-1234-4abc-8def-0123456789ab|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af"
+        },
+        {
+            "name": "other-nonce-prefix",
+            "note": "nonce 前缀不对（第 1 个字节不同）",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b84f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b84f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af"
+        },
+        {
+            "name": "wrong-dek",
+            "note": "密钥不对：用另一把 DEK 解",
+            "dek_hex": "ea1084248139e727ef6f095d65c09af3921f2c13f84b0ce3d0ef04b3c32c1432",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af"
+        },
+        {
+            "name": "ciphertext-byte-changed",
+            "note": "改一个字节：密文的第 1 个字节",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+            "ciphertext_hex": "fdaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af"
+        },
+        {
+            "name": "tag-byte-changed",
+            "note": "改一个字节：认证标签的最后 1 个字节",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6ae"
+        },
+        {
+            "name": "truncated-by-one-byte",
+            "note": "截断：少了最后 1 个字节",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6"
+        },
+        {
+            "name": "shorter-than-tag",
+            "note": "截断：只剩 15 个字节，比一个标签还短",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f7"
+        },
+        {
+            "name": "trailing-byte",
+            "note": "末尾多了 1 个字节",
+            "dek_hex": "d4fadac6b432a27f75951cdd4dbacdbce92ed2f6a00edac665b49f27a3901973",
+            "nonce_prefix_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e4",
+            "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+            "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "b94f2dc24bdf3917108ba0c0815f878c5e34e40000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000001|0|1",
+            "ciphertext_hex": "fcaed9a86e97b695db59c82db347f702669486306a5f389a581c735878c729e027657bc29f0b046952d4d7b7fabf548559626a53aafa42dac61cb6bb46b370effa4183144dd3a622ff3374b6af00"
+        }
+    ],
+    "file_base": {
+        "note": "一个 3 块的附件：2 个满块加 4096 字节的末块",
+        "dek_hex": "2b2c7560d1dedcc12d011bdf9059e9e608780cf2f75744999933bacbd1cda888",
+        "nonce_prefix_hex": "82047caf8eae22337407e99ebcaeeacd74c86c",
+        "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+        "attachment_id": "33333333-aaaa-4bbb-8ccc-000000000002",
+        "plaintext_source": "pattern",
+        "plain_size": 2101248,
+        "plaintext_sha256_hex": "1d8a1723dd06f5b80481ced39a04939062ed47a71fdb849db72a42bc94914446",
+        "chunk_count": 3,
+        "cipher_size": 2101296,
+        "ciphertext_sha256_hex": "5d2028603126318513fe9f2d325842ff7cf0f205f8e54b7f087efe7e9276fe6e"
+    },
+    "file_cases": [
+        {
+            "name": "first-two-chunks-swapped",
+            "note": "重排分块：第 0 块和第 1 块互换",
+            "segments": [
+                {
+                    "offset": 1048592,
+                    "length": 1048592
+                },
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 2097184,
+                    "length": 4112
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 2101296,
+            "tampered_ciphertext_sha256_hex": "0a61010ee23f34f4d512ddbe7d7bbf62a1afe41ee1d431b1533c6ee81f87df2d"
+        },
+        {
+            "name": "last-chunk-moved-first",
+            "note": "重排分块：末块挪到最前面",
+            "segments": [
+                {
+                    "offset": 2097184,
+                    "length": 4112
+                },
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 1048592,
+                    "length": 1048592
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 2101296,
+            "tampered_ciphertext_sha256_hex": "64c98d5280e34f0dde3fab358022bc05313e444e3b62ceaa54ff41a936d6d32b"
+        },
+        {
+            "name": "last-chunk-dropped",
+            "note": "截断：丢掉末块，只剩前两个满块（第 1 块是按非末块加密的，现在处在末块的位置）",
+            "segments": [
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 1048592,
+                    "length": 1048592
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 2097184,
+            "tampered_ciphertext_sha256_hex": "0b0acd177d1454e85bdd757f95b9d1649455fea4054186d9806e976778738242"
+        },
+        {
+            "name": "only-first-chunk",
+            "note": "截断：只剩第 0 块。相当于把非末块标成末块",
+            "segments": [
+                {
+                    "offset": 0,
+                    "length": 1048592
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 1048592,
+            "tampered_ciphertext_sha256_hex": "505b5fa0f51a37c4cf411a78b9097d16e737bdb1da05deacc16384a93b6abbe8"
+        },
+        {
+            "name": "first-chunk-dropped",
+            "note": "丢掉第 0 块，后面的块序号全部错位",
+            "segments": [
+                {
+                    "offset": 1048592,
+                    "length": 1048592
+                },
+                {
+                    "offset": 2097184,
+                    "length": 4112
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 1052704,
+            "tampered_ciphertext_sha256_hex": "18a214578ae7ac9e7df5213e481de84b268cbeb69759ccadab9dd01e1576d75a"
+        },
+        {
+            "name": "middle-chunk-dropped",
+            "note": "丢掉中间的第 1 块",
+            "segments": [
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 2097184,
+                    "length": 4112
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 1052704,
+            "tampered_ciphertext_sha256_hex": "554d4d061d623085895f81f6db9e143faa622b0b06cc888fe43ae40f4f67e00d"
+        },
+        {
+            "name": "truncated-inside-last-chunk",
+            "note": "截断：末块少了最后 100 个字节",
+            "segments": [
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 1048592,
+                    "length": 1048592
+                },
+                {
+                    "offset": 2097184,
+                    "length": 4012
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 2101196,
+            "tampered_ciphertext_sha256_hex": "84a48535a64a9b460570f94bfe24b57ee044b36e584527324ef137c0d03c7377"
+        },
+        {
+            "name": "truncated-inside-first-chunk",
+            "note": "截断：只剩前 500,000 个字节",
+            "segments": [
+                {
+                    "offset": 0,
+                    "length": 500000
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 500000,
+            "tampered_ciphertext_sha256_hex": "19c5eba67e51fc69e8689c2fd29a5d7e0c4df1320cfb092f30b94154859b2606"
+        },
+        {
+            "name": "last-chunk-repeated",
+            "note": "多出一块：末块重复了一次",
+            "segments": [
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 1048592,
+                    "length": 1048592
+                },
+                {
+                    "offset": 2097184,
+                    "length": 4112
+                },
+                {
+                    "offset": 2097184,
+                    "length": 4112
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 2105408,
+            "tampered_ciphertext_sha256_hex": "384e3c3faf977e52733da0c2c9d76c4eae404b35bc855be24feb63b05eef43b9"
+        },
+        {
+            "name": "first-chunk-repeated",
+            "note": "多出一块：第 0 块重复了一次",
+            "segments": [
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 1048592,
+                    "length": 1048592
+                },
+                {
+                    "offset": 2097184,
+                    "length": 4112
+                }
+            ],
+            "flip_byte_at": null,
+            "tampered_cipher_size": 3149888,
+            "tampered_ciphertext_sha256_hex": "7a032e714083ba2eb86810d6d55888d1f98054bc0c655fb7e144dc1858590188"
+        },
+        {
+            "name": "byte-changed-in-middle-chunk",
+            "note": "改一个字节：第 1 块中间的一个字节。即使其它块都完好，整体解密也必须失败，不能返回部分明文",
+            "segments": [
+                {
+                    "offset": 0,
+                    "length": 1048592
+                },
+                {
+                    "offset": 1048592,
+                    "length": 1048592
+                },
+                {
+                    "offset": 2097184,
+                    "length": 4112
+                }
+            ],
+            "flip_byte_at": 1572880,
+            "tampered_cipher_size": 2101296,
+            "tampered_ciphertext_sha256_hex": "9815d0a62d0f105a5327a861cb52bdffcc3d1f2fe7c7b81aa04d1ac9053e143b"
+        }
+    ],
+    "file_chunk_cases": [
+        {
+            "name": "non-last-chunk-marked-last",
+            "note": "把非末块标成末块：第 0 块按末块来解",
+            "segment": {
+                "offset": 0,
+                "length": 1048592
+            },
+            "index": 0,
+            "is_last": true,
+            "nonce_hex": "82047caf8eae22337407e99ebcaeeacd74c86c0000000001",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000002|0|1"
+        },
+        {
+            "name": "middle-chunk-marked-last",
+            "note": "把非末块标成末块：第 1 块按末块来解",
+            "segment": {
+                "offset": 1048592,
+                "length": 1048592
+            },
+            "index": 1,
+            "is_last": true,
+            "nonce_hex": "82047caf8eae22337407e99ebcaeeacd74c86c0000000101",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000002|1|1"
+        },
+        {
+            "name": "last-chunk-marked-non-last",
+            "note": "把末块标成非末块：第 2 块按非末块来解",
+            "segment": {
+                "offset": 2097184,
+                "length": 4112
+            },
+            "index": 2,
+            "is_last": false,
+            "nonce_hex": "82047caf8eae22337407e99ebcaeeacd74c86c0000000200",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000002|2|0"
+        },
+        {
+            "name": "chunk-1-at-index-0",
+            "note": "重排分块：第 1 块按第 0 块来解",
+            "segment": {
+                "offset": 1048592,
+                "length": 1048592
+            },
+            "index": 0,
+            "is_last": false,
+            "nonce_hex": "82047caf8eae22337407e99ebcaeeacd74c86c0000000000",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000002|0|0"
+        },
+        {
+            "name": "chunk-0-at-index-1",
+            "note": "重排分块：第 0 块按第 1 块来解",
+            "segment": {
+                "offset": 0,
+                "length": 1048592
+            },
+            "index": 1,
+            "is_last": false,
+            "nonce_hex": "82047caf8eae22337407e99ebcaeeacd74c86c0000000100",
+            "aad_utf8": "securenote/v1|chunk|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|33333333-aaaa-4bbb-8ccc-000000000002|1|0"
+        }
+    ]
+}

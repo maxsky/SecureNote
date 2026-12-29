@@ -1,0 +1,13 @@
+# 部署时需要填写的机密。本地开发时复制为 .dev.vars 并填入自己的值。
+# 说明见 docs/07-auth.md 第 1 节。
+
+# 必填。至少 32 字节的随机值，用来派生各种服务端密钥。部署后不要随意更换。
+# 生成方式：openssl rand -base64 48
+INSTANCE_SECRET=replace-with-a-random-value-of-at-least-32-bytes
+
+# 必填。至少 24 个字符的随机值。部署后第一次访问时用它认领实例，认领完成后请删除。
+# 生成方式：openssl rand -base64 24
+SETUP_TOKEN=replace-with-a-random-setup-token
+
+# 仅在忘记主密码时临时设置，用完删除。
+# RESET_TOKEN=

@@ -1,0 +1,31 @@
+[package]
+name = "securenote-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "把 securenote-core 包成 Swift 能调的接口（UniFFI）。只做转换，不写业务"
+
+[lib]
+crate-type = ["staticlib", "lib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+libc = "0.2"
+securenote-core = { path = "../core" }
+thiserror = "2.0.24"
+uniffi = "0.33.0"
+zeroize = "1.9.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

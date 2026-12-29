@@ -1,0 +1,21 @@
+// 只给自动化测试用的配置：没有静态资源，数据库 id 是占位符，从不部署。
+{
+    "name": "securenote-test",
+    "main": "src/index.ts",
+    "compatibility_date": "2026-11-23",
+    // 测试默认带一个本地模拟的 R2。测「未启用附件」时在用例里把 FILES 去掉
+    "r2_buckets": [{ "binding": "FILES", "bucket_name": "securenote-test-files" }],
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "securenote-test",
+            "database_id": "00000000-0000-0000-0000-000000000000",
+        },
+        // 升级测试（test/migrations-upgrade.test.ts）用的第二个库：从空库开始，只应用到某个历史边界为止的迁移
+        {
+            "binding": "UPGRADE_DB",
+            "database_name": "securenote-test-upgrade",
+            "database_id": "00000000-0000-0000-0000-000000000001",
+        },
+    ],
+}

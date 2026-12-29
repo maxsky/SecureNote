@@ -1,0 +1,38 @@
+[package]
+name = "securenote-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "SecureNote 桌面版的核心：接口、加密、本地库、只拉取的同步、搜索。不依赖界面和系统"
+
+[features]
+# 测试用的：把本地库的全部内容导出成 JSON（和 Dart 版比对）
+testing = []
+
+[[example]]
+name = "sync_dump"
+required-features = ["testing"]
+
+[dependencies]
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+base64 = "0.23.1"
+hkdf = "0.13.0"
+rusqlite = { version = "0.44.0", features = ["bundled-sqlcipher"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = { version = "0.11.3", default-features = false }
+thiserror = "2.0.24"
+zeroize = "1.9.2"
+
+[dev-dependencies]
+tempfile = "3"
+ureq = { version = "3", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[lints.clippy]
+unwrap_used = "warn"

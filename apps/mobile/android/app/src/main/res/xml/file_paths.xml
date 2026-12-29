@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FileProvider 能给出去的文件：打开附件时复制到缓存目录 open/ 下的那一份（AttachmentChannels.kt）；
+  核对过的新版本安装包（UpdateChannel.kt）
+-->
+<paths>
+    <cache-path name="open" path="open/" />
+    <files-path name="updates" path="updates/" />
+</paths>

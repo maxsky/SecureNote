@@ -1,0 +1,36 @@
+/* 底是透明的，图放进正文里；字色跟网页的正文一样（src/styles/editor.css） */
+body {
+    margin: 0;
+    color: #1f2328;
+    font-family: system-ui, sans-serif;
+}
+
+body.dark {
+    color: #e6edf3;
+}
+
+#out {
+    display: inline-block;
+    padding: 2px;
+}
+
+#out .katex-display {
+    margin: 0;
+}
+
+.baseline {
+    display: inline-block;
+    width: 0;
+    height: 0;
+}
+
+/* 和正文一样宽：甘特图这类按容器的宽度排 */
+#out.diagram {
+    display: block;
+    width: 760px;
+}
+
+#out svg {
+    max-width: 100%;
+    height: auto;
+}

@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Flutter 工具和运行中的 App 通信（断点、热重载）要这个权限。主清单里已经有了，这里留着和模板一致 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+</manifest>

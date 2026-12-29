@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">无障碍探针</string>
+    <string name="probe_label">探针（普通服务）</string>
+    <string name="second_label">探针（第二个服务）</string>
+    <string name="tool_label">探针（声明为辅助工具）</string>
+    <string name="desc">SecureNote 的集成测试用：把屏幕上的无障碍树打到 logcat。</string>
+</resources>

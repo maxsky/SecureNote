@@ -1,0 +1,84 @@
+<!--
+    启动占位：页面脚本下载、启动流程（读实例信息和当前会话）完成之前显示的内容。
+    Nuxt 把它内联进 index.html，应用挂载后自动替换掉。
+    这时两套界面库都还没有加载，所以只能用最朴素的元素和样式；颜色跟随系统的明暗设置。
+    只有转圈、没有文字：这时还不知道用哪种语言（docs/14-web-client.md 第 9 节）。
+    入口脚本没下载下来时，内联脚本（build/boot-failure.ts）把转圈换成说明和重试按钮，样子和 app/error.vue 一样。
+-->
+<div class="sn-boot" role="status" aria-busy="true">
+    <div class="sn-boot-spinner"></div>
+</div>
+<style>
+    .sn-boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        font:
+            14px/1.5 system-ui,
+            -apple-system,
+            'Segoe UI',
+            'PingFang SC',
+            'Microsoft YaHei',
+            sans-serif;
+        color: #6b7280;
+        background: #fff;
+    }
+    .sn-boot-spinner {
+        width: 28px;
+        height: 28px;
+        border: 3px solid #e5e7eb;
+        border-top-color: #2f6fed;
+        border-radius: 50%;
+        animation: sn-boot-spin 0.9s linear infinite;
+    }
+    .sn-boot h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2329;
+    }
+    .sn-boot p {
+        margin: 0;
+    }
+    .sn-boot button {
+        min-width: 96px;
+        margin-top: 8px;
+        padding: 8px 20px;
+        border: 0;
+        border-radius: 6px;
+        font: inherit;
+        color: #fff;
+        background: #2f6fed;
+        cursor: pointer;
+    }
+    .sn-boot button:focus-visible {
+        outline: 2px solid #2f6fed;
+        outline-offset: 2px;
+    }
+    @keyframes sn-boot-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    @media (prefers-color-scheme: dark) {
+        .sn-boot {
+            color: #9ca3af;
+            background: #18181c;
+        }
+        .sn-boot h1 {
+            color: #f3f4f6;
+        }
+        .sn-boot-spinner {
+            border-color: #3f3f46;
+            border-top-color: #5289f1;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sn-boot-spinner {
+            animation-duration: 2.4s;
+        }
+    }
+</style>

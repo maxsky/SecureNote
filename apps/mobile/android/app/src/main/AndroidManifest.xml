@@ -1,0 +1,182 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 同步要联网，编辑页的本地回环服务监听端口也要它（Flutter 的模板只在 debug、profile 的清单里加了，docs/15 第 5.5 节） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 应用锁、私密笔记本的生物识别（local_auth、Keystore 的生物识别密钥，插件的清单里没有声明） -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Android 14 起的截屏检测（ScreenCaptureCallback）。普通权限，安装时授予 -->
+    <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
+    <!--
+      附件上传时让 App 活着（M12 阶段 6，UploadKeepAlive.kt）：前台服务（类型 dataSync，Android 14 起要单独声明），
+      通知栏里显示进度。前两项是普通权限，安装时授予；显示通知 Android 13 起要用户同意，第一次加附件时问
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 更新 App（UpdateChannel.kt）：叫系统安装下载好的新版本；下载时息屏，CPU 不睡 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!--
+      验证码器扫二维码（M13 阶段 7，OtpScanner.kt）：第一次点「扫描二维码」时问。只在扫码页打开相机，
+      画面只在手机上找二维码，不保存、不上传。没有相机的设备也能装（还能从图片识别、粘贴、手动输入）
+    -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!--
+      不参与系统备份和换机迁移：本地库用随机密钥加密，密钥在系统安全存储（Keystore）里，
+      换到另一台手机上解不开；数据以服务端为准，新手机登录后重新同步
+    -->
+    <application
+        android:label="SecureNote"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher_nib"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:networkSecurityConfig="@xml/network_security_config">
+        <!-- 桌面上的入口是下面两个 activity-alias，MainActivity 本身不直接出现在桌面 -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Flutter 画出第一帧之前窗口用 LaunchTheme，之后用 NormalTheme（决定 Flutter 界面后面的窗口底色） -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+        </activity>
+        <!--
+          启动图标有两套，用户在设置里换（docs/15-mobile-client.md 第 2.1 节）：每套是一个指向 MainActivity 的入口，
+          同一时刻只启用一个。默认启用笔尖；换成便签时由 MainActivity 的 appIcon 通道切换两个入口的启用状态。
+          入口的类名不要改：改了之后，系统会把用户已经切换过的设置当成新组件，桌面上的图标也会丢
+        -->
+        <activity-alias
+            android:name=".LauncherNib"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_nib"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherNoteLock"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_note_lock"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <!--
+          别的 App 里「分享 → SecureNote」（M12 阶段 6，ShareReceiverActivity.kt）：不显示界面，整理好之后转交给 MainActivity。
+          分享面板上的图标跟着桌面上用的那套走：两个入口和启动图标的两个入口一起切换（MainActivity 的 appIcon 通道）。
+          入口的类名不要改（原因同上）
+        -->
+        <activity
+            android:name=".ShareReceiverActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity-alias
+            android:name=".ShareNib"
+            android:targetActivity=".ShareReceiverActivity"
+            android:icon="@mipmap/ic_launcher_nib"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ShareNoteLock"
+            android:targetActivity=".ShareReceiverActivity"
+            android:icon="@mipmap/ic_launcher_note_lock"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity-alias>
+        <!-- Flutter 工具据此生成 GeneratedPluginRegistrant.java，不要删 -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <!-- 把文件交给别的 App：打开附件的副本（AttachmentChannels.kt）、交给系统安装的新版本（UpdateChannel.kt） -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <!-- 附件上传时让 App 活着的前台服务（UploadKeepAlive.kt）：只有 App 自己开，不导出 -->
+        <service
+            android:name=".UploadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- 下载新版本的前台服务（UpdateChannel.kt），只给 App 自己用 -->
+        <service
+            android:name=".UpdateService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- 交给别的 App 的附件副本的兜底清理（HandOffCleanup.kt）：App 被冻住时由闹钟唤醒来删。只给自己的闹钟用，不导出 -->
+        <receiver
+            android:name=".HandOffAlarmReceiver"
+            android:exported="false" />
+    </application>
+    <!-- Flutter 引擎的「处理文字」菜单要查询能处理文字的应用（Android 11 起的包可见性） -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!--
+          进入私密笔记本前的无障碍检查（docs/15 第 6.3 节）：查开着的无障碍服务所属 App 的名字、安装来源和签名，
+          以及可信的应用商店本身是不是预装的（名单和 lib/domain/vault/a11y_trust.dart 的一致）。不需要读取全部应用列表的权限
+        -->
+        <intent>
+            <action android:name="android.accessibilityservice.AccessibilityService"/>
+        </intent>
+        <!-- 帮助页用 Custom Tabs 打开之前，查有没有支持它的浏览器（lib/core/ui/help_link.dart） -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService"/>
+        </intent>
+        <package android:name="com.android.vending"/>
+        <package android:name="com.huawei.appmarket"/>
+        <package android:name="com.hihonor.appmarket"/>
+        <package android:name="com.xiaomi.market"/>
+        <package android:name="com.heytap.market"/>
+        <package android:name="com.oppo.market"/>
+        <package android:name="com.bbk.appstore"/>
+        <package android:name="com.sec.android.app.samsungapps"/>
+        <package android:name="com.meizu.mstore"/>
+    </queries>
+</manifest>

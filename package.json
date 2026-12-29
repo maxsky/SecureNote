@@ -1,0 +1,56 @@
+{
+    "name": "securenote",
+    "version": "1.1.0",
+    "private": true,
+    "license": "AGPL-3.0-or-later",
+    "author": {
+        "name": "Max Sky",
+        "email": "maxosky@gmail.com",
+        "url": "https://maxsky.cc"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/maxsky/SecureNote.git"
+    },
+    "type": "module",
+    "description": "SecureNote：跑在 Cloudflare 免费计划上的自部署笔记系统",
+    "packageManager": "yarn@4.19.0",
+    "engines": {
+        "node": ">=24"
+    },
+    "workspaces": [
+        "apps/server",
+        "apps/site",
+        "apps/web",
+        "packages/*"
+    ],
+    "scripts": {
+        "typecheck": "yarn workspaces foreach -A run typecheck",
+        "test": "yarn workspaces foreach -A run test && yarn test:scripts",
+        "test:scripts": "node --test scripts/",
+        "lint": "yarn workspace @securenote/web run lint && yarn workspace @securenote/site run lint",
+        "build:web": "yarn workspace @securenote/web run build",
+        "build:site": "yarn workspace @securenote/site run build",
+        "build:mobile-editor": "yarn workspace @securenote/editor run webview:build",
+        "e2e": "yarn workspace @securenote/web run e2e",
+        "e2e:upgrade": "yarn workspace @securenote/web run e2e:upgrade",
+        "contract:export": "yarn workspace @securenote/server run openapi:export && yarn workspace @securenote/api-contract run generate",
+        "contract:check": "node scripts/check-contract.mjs",
+        "db:generate": "yarn workspace @securenote/server run db:generate",
+        "dev": "node scripts/dev.mjs",
+        "deploy": "node scripts/deploy.mjs",
+        "deploy:site": "yarn workspace @securenote/site run deploy",
+        "docs:lint": "node scripts/lint-docs.mjs",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "prettier": "^3.10.3",
+        "typescript": "6.0.3",
+        "wrangler": "4.177.0"
+    },
+    "resolutions": {
+        "@mapbox/node-pre-gyp/tar": "8.1.12",
+        "mermaid/katex": "0.19.4"
+    }
+}

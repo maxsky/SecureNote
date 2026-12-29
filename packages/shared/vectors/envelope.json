@@ -1,0 +1,284 @@
+{
+    "description": "密文信封的测试向量：密钥、nonce、种类、附加认证数据的各字段、明文 → 完整的信封字节。规范见 docs/06-crypto-spec.md 第 5.1、5.2、8 节。TypeScript 和 Dart 的测试读同一份文件。",
+    "provenance": "由 packages/crypto/scripts/generate-vectors.ts 用 Web 端的实现（libsodium-wrappers-sumo 加 WebCrypto）生成。M6 阶段 1 入库的这一版另用一个与它无关的 Go 程序（golang.org/x/crypto 的 chacha20poly1305、argon2、hkdf，信封、Base32 和分块按规范另写一遍）逐条核对一致；那个程序是一次性的验证代码，不入库，重新生成向量后需要再核对。密钥、nonce、盐都由固定标签的 SHA-256 得出，只是测试数据。",
+    "conventions": {
+        "encoding": "*_hex 是小写十六进制；*_base64url 是同一段字节的无填充 Base64URL（接口和数据库里用的写法）；*_utf8 是同一段字节按 UTF-8 解出的文本",
+        "aad": "aad_utf8 是由 kind 和 aad 的各字段按 format.aad_template 拼出的字符串，aad_hex 是它的 UTF-8 字节。实现应当自己从字段拼出来，再与 aad_utf8 比较",
+        "nonce": "测试里 nonce 用向量给定的值；正式代码里 nonce 只能来自随机数发生器，公开接口不接受 nonce",
+        "json": "明文是 JSON 的向量给出了确切的字节（plaintext_hex）。键的顺序和空白不属于规范：加密的向量直接用给定的字节，不要自己重新序列化；解密后按 JSON 解析即可",
+        "how_to_verify": "正向：用 key、nonce、附加认证数据加密 plaintext，结果应当等于 ciphertext_and_tag_hex，拼上文件头和 nonce 后等于 envelope_hex。反向：按 kind 和 aad 解开 envelope_hex，应当得到 plaintext_hex"
+    },
+    "format": {
+        "layout": "信封 = 魔数（2 字节）‖ 版本（1 字节）‖ 种类编号（1 字节）‖ nonce（24 字节）‖ 密文 ‖ 认证标签（16 字节）",
+        "magic_hex": "534e",
+        "version": 1,
+        "nonce_bytes": 24,
+        "tag_bytes": 16,
+        "cipher": "XChaCha20-Poly1305（IETF）",
+        "kinds": {
+            "keyslot": 1,
+            "wrapped_dek": 2,
+            "note_meta": 3,
+            "note_content": 4,
+            "folder_meta": 5,
+            "attachment_meta": 6,
+            "thumbnail": 7
+        },
+        "aad_template": "securenote/v1|<kind>|<instance_id>|<vk_id>|<item_id>|<revision>",
+        "aad_revision": "只有种类 4（笔记正文）带修订号，写成不带前导零的十进制；其它种类这一段是空串，末尾的 \"|\" 保留。向量里 aad.revision 为 null 表示留空"
+    },
+    "vectors": [
+        {
+            "name": "keyslot",
+            "note": "种类 1：用 KEK 加密的 Vault Key，条目 id 是密钥槽 id",
+            "kind": 1,
+            "kind_name": "keyslot",
+            "key_hex": "a9fb8e1df59f23b33c64ebe3bf339b66aedf745179812eefac0df9f02e1fae70",
+            "nonce_hex": "a3998303bfe149ec01062a880cfacc845210f8abd3e9142a",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "44444444-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|1|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|44444444-aaaa-4bbb-8ccc-000000000001|",
+            "aad_hex": "7365637572656e6f74652f76317c317c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c34343434343434342d616161612d346262622d386363632d3030303030303030303030317c",
+            "plaintext_hex": "48dfe2db191b3c421f4cf7bfb440cceb669eb79113123720b28c71bf6fec68d4",
+            "plaintext_utf8": null,
+            "ciphertext_and_tag_hex": "c2c5aaee6f6eee4a0df819cde32ff516ea9c70d7a109390513fc815f1e0920f54041149e446bcad96c5c1c5ddbd8a140",
+            "envelope_hex": "534e0101a3998303bfe149ec01062a880cfacc845210f8abd3e9142ac2c5aaee6f6eee4a0df819cde32ff516ea9c70d7a109390513fc815f1e0920f54041149e446bcad96c5c1c5ddbd8a140",
+            "envelope_base64url": "U04BAaOZgwO_4UnsAQYqiAz6zIRSEPir0-kUKsLFqu5vbu5KDfgZzeMv9RbqnHDXoQk5BRP8gV8eCSD1QEEUnkRrytlsXBxd29ihQA"
+        },
+        {
+            "name": "wrapped-dek",
+            "note": "种类 2：用 Vault Key 加密的 DEK，条目 id 是 DEK 所属笔记的 id",
+            "kind": 2,
+            "kind_name": "wrapped_dek",
+            "key_hex": "48dfe2db191b3c421f4cf7bfb440cceb669eb79113123720b28c71bf6fec68d4",
+            "nonce_hex": "43d7793272ed2784ad1014d73bf59b6bd73f0976ee4c3fbc",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|2|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "aad_hex": "7365637572656e6f74652f76317c327c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c31313131313131312d616161612d346262622d386363632d3030303030303030303030317c",
+            "plaintext_hex": "c783eea146f201b3bd0d5c851e92e5897607b3dac8dea98c136a699278253b52",
+            "plaintext_utf8": null,
+            "ciphertext_and_tag_hex": "ab356ca74a7f4691faa11d8eab5a9d3ffdaa779c206174ac85247b67adaf408313962c9aa5b4609d82406548631a48bf",
+            "envelope_hex": "534e010243d7793272ed2784ad1014d73bf59b6bd73f0976ee4c3fbcab356ca74a7f4691faa11d8eab5a9d3ffdaa779c206174ac85247b67adaf408313962c9aa5b4609d82406548631a48bf",
+            "envelope_base64url": "U04BAkPXeTJy7SeErRAU1zv1m2vXPwl27kw_vKs1bKdKf0aR-qEdjqtanT_9qnecIGF0rIUke2etr0CDE5YsmqW0YJ2CQGVIYxpIvw"
+        },
+        {
+            "name": "note-meta",
+            "note": "种类 3：笔记元数据，中文标题",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "c783eea146f201b3bd0d5c851e92e5897607b3dac8dea98c136a699278253b52",
+            "nonce_hex": "706827d0d5e79d335966c02c0e4580069bef54b1cf0f3651",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "aad_hex": "7365637572656e6f74652f76317c337c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c31313131313131312d616161612d346262622d386363632d3030303030303030303030317c",
+            "plaintext_hex": "7b227469746c65223a22e591a8e69cabe8b4ade789a9e6b885e58d9520f09f9b92227d",
+            "plaintext_utf8": "{\"title\":\"周末购物清单 🛒\"}",
+            "ciphertext_and_tag_hex": "26827851e087f43ba9ec9a9942f0e75b508c2aaa6485b5630e9954893d073b76a8eae4ca4d69083b18df9c1b771dde115df7c4",
+            "envelope_hex": "534e0103706827d0d5e79d335966c02c0e4580069bef54b1cf0f365126827851e087f43ba9ec9a9942f0e75b508c2aaa6485b5630e9954893d073b76a8eae4ca4d69083b18df9c1b771dde115df7c4",
+            "envelope_base64url": "U04BA3BoJ9DV550zWWbALA5FgAab71Sxzw82USaCeFHgh_Q7qeyamULw51tQjCqqZIW1Yw6ZVIk9Bzt2qOrkyk1pCDsY35wbdx3eEV33xA"
+        },
+        {
+            "name": "note-content-markdown",
+            "note": "种类 4：Markdown 笔记的正文，修订号 1（新建后第一次保存）",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "c783eea146f201b3bd0d5c851e92e5897607b3dac8dea98c136a699278253b52",
+            "nonce_hex": "c3e1c26bfd1e6a03d4e73b239378a14a11ad950d190346d2",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": 1
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|1",
+            "aad_hex": "7365637572656e6f74652f76317c347c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c31313131313131312d616161612d346262622d386363632d3030303030303030303030317c31",
+            "plaintext_hex": "7b22666f726d6174223a226d61726b646f776e222c226d61726b646f776e223a222320e591a8e69cabe8b4ade789a9e6b885e58d955c6e5c6e2d20e7899be5a5b65c6e2d20e9b8a1e89b8b20c3972031325c6e227d",
+            "plaintext_utf8": "{\"format\":\"markdown\",\"markdown\":\"# 周末购物清单\\n\\n- 牛奶\\n- 鸡蛋 × 12\\n\"}",
+            "ciphertext_and_tag_hex": "1c0019f07fe8ea78c5d160c9f38870512d1c93fbc7c58853548fa9d82328b0ef968f390ffec1eeb8ff682bd82055e5a6e385c1f181ee9845536051143daca899bfa14d8fca16b625a9bbab46b4fce4d9726e04fb7245122f310d2a6cd06a5be5499e059740",
+            "envelope_hex": "534e0104c3e1c26bfd1e6a03d4e73b239378a14a11ad950d190346d21c0019f07fe8ea78c5d160c9f38870512d1c93fbc7c58853548fa9d82328b0ef968f390ffec1eeb8ff682bd82055e5a6e385c1f181ee9845536051143daca899bfa14d8fca16b625a9bbab46b4fce4d9726e04fb7245122f310d2a6cd06a5be5499e059740",
+            "envelope_base64url": "U04BBMPhwmv9HmoD1Oc7I5N4oUoRrZUNGQNG0hwAGfB_6Op4xdFgyfOIcFEtHJP7x8WIU1SPqdgjKLDvlo85D_7B7rj_aCvYIFXlpuOFwfGB7phFU2BRFD2sqJm_oU2Pyha2Jam7q0a0_OTZcm4E-3JFEi8xDSps0Gpb5UmeBZdA"
+        },
+        {
+            "name": "note-content-rich",
+            "note": "种类 4：富文本笔记的正文，修订号 42",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "c783eea146f201b3bd0d5c851e92e5897607b3dac8dea98c136a699278253b52",
+            "nonce_hex": "c44597b0a9c24deddf117c2131c28b82da819a2d9f4041fb",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": 42
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000001|42",
+            "aad_hex": "7365637572656e6f74652f76317c347c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c31313131313131312d616161612d346262622d386363632d3030303030303030303030317c3432",
+            "plaintext_hex": "7b22666f726d6174223a2272696368222c22646f63223a7b2274797065223a22646f63222c22636f6e74656e74223a5b7b2274797065223a22706172616772617068222c22636f6e74656e74223a5b7b2274797065223a2274657874222c2274657874223a22e4bf9de999a9e7aeb1e5af86e7a081e59ca8e7acac203320e9a1b5227d5d7d5d7d2c226d61726b646f776e223a22e4bf9de999a9e7aeb1e5af86e7a081e59ca8e7acac203320e9a1b55c6e227d",
+            "plaintext_utf8": "{\"format\":\"rich\",\"doc\":{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"保险箱密码在第 3 页\"}]}]},\"markdown\":\"保险箱密码在第 3 页\\n\"}",
+            "ciphertext_and_tag_hex": "aa1422287a339f343c8e74b396a63990f5ab21e14cf60f85214f3d9aa277e53a9604604baa82b3d1d4ed2bc228e8f9290b6f459f642c79add60a13cf6487ce09f858b48cc6acae07c3a9b93c8d3f4c62073558695284ba852e7e6a8f8ab5ff1701424c04a8906a5c1884a4031d916d48b1fbca434b63bf3013ac3a75f96440ab3ffa3541a9d24babd3698652d50234ed19e5e603065dde3899998173a33eb8a4b415fcfd7d2652a196456614919ac402952f78ac2d917c79e592831273565aecb6c1e6",
+            "envelope_hex": "534e0104c44597b0a9c24deddf117c2131c28b82da819a2d9f4041fbaa1422287a339f343c8e74b396a63990f5ab21e14cf60f85214f3d9aa277e53a9604604baa82b3d1d4ed2bc228e8f9290b6f459f642c79add60a13cf6487ce09f858b48cc6acae07c3a9b93c8d3f4c62073558695284ba852e7e6a8f8ab5ff1701424c04a8906a5c1884a4031d916d48b1fbca434b63bf3013ac3a75f96440ab3ffa3541a9d24babd3698652d50234ed19e5e603065dde3899998173a33eb8a4b415fcfd7d2652a196456614919ac402952f78ac2d917c79e592831273565aecb6c1e6",
+            "envelope_base64url": "U04BBMRFl7Cpwk3t3xF8ITHCi4LagZotn0BB-6oUIih6M580PI50s5amOZD1qyHhTPYPhSFPPZqid-U6lgRgS6qCs9HU7SvCKOj5KQtvRZ9kLHmt1goTz2SHzgn4WLSMxqyuB8OpuTyNP0xiBzVYaVKEuoUufmqPirX_FwFCTASokGpcGISkAx2RbUix-8pDS2O_MBOsOnX5ZECrP_o1QanSS6vTaYZS1QI07Rnl5gMGXd44mZmBc6M-uKS0Ffz9fSZSoZZFZhSRmsQClS94rC2RfHnlkoMSc1Za7LbB5g"
+        },
+        {
+            "name": "note-content-revision-zero",
+            "note": "种类 4：修订号 0，写成 \"0\" 而不是空串",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "c783eea146f201b3bd0d5c851e92e5897607b3dac8dea98c136a699278253b52",
+            "nonce_hex": "97cc3e3b1bae2a3512955585b7b98515b45921ed6ec04b79",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000002",
+                "revision": 0
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000002|0",
+            "aad_hex": "7365637572656e6f74652f76317c347c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c31313131313131312d616161612d346262622d386363632d3030303030303030303030327c30",
+            "plaintext_hex": "7b22666f726d6174223a226d61726b646f776e222c226d61726b646f776e223a22227d",
+            "plaintext_utf8": "{\"format\":\"markdown\",\"markdown\":\"\"}",
+            "ciphertext_and_tag_hex": "8a5c5f0b76fc29af6f8921bbf4340bcb627e859babfb774b2cc2ba28bee2fd0702a3c2e9af3301c0af06b55a320578a32eeeda",
+            "envelope_hex": "534e010497cc3e3b1bae2a3512955585b7b98515b45921ed6ec04b798a5c5f0b76fc29af6f8921bbf4340bcb627e859babfb774b2cc2ba28bee2fd0702a3c2e9af3301c0af06b55a320578a32eeeda",
+            "envelope_base64url": "U04BBJfMPjsbrio1EpVVhbe5hRW0WSHtbsBLeYpcXwt2_Cmvb4khu_Q0C8tifoWbq_t3SyzCuii-4v0HAqPC6a8zAcCvBrVaMgV4oy7u2g"
+        },
+        {
+            "name": "note-content-large-revision",
+            "note": "种类 4：修订号 9007199254740991（2^53 − 1），检查十进制写法没有千分位、没有科学计数法",
+            "kind": 4,
+            "kind_name": "note_content",
+            "key_hex": "c783eea146f201b3bd0d5c851e92e5897607b3dac8dea98c136a699278253b52",
+            "nonce_hex": "fdd623ed2268d88d6bbb6d4e71dc4302e9abe0b9996e2bd7",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000002",
+                "revision": 9007199254740991
+            },
+            "aad_utf8": "securenote/v1|4|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|11111111-aaaa-4bbb-8ccc-000000000002|9007199254740991",
+            "aad_hex": "7365637572656e6f74652f76317c347c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c31313131313131312d616161612d346262622d386363632d3030303030303030303030327c39303037313939323534373430393931",
+            "plaintext_hex": "7b22666f726d6174223a226d61726b646f776e222c226d61726b646f776e223a2278227d",
+            "plaintext_utf8": "{\"format\":\"markdown\",\"markdown\":\"x\"}",
+            "ciphertext_and_tag_hex": "fc7302b6e8a900c64e72f53d8725a472865d0c9e0b21800681712ecb4159e0ac63a58e9583705704e77118bc31998f01b757b15a",
+            "envelope_hex": "534e0104fdd623ed2268d88d6bbb6d4e71dc4302e9abe0b9996e2bd7fc7302b6e8a900c64e72f53d8725a472865d0c9e0b21800681712ecb4159e0ac63a58e9583705704e77118bc31998f01b757b15a",
+            "envelope_base64url": "U04BBP3WI-0iaNiNa7ttTnHcQwLpq-C5mW4r1_xzArboqQDGTnL1PYclpHKGXQyeCyGABoFxLstBWeCsY6WOlYNwVwTncRi8MZmPAbdXsVo"
+        },
+        {
+            "name": "folder-meta",
+            "note": "种类 5：文件夹元数据",
+            "kind": 5,
+            "kind_name": "folder_meta",
+            "key_hex": "2b5b375316fc1efb3d1f59ad139189d3683fad33e658519c09ebcd79ed7be43c",
+            "nonce_hex": "9ea5dc8b8c3be758af61c173b9394287f933a9b6593e877b",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "22222222-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|5|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|22222222-aaaa-4bbb-8ccc-000000000001|",
+            "aad_hex": "7365637572656e6f74652f76317c357c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c32323232323232322d616161612d346262622d386363632d3030303030303030303030317c",
+            "plaintext_hex": "7b226e616d65223a22e8af81e4bbb6e4b88ee59088e5908c227d",
+            "plaintext_utf8": "{\"name\":\"证件与合同\"}",
+            "ciphertext_and_tag_hex": "f03bd12f6987b096a8968bba367c791b72747115db3a72eca68e7e53f34bbca7e263f44f763b26dfc358",
+            "envelope_hex": "534e01059ea5dc8b8c3be758af61c173b9394287f933a9b6593e877bf03bd12f6987b096a8968bba367c791b72747115db3a72eca68e7e53f34bbca7e263f44f763b26dfc358",
+            "envelope_base64url": "U04BBZ6l3IuMO-dYr2HBc7k5Qof5M6m2WT6He_A70S9ph7CWqJaLujZ8eRtydHEV2zpy7KaOflPzS7yn4mP0T3Y7Jt_DWA"
+        },
+        {
+            "name": "attachment-meta",
+            "note": "种类 6：附件元数据",
+            "kind": 6,
+            "kind_name": "attachment_meta",
+            "key_hex": "7f01af6d2746b181cdd432539e43d825f2210e9a46d1236eeb2c944a48f219b0",
+            "nonce_hex": "2b588aae54cde7bf79823dcb7610b112844f118272c17ee1",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|6|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|33333333-aaaa-4bbb-8ccc-000000000001|",
+            "aad_hex": "7365637572656e6f74652f76317c367c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c33333333333333332d616161612d346262622d386363632d3030303030303030303030317c",
+            "plaintext_hex": "7b226e616d65223a22e68aa4e785a7e689abe68f8fe4bbb62e6a7067222c226d696d65223a22696d6167652f6a706567222c2273697a65223a333135383037332c227769647468223a343033322c22686569676874223a333032342c226475726174696f6e223a6e756c6c7d",
+            "plaintext_utf8": "{\"name\":\"护照扫描件.jpg\",\"mime\":\"image/jpeg\",\"size\":3158073,\"width\":4032,\"height\":3024,\"duration\":null}",
+            "ciphertext_and_tag_hex": "51b98b2c98b1f852265b62ac572da62cb78d9234ab0689df78ab0a6ff0155d4d36b23b119dca9f8e0db02a4f23efc4a8a349336d08afb396a57313becd62a21819b4c199e11912171efa40543463a5a1afe10b72f9332776c7d7c21e1f855581656d15d627c7cc1239c05127bc32a711ce866d55d59121de6fa15140",
+            "envelope_hex": "534e01062b588aae54cde7bf79823dcb7610b112844f118272c17ee151b98b2c98b1f852265b62ac572da62cb78d9234ab0689df78ab0a6ff0155d4d36b23b119dca9f8e0db02a4f23efc4a8a349336d08afb396a57313becd62a21819b4c199e11912171efa40543463a5a1afe10b72f9332776c7d7c21e1f855581656d15d627c7cc1239c05127bc32a711ce866d55d59121de6fa15140",
+            "envelope_base64url": "U04BBitYiq5Uzee_eYI9y3YQsRKETxGCcsF-4VG5iyyYsfhSJltirFctpiy3jZI0qwaJ33irCm_wFV1NNrI7EZ3Kn44NsCpPI-_EqKNJM20Ir7OWpXMTvs1iohgZtMGZ4RkSFx76QFQ0Y6Whr-ELcvkzJ3bH18IeH4VVgWVtFdYnx8wSOcBRJ7wypxHOhm1V1ZEh3m-hUUA"
+        },
+        {
+            "name": "thumbnail",
+            "note": "种类 7：缩略图。明文是 0x00 到 0xff 共 256 个字节，检查二进制数据原样通过",
+            "kind": 7,
+            "kind_name": "thumbnail",
+            "key_hex": "7f01af6d2746b181cdd432539e43d825f2210e9a46d1236eeb2c944a48f219b0",
+            "nonce_hex": "919c2eb8c8fa10af366a0403c669df756a0747ebeae489f4",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "33333333-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|7|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|33333333-aaaa-4bbb-8ccc-000000000001|",
+            "aad_hex": "7365637572656e6f74652f76317c377c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c33333333333333332d616161612d346262622d386363632d3030303030303030303030317c",
+            "plaintext_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+            "plaintext_utf8": null,
+            "ciphertext_and_tag_hex": "7a779aa7e653bd0e262b84e17bffcea5da0cdf859e592cc31c74a658529abd7a54b9f4cad8e67d2257dc0d02675d09895e3eb0590a298271c5e77f88e6b81467649dfb73ea97148252235b4e220f40aad35b2f119c5524024167eb3b4cd94a0eac712c0718b9d852fa0ba9ac03393d393bff4790e427063eb967209d55aa3732f37bb3440ef9a50b9563373315fad492ceac6df5ed62702eea6625c996c5cda543facdc27cc99f6c1a8c0a84949eba571310cdcbe40ad438501d5fbb6bc3ef3637e723e50f601ea71e05b0deaf5090983361dd719699b8ce5163124c54794ed3faab6c388f0d79486558d74d14abf11a84f70a4a422b11930ccf33827ed5bae61f792837125025b5234870af20564ccc",
+            "envelope_hex": "534e0107919c2eb8c8fa10af366a0403c669df756a0747ebeae489f47a779aa7e653bd0e262b84e17bffcea5da0cdf859e592cc31c74a658529abd7a54b9f4cad8e67d2257dc0d02675d09895e3eb0590a298271c5e77f88e6b81467649dfb73ea97148252235b4e220f40aad35b2f119c5524024167eb3b4cd94a0eac712c0718b9d852fa0ba9ac03393d393bff4790e427063eb967209d55aa3732f37bb3440ef9a50b9563373315fad492ceac6df5ed62702eea6625c996c5cda543facdc27cc99f6c1a8c0a84949eba571310cdcbe40ad438501d5fbb6bc3ef3637e723e50f601ea71e05b0deaf5090983361dd719699b8ce5163124c54794ed3faab6c388f0d79486558d74d14abf11a84f70a4a422b11930ccf33827ed5bae61f792837125025b5234870af20564ccc",
+            "envelope_base64url": "U04BB5GcLrjI-hCvNmoEA8Zp33VqB0fr6uSJ9Hp3mqfmU70OJiuE4Xv_zqXaDN-Fnlkswxx0plhSmr16VLn0ytjmfSJX3A0CZ10JiV4-sFkKKYJxxed_iOa4FGdknftz6pcUglIjW04iD0Cq01svEZxVJAJBZ-s7TNlKDqxxLAcYudhS-guprAM5PTk7_0eQ5CcGPrlnIJ1Vqjcy83uzRA75pQuVYzczFfrUks6sbfXtYnAu6mYlyZbFzaVD-s3CfMmfbBqMCoSUnrpXExDNy-QK1DhQHV-7a8PvNjfnI-UPYB6nHgWw3q9QkJgzYd1xlpm4zlFjEkxUeU7T-qtsOI8NeUhlWNdNFKvxGoT3CkpCKxGTDM8zgn7VuuYfeSg3ElAltSNIcK8gVkzM"
+        },
+        {
+            "name": "empty-plaintext",
+            "note": "明文为空：信封只有 44 字节（文件头、nonce、标签）",
+            "kind": 7,
+            "kind_name": "thumbnail",
+            "key_hex": "7f01af6d2746b181cdd432539e43d825f2210e9a46d1236eeb2c944a48f219b0",
+            "nonce_hex": "f579b081f6e1cd7de1bc6c17ffb8a3197f58635378eaa76e",
+            "aad": {
+                "instance_id": "6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13",
+                "vk_id": "2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64",
+                "item_id": "33333333-aaaa-4bbb-8ccc-000000000002",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|7|6f1c2a94-3b7e-4d21-9c58-0a4e7b9d2f13|2b9d6c1e-8f40-4a73-b5d2-7e1f3a9c0d64|33333333-aaaa-4bbb-8ccc-000000000002|",
+            "aad_hex": "7365637572656e6f74652f76317c377c36663163326139342d336237652d346432312d396335382d3061346537623964326631337c32623964366331652d386634302d346137332d623564322d3765316633613963306436347c33333333333333332d616161612d346262622d386363632d3030303030303030303030327c",
+            "plaintext_hex": "",
+            "plaintext_utf8": null,
+            "ciphertext_and_tag_hex": "94e92ec61e06f6ccbdf3419b90be5448",
+            "envelope_hex": "534e0107f579b081f6e1cd7de1bc6c17ffb8a3197f58635378eaa76e94e92ec61e06f6ccbdf3419b90be5448",
+            "envelope_base64url": "U04BB_V5sIH24c194bxsF_-4oxl_WGNTeOqnbpTpLsYeBvbMvfNBm5C-VEg"
+        },
+        {
+            "name": "other-instance-and-vault-key",
+            "note": "换一个实例 id 和 Vault Key id，其余与 note-meta 相同（nonce 也相同）：密文和标签都应当不同",
+            "kind": 3,
+            "kind_name": "note_meta",
+            "key_hex": "c783eea146f201b3bd0d5c851e92e5897607b3dac8dea98c136a699278253b52",
+            "nonce_hex": "706827d0d5e79d335966c02c0e4580069bef54b1cf0f3651",
+            "aad": {
+                "instance_id": "c0ffee00-1234-4abc-8def-0123456789ab",
+                "vk_id": "9a8b7c6d-5e4f-4321-a0b1-c2d3e4f5a6b7",
+                "item_id": "11111111-aaaa-4bbb-8ccc-000000000001",
+                "revision": null
+            },
+            "aad_utf8": "securenote/v1|3|c0ffee00-1234-4abc-8def-0123456789ab|9a8b7c6d-5e4f-4321-a0b1-c2d3e4f5a6b7|11111111-aaaa-4bbb-8ccc-000000000001|",
+            "aad_hex": "7365637572656e6f74652f76317c337c63306666656530302d313233342d346162632d386465662d3031323334353637383961627c39613862376336642d356534662d343332312d613062312d6332643365346635613662377c31313131313131312d616161612d346262622d386363632d3030303030303030303030317c",
+            "plaintext_hex": "7b227469746c65223a22e591a8e69cabe8b4ade789a9e6b885e58d9520f09f9b92227d",
+            "plaintext_utf8": "{\"title\":\"周末购物清单 🛒\"}",
+            "ciphertext_and_tag_hex": "26827851e087f43ba9ec9a9942f0e75b508c2aaa6485b5630e9954893d073b76a8eae4cd618f7a2d77575b3630749d4f11af8b",
+            "envelope_hex": "534e0103706827d0d5e79d335966c02c0e4580069bef54b1cf0f365126827851e087f43ba9ec9a9942f0e75b508c2aaa6485b5630e9954893d073b76a8eae4cd618f7a2d77575b3630749d4f11af8b",
+            "envelope_base64url": "U04BA3BoJ9DV550zWWbALA5FgAab71Sxzw82USaCeFHgh_Q7qeyamULw51tQjCqqZIW1Yw6ZVIk9Bzt2qOrkzWGPei13V1s2MHSdTxGviw"
+        }
+    ]
+}
