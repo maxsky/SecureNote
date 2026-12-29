@@ -6,6 +6,7 @@ name: Web
 # 改什么跑什么（docs/17-testing.md 第 9 节）：只有下面这些路径变了才跑，各处的 Markdown 不算。
 # 服务端的检查在 server.yml；端到端测试在 e2e.yml，前端和共用包变了那边也跑。
 on:
+  workflow_dispatch:
   push:
     branches: [master]
     paths:

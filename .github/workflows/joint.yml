@@ -7,6 +7,7 @@ name: Joint
 # 这里用不到的不算：Web 的端到端用例（tool/test-instance.ts 用到的 e2e/ 里两个脚本除外）、服务端和前端、共用包的单元测试、
 # 编辑器的演示页。
 on:
+  workflow_dispatch:
   push:
     branches: [master]
     paths:

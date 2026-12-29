@@ -9,6 +9,7 @@ name: Mobile
 # 这里用不到的不算：apps/mobile/tool/ 里是本机跑的脚本和探针 App（验收、截图、Joint 的 Web 一侧），只有 generate.sh 在这里跑；
 # 编辑器包的单元测试、浏览器测试和演示页不进 WebView 入口。
 on:
+  workflow_dispatch:
   push:
     branches: [master]
     paths:

@@ -3,6 +3,7 @@ name: Site
 # 项目官网（apps/site）的检查和构建。触发的路径和 Workers Builds 里官网的构建监视路径一致（docs/19-decisions.md D36），
 # 另加根目录的 tsconfig.base.json（官网的工具脚本继承它）和本文件。只改官网的提交，服务端、前端、端到端的工作流都不跑，只跑这一项。
 on:
+  workflow_dispatch:
   push:
     branches: [master]
     paths:

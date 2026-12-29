@@ -3,6 +3,7 @@ name: Docs
 # 改了文档的提交都跑这里：检查会导致渲染失败的 Markdown 写法（scripts/lint-docs.mjs，只用 Node 自带的模块）。
 # 只改文档的提交，服务端、前端、端到端的工作流都不跑，只跑这一项。
 on:
+  workflow_dispatch:
   push:
     branches: [master]
     paths: ['docs/**', '**/*.md', 'scripts/lint-docs.mjs', '.github/workflows/docs.yml']
