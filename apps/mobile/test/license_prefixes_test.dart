@@ -43,9 +43,24 @@ void main() {
     expect(licenseRows(const []), isEmpty);
   });
 
-  test('前缀行和单独的包混在一起按名字排：不分大小写，不看开头的 @；取不出前缀的单独列', () {
-    final rows = licenseRows(['@lezer/a', '@lezer/b', '@lezer/c', '_x', '_y', '_z', 'crelt', 'Marked', 'style-mod']);
-    expect([for (final row in rows) row.name], ['_x', '_y', '_z', 'crelt', '@lezer', 'Marked', 'style-mod']);
+  test('前缀行和单独的包混在一起排：@ 开头的在前，别的按 ASCII（大写在小写前）；取不出前缀的单独列', () {
+    final rows = licenseRows([
+      'style-mod',
+      '_x',
+      'crelt',
+      '@lezer/c',
+      '3d',
+      '@lezer/a',
+      '_y',
+      'Marked',
+      '@lezer/b',
+      '_z',
+      '@Zod/x',
+    ]);
+    expect(
+      [for (final row in rows) row.name],
+      ['@Zod/x', '@lezer', '3d', 'Marked', '_x', '_y', '_z', 'crelt', 'style-mod'],
+    );
   });
 
   test('入库的安卓库声明：AndroidX 的收成一行，一个不少', () {

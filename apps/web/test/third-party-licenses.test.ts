@@ -65,8 +65,8 @@ describe('开源许可的行', () => {
     it('全文相同的几个包拆开，每个包一行，带着那份全文', () => {
         const rows = licenseRows([{ packages: ['vue', '@vue/runtime-core'], text: MIT }]);
         expect(rows).toEqual([
-            { name: 'vue', texts: [MIT] },
             { name: '@vue/runtime-core', texts: [MIT] },
+            { name: 'vue', texts: [MIT] },
         ]);
     });
 
@@ -81,16 +81,21 @@ describe('开源许可的行', () => {
         ]);
     });
 
-    it('按包名排序，不看作用域前面的 @', () => {
+    it('@ 开头的排在最前，别的按 ASCII 排', () => {
         const rows = licenseRows([
-            { packages: ['naive-ui', '@codemirror/view', 'codemirror', 'axios', '@vue/shared'], text: MIT },
+            {
+                packages: ['naive-ui', '@vue/shared', 'codemirror', 'axios', '3d', 'Alpha', '@codemirror/view'],
+                text: MIT,
+            },
         ]);
         expect(rows.map((row) => row.name)).toEqual([
+            '@codemirror/view',
+            '@vue/shared',
+            '3d',
+            'Alpha',
             'axios',
             'codemirror',
-            '@codemirror/view',
             'naive-ui',
-            '@vue/shared',
         ]);
     });
 });
@@ -118,12 +123,12 @@ describe('开源许可的前缀', () => {
         expect(linesOf(['d3-array', 'd3-path', 'd3-axis'])).toEqual([['d3', 'd3-array', 'd3-axis', 'd3-path']]);
     });
 
-    it('前缀行和单独的包混在一起按名字排，不看开头的 @、不分大小写', () => {
+    it('前缀行和单独的包混在一起排：@ 开头的在前，别的按 ASCII（大写在小写前）', () => {
         expect(
             linesOf(['crelt', 'Alpha', '@codemirror/view', '@codemirror/state', '@codemirror/lint', 'style-mod']),
         ).toEqual([
-            'Alpha',
             ['@codemirror', '@codemirror/lint', '@codemirror/state', '@codemirror/view'],
+            'Alpha',
             'crelt',
             'style-mod',
         ]);
@@ -131,8 +136,8 @@ describe('开源许可的前缀', () => {
 
     it('作用域和同名的包是两个前缀；和前缀同名的包收在里面', () => {
         expect(linesOf(['chevrotain', '@chevrotain/gast', '@chevrotain/utils', '@chevrotain/types'])).toEqual([
-            'chevrotain',
             ['@chevrotain', '@chevrotain/gast', '@chevrotain/types', '@chevrotain/utils'],
+            'chevrotain',
         ]);
         expect(linesOf(['cytoscape', 'cytoscape-fcose', 'cytoscape-cose-bilkent'])).toEqual([
             ['cytoscape', 'cytoscape', 'cytoscape-cose-bilkent', 'cytoscape-fcose'],

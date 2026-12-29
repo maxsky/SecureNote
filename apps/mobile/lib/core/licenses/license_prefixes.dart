@@ -22,7 +22,13 @@ String? licensePrefix(String package) {
   return prefix.isEmpty ? null : prefix;
 }
 
-/// 把一组的包名收拢成列表的各行，按名字排（不分大小写，不看开头的 `@`）；前缀里面的包保持 [packages] 的顺序
+/// 名字的先后：`@` 开头的（npm 的作用域）在最前，别的在后；各自按 ASCII 排，大写在小写前面。和网页一样
+int compareLicenseNames(String a, String b) {
+  final scoped = (b.startsWith('@') ? 1 : 0) - (a.startsWith('@') ? 1 : 0);
+  return scoped != 0 ? scoped : a.compareTo(b);
+}
+
+/// 把一组的包名收拢成列表的各行，按 [compareLicenseNames] 排；前缀里面的包保持 [packages] 的顺序
 List<LicenseRow> licenseRows(Iterable<String> packages) {
   final byPrefix = <String, List<String>>{};
   final rows = <LicenseRow>[];
@@ -40,6 +46,5 @@ List<LicenseRow> licenseRows(Iterable<String> packages) {
       rows.addAll([for (final package in members) (name: package, packages: null)]);
     }
   }
-  String sortKey(LicenseRow row) => (row.name.startsWith('@') ? row.name.substring(1) : row.name).toLowerCase();
-  return rows..sort((a, b) => sortKey(a).compareTo(sortKey(b)));
+  return rows..sort((a, b) => compareLicenseNames(a.name, b.name));
 }

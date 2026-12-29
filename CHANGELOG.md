@@ -2,6 +2,10 @@
 
 每个版本改了什么。版本号按[语义化版本](https://semver.org/lang/zh-CN/)，带 `-beta` 的是测试版。升级方法见[升级和回滚](https://securenote.maxsky.cc/zh/help/upgrade/)。
 
+## 未发布
+
+- 开源许可里 `@` 开头的包排在最前，别的按 ASCII 排，网页、App 和官网一样。
+
 ## 1.1.0 · 2026-12-29
 
 第一个公开发布的版本（[发布说明](docs/releases/v1.1.0.md)）。下面是相对 1.0 的变化；1.0 没有公开发布。

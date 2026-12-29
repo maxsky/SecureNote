@@ -24,8 +24,12 @@ export interface LicenseRow {
     texts: string[];
 }
 
-/** 排序时不看作用域前面的 @，@vueuse/core 和 vue 排在一起。和 Web 的许可页一样 */
-const sortKey = (name: string): string => name.replace(/^@/, '');
+/** @ 开头的（npm 的作用域）排在最前，别的在后；各自按 ASCII 排，大写在小写前面。和 Web、App 的许可页一样 */
+const compareNames = (a: string, b: string): number => {
+    const scoped = Number(b.startsWith('@')) - Number(a.startsWith('@'));
+    if (scoped !== 0) return scoped;
+    return a < b ? -1 : a > b ? 1 : 0;
+};
 
 /** 按出现的顺序去重 */
 const unique = (values: readonly string[]): string[] => [...new Set(values)];
@@ -44,5 +48,5 @@ export function licenseRows(entries: readonly LicenseEntry[], packages: readonly
             license: unique(items.map((item) => item.license)).join(', '),
             texts: texts.get(name) ?? [],
         }))
-        .sort((a, b) => sortKey(a.name).localeCompare(sortKey(b.name), 'en'));
+        .sort((a, b) => compareNames(a.name, b.name));
 }

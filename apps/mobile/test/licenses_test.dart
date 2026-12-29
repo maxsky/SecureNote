@@ -126,11 +126,11 @@ void main() {
     expect(groupLicenses(const []), isEmpty);
   });
 
-  test('分组：组里按包名排，不分大小写', () {
+  test('分组：组里按包名的 ASCII 排，大写在小写前面', () {
     final catalog = groupLicenses(const [
       LicenseEntryWithLineBreaks(['b', 'C', 'a'], 'MIT'),
     ]);
-    expect(catalog[LicenseGroup.flutter]!.keys, ['a', 'b', 'C']);
+    expect(catalog[LicenseGroup.flutter]!.keys, ['C', 'a', 'b']);
   });
 
   test('编辑页离线包的声明：按每项的 group 归组，没有、不认识、类型不对的归界面和基础库', () async {

@@ -2,6 +2,8 @@
 // npm 包归哪组由收集插件写在声明里（packages/shared/build/licenses/groups.ts），这里只认键。
 import 'package:flutter/foundation.dart';
 
+import 'license_prefixes.dart';
+
 /// 按这个顺序显示
 enum LicenseGroup {
   /// pub 包和 Flutter 引擎：不在别的声明里的都在这里
@@ -58,9 +60,6 @@ LicenseCatalog groupLicenses(
   return {
     for (final MapEntry(key: group, value: packages) in groups.entries)
       if (packages.isNotEmpty)
-        group: {
-          for (final name in packages.keys.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase())))
-            name: packages[name]!,
-        },
+        group: {for (final name in packages.keys.toList()..sort(compareLicenseNames)) name: packages[name]!},
   };
 }

@@ -471,7 +471,7 @@ icon: {
 
 - 构建时收集（`packages/shared/build/licenses/`，网页、官网和 App 的编辑页离线包共用的 Vite 插件，不加依赖）：只算打包器实际打进产物的模块（各个代码块、Web Worker 的构建、字体等资源的来源文件），找到它所在的 npm 包，读包里的许可文件，同一组里全文相同的几个包合成一项。格式是 `[{ "packages": [包名, …], "text": 全文, "group": 分组 }]`，按包名排序；OTPWard 的 `rust.json` 没有 `group`，别的一样。本项目自己的包（`@securenote/*`）不算。
 - 分组按包名归类，规则只在 `packages/shared/build/licenses/groups.ts`：`code`（代码编辑）、`richtext`（富文本）、`diagrams`（图表和公式），其余的归 `ui`（界面和基础库）。同一段全文的包分属几组时，各组各成一项。网页按这个顺序显示，空的组不列；没有 `group`、或者不认识的，也归到 `ui`。加了新的编辑器或图表依赖时，顺手看一眼它归得对不对。
-- 组里再按包名的前缀收拢，在显示时算（`third-party-licenses.ts` 的 `licensePrefixOf`，App 有一份同样的规则），不进数据：`@作用域/名字` 取作用域，Maven 的 `组:名字` 取组的前两段（`androidx` 开头的只取 `androidx`），`组件: 名字` 取冒号前面，别的取第一个 `-` 或 `_` 之前的部分。同一组里同一前缀有 3 个或更多包才收成一行（如 `@codemirror`，右边是个数），和单独的包混在一起按名字排。
+- 组里再按包名的前缀收拢，在显示时算（`third-party-licenses.ts` 的 `licensePrefixOf`，App 有一份同样的规则），不进数据：`@作用域/名字` 取作用域，Maven 的 `组:名字` 取组的前两段（`androidx` 开头的只取 `androidx`），`组件: 名字` 取冒号前面，别的取第一个 `-` 或 `_` 之前的部分。同一组里同一前缀有 3 个或更多包才收成一行（如 `@codemirror`，右边是个数），和单独的包混在一起排：`@` 开头的在最前，别的在后，各自按 ASCII。
 - 许可证有白名单（`collect.ts` 的 `ALLOWED_LICENSES`），不在里面的、或者既没有许可文件又补不上标准条款的，构建失败，看过条款（和 AGPL-3.0-or-later 相容、对分发没有额外要求）再加进白名单或 `notices.ts`。`notices.ts` 记着人工补的：包里没带许可文件的用上游仓库的全文（Lucide 图标、css-render）；KaTeX 的字体是 SIL OFL 1.1（KaTeX 的包里只有代码的 MIT）；elkjs 是 EPL-2.0 或 GPL-3.0-or-later，写明按 EPL-2.0 用。依赖升级后这几处要和新版本再核对一次。
 - 网页里是一个虚拟模块 `virtual:sn-third-party-licenses`，打开「开源许可」时才下载，代码块的文件名同样只有 hash（第 7.2 节）。它另有一个具名导出 `packages`（每个包的名字、版本、许可证），官网的清单要列版本时用；网页只用默认导出，打包时 `packages` 被摇掉。渲染代码块时才知道哪些模块打进了产物，所以先放一个占位、在 `renderChunk` 里换成列表；文件名的 hash 在这之后算，列表变了 hash 跟着变。开发服务器里是空列表。
 - Lucide 的图标数据由 `@nuxt/icon` 生成进代码（模块不在 `node_modules` 里），在 `nuxt.config.ts` 里单独列上。

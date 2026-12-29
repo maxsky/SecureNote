@@ -33,10 +33,12 @@ export interface LicenseGroup {
 /** 同一前缀的包有这么多才收成一行 */
 const PREFIX_MIN = 3;
 
-/** 排序时不看作用域前面的 @，@codemirror/view 和 codemirror 排在一起 */
-const sortKey = (name: string): string => name.replace(/^@/, '');
-
-const compareNames = (a: string, b: string): number => sortKey(a).localeCompare(sortKey(b), 'en');
+/** @ 开头的（npm 的作用域）排在最前，别的在后；各自按 ASCII 排，大写在小写前面。和 App、官网一样 */
+const compareNames = (a: string, b: string): number => {
+    const scoped = Number(b.startsWith('@')) - Number(a.startsWith('@'));
+    if (scoped !== 0) return scoped;
+    return a < b ? -1 : a > b ? 1 : 0;
+};
 
 /** 拆成一个包一行，按包名排序 */
 function licenseRows(entries: readonly LicenseEntry[]): LicenseRow[] {
