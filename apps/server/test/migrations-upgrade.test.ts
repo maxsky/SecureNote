@@ -6,7 +6,7 @@
 // - 后来加的列取的是它的默认值；
 // - 最后的表结构和全新安装的一样；
 // - 现在的接口读出来和 env.DB 上一样，还能登录、写入、创建私密笔记本。
-// 第一个迁移是 1.1.0 的完整表结构，之后没有新的迁移时没有边界要试。
+// 第一个迁移是 1.1.0 的完整表结构（baseline），之后没有新的迁移时没有边界要试；它自己在已有这些表的库上执行也要试。
 // 数据是现在的代码造的（只取那时有的列），所以这里测的是迁移本身。旧版本的代码真实写出来的数据由 yarn e2e:upgrade 覆盖。
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
@@ -230,8 +230,29 @@ describe('在有数据的旧库上执行之后的迁移', () => {
         );
     });
 
-    it('第一个迁移的名字没变：1.1.0 起的实例靠它跳过建表，改了名，它们升级时会因为表已经存在而失败', () => {
-        expect(MIGRATIONS[0]!.name).toBe('20261216124143_otp_slot_signature/migration.sql');
+    it('1.1.0 的库（表都在，没有 baseline 的记录）执行 baseline：数据和结构都不变', async () => {
+        await emptyUpgradeDb();
+        await applyD1Migrations(upgradeDb, MIGRATIONS.slice(0, 1));
+        await upgradeDb.prepare(`INSERT INTO sync_meta (scope, seq) VALUES ('normal', 7)`).run();
+        const state = async () => ({
+            schema: (await upgradeDb.prepare(`SELECT type, name, sql FROM sqlite_master ORDER BY type, name`).all())
+                .results,
+            rows: await rowsOf(upgradeDb, 'sync_meta', ['scope', 'seq', 'min_valid_seq']),
+        });
+        const before = await state();
+        await upgradeDb
+            .prepare(`UPDATE d1_migrations SET name = '20261216124143_otp_slot_signature/migration.sql'`)
+            .run();
+        await applyD1Migrations(upgradeDb, MIGRATIONS.slice(0, 1));
+        expect(await state()).toEqual(before);
+    });
+
+    it('表是更早的结构时，baseline 报错，不会当成升级好了', async () => {
+        await emptyUpgradeDb();
+        await applyD1Migrations(upgradeDb, MIGRATIONS.slice(0, 1));
+        await upgradeDb.prepare(`ALTER TABLE otp DROP COLUMN recovery_slot_signature`).run();
+        await upgradeDb.prepare(`DELETE FROM d1_migrations`).run();
+        await expect(applyD1Migrations(upgradeDb, MIGRATIONS.slice(0, 1))).rejects.toThrow(/recovery_slot_signature/);
     });
 
     for (let applied = 1; applied < MIGRATIONS.length; applied++) {

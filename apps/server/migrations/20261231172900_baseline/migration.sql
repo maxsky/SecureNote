@@ -1,6 +1,6 @@
--- 1.1.0 的完整表结构：新的实例从这一个迁移开始。
--- 目录名不能改，1.1.0 起的实例靠它认出自己已经有这些表（docs/16-deployment.md 第 6.2 节）。
-CREATE TABLE `auth_throttle` (
+-- 1.1.0 的完整表结构，所有实例都从这里开始（docs/16-deployment.md 第 6.2 节）。
+-- 已经有这些表的实例（1.1.0）执行它什么都不改，所以都写 IF NOT EXISTS。
+CREATE TABLE IF NOT EXISTS `auth_throttle` (
 	`bucket` text PRIMARY KEY,
 	`fail_count` integer NOT NULL,
 	`locked_until` integer,
@@ -8,12 +8,12 @@ CREATE TABLE `auth_throttle` (
 	CONSTRAINT "auth_throttle_bucket" CHECK("bucket" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `_cas_guard` (
+CREATE TABLE IF NOT EXISTS `_cas_guard` (
 	`ok` integer NOT NULL,
 	CONSTRAINT "cas_guard" CHECK("ok" = 1)
 );
 --> statement-breakpoint
-CREATE TABLE `instance` (
+CREATE TABLE IF NOT EXISTS `instance` (
 	`id` integer PRIMARY KEY,
 	`instance_id` text NOT NULL,
 	`canonical_origin` text NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE `instance` (
 	CONSTRAINT "instance_singleton" CHECK("id" = 1)
 );
 --> statement-breakpoint
-CREATE TABLE `sessions` (
+CREATE TABLE IF NOT EXISTS `sessions` (
 	`id` text PRIMARY KEY,
 	`token_hash` text NOT NULL UNIQUE,
 	`kind` text NOT NULL,
@@ -51,7 +51,7 @@ CREATE TABLE `sessions` (
 	CONSTRAINT "sessions_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `usage_daily` (
+CREATE TABLE IF NOT EXISTS `usage_daily` (
 	`day` text PRIMARY KEY,
 	`requests` integer DEFAULT 0 NOT NULL,
 	`share_requests` integer DEFAULT 0 NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE `usage_daily` (
 	CONSTRAINT "usage_daily_day" CHECK("day" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `folders` (
+CREATE TABLE IF NOT EXISTS `folders` (
 	`id` text PRIMARY KEY,
 	`scope` text NOT NULL,
 	`parent_id` text,
@@ -80,7 +80,7 @@ CREATE TABLE `folders` (
 	CONSTRAINT "folders_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `notes` (
+CREATE TABLE IF NOT EXISTS `notes` (
 	`id` text PRIMARY KEY,
 	`scope` text NOT NULL,
 	`folder_id` text,
@@ -101,7 +101,7 @@ CREATE TABLE `notes` (
 	CONSTRAINT "notes_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `tombstones` (
+CREATE TABLE IF NOT EXISTS `tombstones` (
 	`scope` text NOT NULL,
 	`entity_type` text NOT NULL,
 	`id` text NOT NULL,
@@ -110,7 +110,7 @@ CREATE TABLE `tombstones` (
 	CONSTRAINT `tombstones_pk` PRIMARY KEY(`entity_type`, `id`)
 );
 --> statement-breakpoint
-CREATE TABLE `attachments` (
+CREATE TABLE IF NOT EXISTS `attachments` (
 	`id` text PRIMARY KEY,
 	`scope` text NOT NULL,
 	`status` text NOT NULL,
@@ -135,14 +135,14 @@ CREATE TABLE `attachments` (
 	CONSTRAINT "attachments_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `r2_garbage` (
+CREATE TABLE IF NOT EXISTS `r2_garbage` (
 	`key` text PRIMARY KEY,
 	`size` integer NOT NULL,
 	`deleted_at` integer NOT NULL,
 	CONSTRAINT "r2_garbage_key" CHECK("key" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `backups` (
+CREATE TABLE IF NOT EXISTS `backups` (
 	`id` text PRIMARY KEY,
 	`status` text NOT NULL,
 	`triggered_by` text NOT NULL,
@@ -159,7 +159,7 @@ CREATE TABLE `backups` (
 	CONSTRAINT "backups_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `passkeys` (
+CREATE TABLE IF NOT EXISTS `passkeys` (
 	`id` text PRIMARY KEY,
 	`credential_id` text NOT NULL UNIQUE,
 	`public_key` text NOT NULL,
@@ -172,7 +172,7 @@ CREATE TABLE `passkeys` (
 	CONSTRAINT "passkeys_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `vault` (
+CREATE TABLE IF NOT EXISTS `vault` (
 	`id` integer PRIMARY KEY,
 	`vk_id` text NOT NULL,
 	`kdf_salt` text NOT NULL,
@@ -184,27 +184,27 @@ CREATE TABLE `vault` (
 	CONSTRAINT "vault_singleton" CHECK("id" = 1)
 );
 --> statement-breakpoint
-CREATE TABLE `notify_marks` (
+CREATE TABLE IF NOT EXISTS `notify_marks` (
 	`key` text PRIMARY KEY,
 	`value` text NOT NULL,
 	`updated_at` integer NOT NULL,
 	CONSTRAINT "notify_marks_key" CHECK("key" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `known_devices` (
+CREATE TABLE IF NOT EXISTS `known_devices` (
 	`id` text PRIMARY KEY,
 	`created_at` integer NOT NULL,
 	`last_seen_at` integer NOT NULL,
 	CONSTRAINT "known_devices_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `note_attachments` (
+CREATE TABLE IF NOT EXISTS `note_attachments` (
 	`note_id` text NOT NULL,
 	`attachment_id` text NOT NULL,
 	CONSTRAINT `note_attachments_pk` PRIMARY KEY(`note_id`, `attachment_id`)
 );
 --> statement-breakpoint
-CREATE TABLE `note_contents` (
+CREATE TABLE IF NOT EXISTS `note_contents` (
 	`note_id` text PRIMARY KEY,
 	`doc` text,
 	`markdown` text,
@@ -212,7 +212,7 @@ CREATE TABLE `note_contents` (
 	CONSTRAINT "note_contents_note_id" CHECK("note_id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `shares` (
+CREATE TABLE IF NOT EXISTS `shares` (
 	`id` text PRIMARY KEY,
 	`note_id` text NOT NULL,
 	`token_hash` text NOT NULL,
@@ -224,7 +224,7 @@ CREATE TABLE `shares` (
 	CONSTRAINT "shares_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `uploads` (
+CREATE TABLE IF NOT EXISTS `uploads` (
 	`attachment_id` text PRIMARY KEY,
 	`r2_upload_id` text NOT NULL,
 	`part_size` integer NOT NULL,
@@ -235,7 +235,7 @@ CREATE TABLE `uploads` (
 	CONSTRAINT "uploads_attachment_id" CHECK("attachment_id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `vault_keyslots` (
+CREATE TABLE IF NOT EXISTS `vault_keyslots` (
 	`id` text PRIMARY KEY,
 	`kind` text NOT NULL,
 	`passkey_id` text,
@@ -246,7 +246,7 @@ CREATE TABLE `vault_keyslots` (
 );
 --> statement-breakpoint
 -- WITHOUT ROWID 是手工加的（Drizzle 写不出来）：主键就是表本身，插入、删除各算 1 行写入（src/db/schema.ts）
-CREATE TABLE `applied_mutations` (
+CREATE TABLE IF NOT EXISTS `applied_mutations` (
 	`mutation_id` text PRIMARY KEY,
 	`scope` text NOT NULL,
 	`entity_type` text NOT NULL,
@@ -258,7 +258,7 @@ CREATE TABLE `applied_mutations` (
 	CONSTRAINT "applied_mutations_mutation_id" CHECK("mutation_id" IS NOT NULL)
 ) WITHOUT ROWID;
 --> statement-breakpoint
-CREATE TABLE `otp` (
+CREATE TABLE IF NOT EXISTS `otp` (
 	`id` integer PRIMARY KEY,
 	`otp_id` text NOT NULL,
 	`sign_alg` text NOT NULL,
@@ -271,7 +271,7 @@ CREATE TABLE `otp` (
 	CONSTRAINT "otp_singleton" CHECK("id" = 1)
 );
 --> statement-breakpoint
-CREATE TABLE `otp_items` (
+CREATE TABLE IF NOT EXISTS `otp_items` (
 	`id` text PRIMARY KEY,
 	`version` integer NOT NULL,
 	`data` text NOT NULL,
@@ -283,7 +283,7 @@ CREATE TABLE `otp_items` (
 	CONSTRAINT "otp_items_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `otp_rekey_items` (
+CREATE TABLE IF NOT EXISTS `otp_rekey_items` (
 	`rekey_id` text NOT NULL,
 	`id` text NOT NULL,
 	`version` integer NOT NULL,
@@ -293,7 +293,7 @@ CREATE TABLE `otp_rekey_items` (
 	CONSTRAINT `otp_rekey_items_pk` PRIMARY KEY(`rekey_id`, `id`)
 );
 --> statement-breakpoint
-CREATE TABLE `otp_rekeys` (
+CREATE TABLE IF NOT EXISTS `otp_rekeys` (
 	`id` text PRIMARY KEY,
 	`session_id` text NOT NULL,
 	`created_at` integer NOT NULL,
@@ -301,7 +301,7 @@ CREATE TABLE `otp_rekeys` (
 	CONSTRAINT "otp_rekeys_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `otp_transfers` (
+CREATE TABLE IF NOT EXISTS `otp_transfers` (
 	`id` text PRIMARY KEY,
 	`session_id` text NOT NULL,
 	`content` text,
@@ -310,39 +310,42 @@ CREATE TABLE `otp_transfers` (
 	CONSTRAINT "otp_transfers_id" CHECK("id" IS NOT NULL)
 );
 --> statement-breakpoint
-CREATE TABLE `sync_meta` (
+CREATE TABLE IF NOT EXISTS `sync_meta` (
 	`scope` text PRIMARY KEY,
 	`seq` integer NOT NULL,
 	`min_valid_seq` integer DEFAULT 0 NOT NULL,
 	CONSTRAINT "sync_meta_scope" CHECK("scope" IS NOT NULL AND "scope" IN ('normal', 'vault', 'otp'))
 );
 --> statement-breakpoint
-CREATE INDEX `sessions_expires` ON `sessions` (`expires_at`);
+CREATE INDEX IF NOT EXISTS `sessions_expires` ON `sessions` (`expires_at`);
 --> statement-breakpoint
-CREATE INDEX `folders_sync` ON `folders` (`scope`,`change_seq`,`id`);
+CREATE INDEX IF NOT EXISTS `folders_sync` ON `folders` (`scope`,`change_seq`,`id`);
 --> statement-breakpoint
-CREATE INDEX `folders_parent` ON `folders` (`parent_id`);
+CREATE INDEX IF NOT EXISTS `folders_parent` ON `folders` (`parent_id`);
 --> statement-breakpoint
-CREATE INDEX `notes_sync` ON `notes` (`scope`,`change_seq`,`id`);
+CREATE INDEX IF NOT EXISTS `notes_sync` ON `notes` (`scope`,`change_seq`,`id`);
 --> statement-breakpoint
-CREATE INDEX `notes_list` ON `notes` (`scope`,`folder_id`,`deleted_at`,"pinned" DESC,"updated_at" DESC,`id`);
+CREATE INDEX IF NOT EXISTS `notes_list` ON `notes` (`scope`,`folder_id`,`deleted_at`,"pinned" DESC,"updated_at" DESC,`id`);
 --> statement-breakpoint
-CREATE INDEX `tombstones_sync` ON `tombstones` (`scope`,`change_seq`,`id`);
+CREATE INDEX IF NOT EXISTS `tombstones_sync` ON `tombstones` (`scope`,`change_seq`,`id`);
 --> statement-breakpoint
-CREATE INDEX `attachments_sync` ON `attachments` (`scope`,`change_seq`,`id`);
+CREATE INDEX IF NOT EXISTS `attachments_sync` ON `attachments` (`scope`,`change_seq`,`id`);
 --> statement-breakpoint
-CREATE INDEX `attachments_sweep` ON `attachments` (`status`,`unreferenced_at`);
+CREATE INDEX IF NOT EXISTS `attachments_sweep` ON `attachments` (`status`,`unreferenced_at`);
 --> statement-breakpoint
-CREATE INDEX `r2_garbage_due` ON `r2_garbage` (`deleted_at`);
+CREATE INDEX IF NOT EXISTS `r2_garbage_due` ON `r2_garbage` (`deleted_at`);
 --> statement-breakpoint
-CREATE INDEX `backups_started` ON `backups` (`started_at`);
+CREATE INDEX IF NOT EXISTS `backups_started` ON `backups` (`started_at`);
 --> statement-breakpoint
-CREATE INDEX `note_attachments_rev` ON `note_attachments` (`attachment_id`);
+CREATE INDEX IF NOT EXISTS `note_attachments_rev` ON `note_attachments` (`attachment_id`);
 --> statement-breakpoint
-CREATE INDEX `shares_note` ON `shares` (`note_id`);
+CREATE INDEX IF NOT EXISTS `shares_note` ON `shares` (`note_id`);
 --> statement-breakpoint
-CREATE INDEX `shares_expires` ON `shares` (`expires_at`);
+CREATE INDEX IF NOT EXISTS `shares_expires` ON `shares` (`expires_at`);
 --> statement-breakpoint
-CREATE INDEX `vault_keyslots_passkey` ON `vault_keyslots` (`passkey_id`);
+CREATE INDEX IF NOT EXISTS `vault_keyslots_passkey` ON `vault_keyslots` (`passkey_id`);
 --> statement-breakpoint
-CREATE INDEX `otp_items_sync` ON `otp_items` (`change_seq`,`id`);
+CREATE INDEX IF NOT EXISTS `otp_items_sync` ON `otp_items` (`change_seq`,`id`);
+--> statement-breakpoint
+-- 核对：1.1.0 最后加的一列要在。表是更早的结构时在这里报错，整个迁移撤回
+SELECT `recovery_slot_signature` FROM `otp` LIMIT 0;
