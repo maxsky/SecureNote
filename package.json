@@ -44,6 +44,19 @@
         "format": "prettier --write .",
         "format:check": "prettier --check ."
     },
+    "cloudflare": {
+        "bindings": {
+            "DB": {
+                "description": "Notes are stored here. Set the **location hint** to the region closest to you: it can't be changed later. / 笔记存在这里。**location hint 选离你最近的区域**，建好以后改不了。"
+            },
+            "INSTANCE_SECRET": {
+                "description": "**Replace the example text.** Generate with `openssl rand -base64 48`. Keep a copy and never change it. / **换掉示例文字**，用这条命令生成。自己存一份，以后不要换。"
+            },
+            "SETUP_TOKEN": {
+                "description": "**Replace the example text.** Generate with `openssl rand -base64 24`. You enter it once to claim the instance. / **换掉示例文字**，用这条命令生成。认领实例时要输入。"
+            }
+        }
+    },
     "devDependencies": {
         "prettier": "^3.10.3",
         "typescript": "6.0.3",

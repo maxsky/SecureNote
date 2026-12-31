@@ -160,19 +160,19 @@ const en: Translation<typeof zh> = {
             },
             deploy: {
                 title: 'Deploy',
-                body: 'Fork the repository, then in the Cloudflare dashboard go to Workers & Pages → Create → Import a repository and pick it. Leave the build command empty and set the deploy command to `yarn deploy`. Or use the command line:',
+                body: 'Follow "One-click deploy" in the help: choose a region near you and replace the example text in the two secrets. You can also connect a fork yourself, or use the command line:',
                 cli: 'yarn install\nyarn wrangler login\nyarn deploy --r2-location apac\n# no attachments: yarn deploy --no-r2',
             },
             secrets: {
                 title: 'Add the secrets',
-                body: 'Under Worker → Settings → Variables and Secrets, add `INSTANCE_SECRET` (at least 32 random characters) and `SETUP_TOKEN` (at least 24).',
+                body: 'Already entered if you used one-click deploy. Otherwise, under Worker → Settings → Variables and Secrets, add `INSTANCE_SECRET` (at least 32 random characters) and `SETUP_TOKEN` (at least 24).',
             },
             claim: {
                 title: 'Claim it',
                 body: 'Open your instance, claim it with `SETUP_TOKEN` and set your master password, then delete that secret.',
             },
         },
-        guide: 'Step-by-step guide (Chinese)',
+        guide: 'Step-by-step guide',
         readme: 'Deploying, in the README',
     },
     download: {

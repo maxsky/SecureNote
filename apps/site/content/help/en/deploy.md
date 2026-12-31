@@ -7,7 +7,7 @@ description: Deploy your own SecureNote to your Cloudflare account, then claim i
 ## What you need
 
 - **A Cloudflare account with two-factor authentication on.** Anyone who can sign in to that account can reset your master password and read regular notes straight from the database. The vault and the authenticator are stored there only as ciphertext.
-- **A way to deploy**: a GitHub account (recommended), or a computer with Node 24 or later.
+- **A way to deploy**: a GitHub or GitLab account, or a computer with Node 24 or later.
 - **R2, optional.** Enable it in the Cloudflare dashboard if you want images, videos and files in your notes, or scheduled backups. It requires a payment method; the first 10 GB are free. You can also do this later, see [Enable attachments](attachments.md).
 - **Your own domain, optional.** It must be on the same Cloudflare account, see [Custom domain](custom-domain.md).
 
@@ -36,17 +36,47 @@ The database and the bucket stay in one region, and every time you open or save 
 | `enam` | Eastern North America |
 
 - **Bucket**: required if you want attachments. The bucket name includes the region, such as `securenote-files-apac`.
-- **Database**: optional. If you leave it out, Cloudflare places the database near where the deploy runs. When you deploy from GitHub, that is wherever the build machine is, which may be far from you.
+- **Database**: optional. If you leave it out, Cloudflare places the database near where the deploy runs, which may be far from you.
 
 > The region only applies when something is created. To change it later, you have to [create a new one and move your data](#change-the-region-of-an-instance-in-use).
 
 ## Step 2: Deploy
 
-Pick one of the two ways.
+Pick one of three ways:
 
-### Option 1: Connect a GitHub repository (recommended)
+| Way | Best for |
+|---|---|
+| [One-click deploy](#one-click-deploy) | Your first instance; the fastest |
+| [Connect a fork](#connect-a-fork) | Long-term use; the easiest to upgrade |
+| [Use the command line](#use-the-command-line) | No GitHub or GitLab account, or you prefer the command line |
 
-New versions deploy automatically once you sync them, so upgrading takes the least work.
+### One-click deploy
+
+1. Generate two random values and save them in your password manager:
+
+   ```bash
+   openssl rand -base64 48   # INSTANCE_SECRET
+   openssl rand -base64 24   # SETUP_TOKEN
+   ```
+
+2. Sign in to Cloudflare and open the [one-click deploy page](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote).
+3. Choose a Git account. Cloudflare creates a new repository in it; we suggest checking **Create private Git repository**.
+4. Change these and leave the rest:
+
+   | Setting | Change it to |
+   |---|---|
+   | Database location hint | The region from step 1. **Do not leave it on Automatic** |
+   | `INSTANCE_SECRET`, `SETUP_TOKEN` | Remove the example text and enter the values you generated |
+   | Enable Preview builds | Off. Previews would share the database with your real instance |
+
+5. For attachments, open **Advanced settings**, enter `SECURENOTE_R2_LOCATION` as the variable name and the region as its value, such as `apac`. R2 must already be enabled on the account. Without attachments, leave both empty; you can [turn them on later](attachments.md).
+6. Select **Deploy** and wait a few minutes. The secrets are already in place, so go straight to [step 4](#step-4-claim-the-instance).
+
+> Before your first upgrade, you add one file to the new repository. See [Upgrade](upgrade.md).
+
+### Connect a fork
+
+New versions deploy automatically once you sync them.
 
 1. Fork [the SecureNote repository](https://github.com/maxsky/SecureNote) to your GitHub account.
 2. In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages**, select **Create application**, choose **GitHub**, and select your fork.
@@ -72,7 +102,7 @@ New versions deploy automatically once you sync them, so upgrading takes the lea
 
 Without `SECURENOTE_R2_LOCATION`, the instance has no attachments. Everything else works.
 
-### Option 2: Use the command line
+### Use the command line
 
 You need Node 24 or later.
 
@@ -92,6 +122,8 @@ yarn deploy --r2-location apac         # use the region you chose
 - Every deploy needs `--r2-location`. To avoid typing it, set the environment variable `SECURENOTE_R2_LOCATION` to the region.
 
 ## Step 3: Add two secrets
+
+If you used one-click deploy, you already entered them. Skip this step.
 
 | Name | Requirement | Command to generate it |
 |---|---|---|
@@ -156,7 +188,11 @@ Be careful about renaming things after you have deployed. A new `name` creates a
 
 ### The claim page says a secret is missing
 
-The message is "The INSTANCE_SECRET or SETUP_TOKEN secret is missing or too short." Check that you added both, that they are long enough, and that they are not among the build variables: they belong under the Worker's own Variables and Secrets. Until both are right, nobody can claim the instance.
+The message is "The INSTANCE_SECRET or SETUP_TOKEN secret is missing or too short." Check that you added both, that they are long enough, that neither still holds the example text from the one-click page (it starts with `replace-with`), and that they are not among the build variables: they belong under the Worker's own Variables and Secrets. Until both are right, nobody can claim the instance.
+
+### The one-click page says "Failed to get repository contents"
+
+Cloudflare could not read the repository on GitHub. Most likely your network has used up its anonymous GitHub requests. Try again in an hour, or from another network.
 
 ### The deploy stopped
 

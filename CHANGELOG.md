@@ -4,7 +4,7 @@
 
 ## 未发布
 
-- 修复：用「Deploy to Cloudflare」按钮部署时，改了项目名就装不上依赖。
+- 可以用「Deploy to Cloudflare」按钮一键部署，数据库和附件的区域都能在那一页选好，见[帮助](https://securenote.maxsky.cc/zh/help/deploy/)。
 - 开源许可里 `@` 开头的包排在最前，别的按 ASCII 排，网页、App 和官网一样。
 
 ## 1.1.0 · 2026-12-29

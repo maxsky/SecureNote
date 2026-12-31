@@ -91,9 +91,24 @@ yarn dev
 - 一个开启了两步验证的 Cloudflare 账号，免费计划就够。
 - 要放图片、视频、文件（附件）的话，账号要开通 R2：需要绑定支付方式，10 GB 以内不扣费。不开通也能用，只是没有附件。
 
-### 两种部署方式
+### 部署方式
 
-**连接 GitHub 仓库（推荐）**：fork 这个仓库，在 Cloudflare 控制台「Workers 和 Pages → 创建 → 导入仓库」选它。**构建命令留空，部署命令填 `yarn deploy`**，在高级设置里加下面的构建变量。之后推送代码就会自动部署。
+**一键部署**：需要一个 GitHub 或 GitLab 账号。
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote)
+
+点按钮之后、点「Deploy」之前，这几项要自己改：
+
+| 项目 | 改成 |
+|---|---|
+| Database location hint | 离你最近的区域。默认的 Automatic 不一定离你近，建好之后改不了 |
+| `INSTANCE_SECRET`、`SETUP_TOKEN` | 里面填着示例文字，换成自己生成的随机值，见下表 |
+| Enable Preview builds | 关掉：预览会和正式的实例共用数据库 |
+| Advanced settings 的变量，要附件时填 | 名字 `SECURENOTE_R2_LOCATION`，值是区域，如 `apac`。账号要先开通 R2 |
+
+以后升级，第一次要在仓库里加一个文件，见[升级和回滚](https://securenote.maxsky.cc/zh/help/upgrade/)。
+
+**连接 fork 的仓库（升级最省事）**：fork 这个仓库，在 Cloudflare 控制台「Workers 和 Pages → 创建 → 导入仓库」选它。**构建命令留空，部署命令填 `yarn deploy`**，在高级设置里加下面的构建变量。之后推送代码就会自动部署。
 
 **命令行**：
 
@@ -103,7 +118,7 @@ yarn wrangler login
 yarn deploy --r2-location apac      # 不要附件就换成 yarn deploy --no-r2
 ```
 
-两种方式都是：数据库在第一次部署时创建，迁移自动执行。部署之后添加机密，再打开实例地址，用 `SETUP_TOKEN` 认领并设置主密码。
+数据库在第一次部署时创建，迁移自动执行。部署之后添加机密（一键部署时已经填好），再打开实例地址，用 `SETUP_TOKEN` 认领并设置主密码。
 
 ### 要设的东西
 
@@ -142,8 +157,6 @@ yarn deploy --r2-location apac      # 不要附件就换成 yarn deploy --no-r2
 ### 升级
 
 用仓库自带的 GitHub Actions 工作流「Sync upstream release」，它只合并上游打了标签的发布版本，见[升级和回滚](https://securenote.maxsky.cc/zh/help/upgrade/)。每个版本改了什么见 [CHANGELOG.md](CHANGELOG.md)。
-
-「Deploy to Cloudflare」一键部署按钮验证通过后会加到这里。
 
 ## 许可
 

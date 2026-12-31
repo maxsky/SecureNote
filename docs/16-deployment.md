@@ -13,32 +13,33 @@
 
 ## 2. 一键部署
 
-按钮还没有提供，要先实际走通一次（[18](18-roadmap.md) 第 5 节），下面是按设计应有的流程。现在的部署方式是连接仓库（同一节末尾）和命令行，见 [部署和认领](https://securenote.maxsky.cc/zh/help/deploy/)。
+三种部署方式：按钮、连接 fork 的仓库（同一节末尾）、命令行，分步说明见 [部署和认领](https://securenote.maxsky.cc/zh/help/deploy/)。
 
-仓库首页提供「Deploy to Cloudflare」按钮。点击后：
+README 和官网的帮助里有「Deploy to Cloudflare」按钮（地址只能是公开的仓库，取默认分支 `master` 当时的提交）。点击后：
 
-1. Cloudflare 在你的 GitHub 账号下创建一份仓库。
-2. 根据 `wrangler.jsonc` 自动创建 D1 数据库并完成绑定。配置文件里特意不写 R2：按钮照着配置文件建资源，账号没开通 R2 时这一步可能直接失败，而按钮没有地方让人选「开通了没有」。所以不要求账号开通 R2，也不要求绑定支付方式。
-3. 提示填写两个机密：
+1. 选 Git 账号（GitHub 或 GitLab，必选），Cloudflare 在里面新建一份仓库，可以选建成私有的。
+2. 根据 `wrangler.jsonc` 自动创建 D1 数据库并完成绑定。**区域在这一页的 Database location hint 里选**，默认是 Automatic。数据库在部署脚本运行之前就建好了，`SECURENOTE_D1_LOCATION` 对它不起作用。配置文件里特意不写 R2：按钮照着配置文件建资源，账号没开通 R2 时可能直接失败。
+3. 填写两个机密。输入框里预先填着 `.dev.vars.example` 的占位文字，不换掉的话服务端当作没有配置，实例认领不了（[07](07-auth.md) 第 1 节）：
 
    | 机密 | 填什么 |
    |---|---|
-   | `INSTANCE_SECRET` | 至少 32 个字符的随机值。页面上给出生成命令。部署之后不能更换（第 9 节） |
+   | `INSTANCE_SECRET` | 至少 32 个字符的随机值。部署之后不能更换（第 9 节） |
    | `SETUP_TOKEN` | 至少 24 个字符的随机值。**记下来，认领时要用** |
 
-4. 构建并部署。**部署命令要是 `yarn deploy`，构建命令留空**：`deploy` 脚本依次执行构建前端 → 执行数据库迁移 → 部署 Worker。首次部署时数据库还不存在，脚本会自动改成「先部署（顺带创建数据库），再迁移」；指定了数据库的区域时是先在那个区域建库、迁移，再部署。见 2.1 节末尾的说明。
+4. 关掉 Enable Preview builds（默认开着）：预览会和正式的实例共用数据库。
+5. 要附件的，在 Advanced settings 里加构建变量 `SECURENOTE_R2_LOCATION`，值是区域；不加就不带附件，以后再开（第 2.2 节）。
+6. 构建并部署。构建命令是空的、部署命令自动填成 `yarn run deploy`，都不用改：`deploy` 脚本依次执行构建前端 → 执行数据库迁移 → 部署 Worker。首次部署时数据库还不存在，脚本会自动改成「先部署（顺带创建数据库），再迁移」；指定了数据库的区域时是先在那个区域建库、迁移，再部署。见 2.1 节末尾的说明。
 
-部署完成后打开实例地址，进入认领页面。此时得到的是一个不带附件功能的实例：在 Workers Builds 里部署时，默认按账号没开通 R2 处理（第 2.2 节）。
+部署完成后打开实例地址，进入认领页面。数据库和两个机密在设置页上的说明写在根目录 `package.json` 的 `cloudflare.bindings` 里。
 
 **在控制台里「创建应用 → 导入仓库」也是一样**：构建命令留空，部署命令填 `yarn deploy`。
 
 - 按钮建出来的仓库（2026-12-31 实测）：分支是 `main`，只有一个提交，和上游没有共同的历史；`.github` 目录不带过去，所以没有「同步上游版本」；`package.json` 和 `wrangler.jsonc` 的 `name` 改成用户填的项目名，`wrangler.jsonc` 里写进数据库的 id。锁文件里的名字因此对不上，`.yarnrc.yml` 关掉了默认的严格检查（`enableImmutableInstalls: false`），我们的 CI 明确写 `--immutable`。
+- 设置页读仓库时用的是浏览器所在网络的 GitHub 匿名访问次数（每小时 60 次），用完了会报 Failed to get repository contents，过一小时或换个网络就好（按现象推断的，官方没有写）。
 - 根目录的 `package.json` 特意没有叫 `build` 的脚本（构建前端是 `yarn build:web`）：控制台会把 `build` 脚本自动填成构建命令，有它的话每个人都得手动改一遍。
 - 部署命令不要用默认的 `npx wrangler deploy`：它不执行数据库迁移，第一次部署后数据库是空的。
 - `yarn deploy` 也不要填进构建命令：没有关掉「非生产分支的构建」时，构建命令在别的分支上也会执行，等于从那些分支部署到正式环境。
 - 填错了也不会丢 R2：在 Workers Builds 里决定带 R2 时，部署脚本直接改写克隆下来的 `wrangler.jsonc`，之后再跑一遍 `npx wrangler deploy` 也还带着它。
-
-截至 2026-11-28，控制台在没有 `build` 脚本时会不会自动把部署命令填成 `yarn deploy`，还没有实测。
 
 ### 2.1 配置文件示意
 

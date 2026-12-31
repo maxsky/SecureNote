@@ -93,9 +93,24 @@ Step-by-step guides are in [Help](https://securenote.maxsky.cc/help/) on the web
 - A Cloudflare account with two-factor authentication turned on. The free plan is enough.
 - For attachments (images, videos, files), R2 must be enabled on the account. That requires a payment method, but the first 10 GB are free. Without R2 everything else still works.
 
-### Two ways to deploy
+### Ways to deploy
 
-**Connect a GitHub repository (recommended)**: fork this repository, then in the Cloudflare dashboard go to Workers & Pages → Create → Import a repository and pick it. **Leave the build command empty and set the deploy command to `yarn deploy`**, and add the build variables below under the advanced settings. After that, every push deploys automatically.
+**One click**: you need a GitHub or GitLab account.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote)
+
+After opening the button, change these before you select "Deploy":
+
+| Setting | Change it to |
+|---|---|
+| Database location hint | The region closest to you. The default, Automatic, may be far away, and the region can't be changed later |
+| `INSTANCE_SECRET`, `SETUP_TOKEN` | They are filled with example text. Replace both with random values, see the table below |
+| Enable Preview builds | Off: previews would share the database with your real instance |
+| The variable under Advanced settings, for attachments | Name `SECURENOTE_R2_LOCATION`, value a region such as `apac`. R2 must be enabled on the account first |
+
+Before your first upgrade you add one file to the repository, see [Upgrades and rollback](https://securenote.maxsky.cc/help/upgrade/).
+
+**Connect a fork (easiest to upgrade)**: fork this repository, then in the Cloudflare dashboard go to Workers & Pages → Create → Import a repository and pick it. **Leave the build command empty and set the deploy command to `yarn deploy`**, and add the build variables below under the advanced settings. After that, every push deploys automatically.
 
 **Command line**:
 
@@ -105,7 +120,7 @@ yarn wrangler login
 yarn deploy --r2-location apac      # without attachments: yarn deploy --no-r2
 ```
 
-Either way, the database is created on the first deploy and migrations run automatically. After deploying, add the secrets, then open the instance and claim it with `SETUP_TOKEN` to set your master password.
+The database is created on the first deploy and migrations run automatically. After deploying, add the secrets (with the button you have already entered them), then open the instance and claim it with `SETUP_TOKEN` to set your master password.
 
 ### What to configure
 
@@ -144,8 +159,6 @@ Secrets can't go in the deploy config; a deploy that contains them is refused.
 ### Upgrading
 
 Use the bundled GitHub Actions workflow "Sync upstream release". It only merges tagged upstream releases; see [Upgrades and rollback](https://securenote.maxsky.cc/help/upgrade/). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
-
-A "Deploy to Cloudflare" button will be added here once it has been tested.
 
 ## License
 

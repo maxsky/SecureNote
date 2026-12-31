@@ -7,7 +7,7 @@ description: 在自己的 Cloudflare 账号里部署一份 SecureNote，再用�
 ## 要准备什么
 
 - **Cloudflare 账号，开启两步验证。** 能登录这个账号的人可以重置主密码、直接读数据库里的普通笔记。私密笔记本和验证码器在那里只有密文。
-- **一种部署方式**：一个 GitHub 账号（推荐），或者一台装了 Node 24 以上的电脑。
+- **一种部署方式**：一个 GitHub 或 GitLab 账号，或者一台装了 Node 24 以上的电脑。
 - **R2，可选。** 要在笔记里放图片、视频、文件，或者定期备份，就在 Cloudflare 控制台开通它。开通要绑定支付方式，10 GB 以内不扣费。以后再开也行，见[启用附件](attachments.md)。
 - **自己的域名，可选。** 要托管在同一个 Cloudflare 账号下，见[自定义域名](custom-domain.md)。
 
@@ -36,17 +36,47 @@ Cloudflare 免费计划就够用。
 | `enam` | 北美东部 |
 
 - **存储桶**：要附件就必须指定。它的名字带着区域，例如 `securenote-files-apac`。
-- **数据库**：可以不指定。这时 Cloudflare 把它放在发起部署的地方附近，用 GitHub 部署时那是构建机所在的地方，不一定离你近。
+- **数据库**：可以不指定。这时 Cloudflare 把它放在发起部署的地方附近，不一定离你近。
 
 > 区域只在创建时起作用，之后改不了，只能[重建再搬数据](#已经在用了想换区域)。
 
 ## 第二步：部署
 
-两种方式选一种。
+三种方式选一种：
 
-### 方式一：连接 GitHub 仓库（推荐）
+| 方式 | 适合 |
+|---|---|
+| [一键部署](#一键部署) | 第一次用，最快 |
+| [连接 fork 的仓库](#连接-fork-的仓库) | 长期用，升级最省事 |
+| [在电脑上用命令行](#在电脑上用命令行) | 没有 GitHub、GitLab 账号，或者习惯用命令行 |
 
-以后同步新版本时会自动部署，升级最省事。
+### 一键部署
+
+1. 先生成两个随机值，存进密码管理器：
+
+   ```bash
+   openssl rand -base64 48   # INSTANCE_SECRET
+   openssl rand -base64 24   # SETUP_TOKEN
+   ```
+
+2. 登录 Cloudflare，打开[一键部署页面](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote)。
+3. 选好 Git 账号。Cloudflare 会在里面新建一个仓库，建议勾上 **Create private Git repository**。
+4. 改这几项，其余不动：
+
+   | 项目 | 改成 |
+   |---|---|
+   | Database location hint | 第一步选的区域。**不要留在 Automatic** |
+   | `INSTANCE_SECRET`、`SETUP_TOKEN` | 清掉里面的示例文字，填刚才生成的值 |
+   | Enable Preview builds | 关掉。预览会和正式的实例共用数据库 |
+
+5. 要附件的，展开 **Advanced settings**，变量名填 `SECURENOTE_R2_LOCATION`，值填区域，例如 `apac`。账号要先开通 R2；不要附件就留空，以后也能[再开](attachments.md)。
+6. 点 **Deploy**，等几分钟。机密已经填好了，直接到[第四步](#第四步认领)。
+
+> 以后要升级，第一次得在新仓库里加一个文件，见[升级](upgrade.md)。
+
+### 连接 fork 的仓库
+
+以后同步新版本时会自动部署。
 
 1. 把 [SecureNote 的仓库](https://github.com/maxsky/SecureNote) fork 到你的 GitHub 账号下。
 2. 在 [Cloudflare 控制台](https://dash.cloudflare.com/)打开 **Workers 和 Pages**（Workers & Pages），点「创建」，选「导入仓库」，再选刚才 fork 的仓库。
@@ -72,7 +102,7 @@ Cloudflare 免费计划就够用。
 
 没加 `SECURENOTE_R2_LOCATION` 的，部署出来不带附件，不影响别的功能。
 
-### 方式二：在电脑上用命令行
+### 在电脑上用命令行
 
 需要 Node 24 以上。
 
@@ -92,6 +122,8 @@ yarn deploy --r2-location apac         # 区域换成你选的
 - 每次部署都要带 `--r2-location`。嫌麻烦可以把环境变量 `SECURENOTE_R2_LOCATION` 设成这个区域。
 
 ## 第三步：添加两个机密
+
+一键部署的已经填过，跳过这一步。
 
 | 名字 | 要求 | 生成的命令 |
 |---|---|---|
@@ -156,7 +188,11 @@ yarn deploy --r2-location apac         # 区域换成你选的
 
 ### 认领时提示机密未配置
 
-提示是「机密 INSTANCE_SECRET 或 SETUP_TOKEN 未配置或太短」。检查两个机密是不是都加了、长度够不够、有没有加到「构建」的变量里去：它们要加在 Worker 的「运行时变量和密钥」里。没加好之前谁也认领不了。
+提示是「机密 INSTANCE_SECRET 或 SETUP_TOKEN 未配置或太短」。检查两个机密是不是都加了、长度够不够、是不是还留着一键部署页面上的示例文字（`replace-with` 开头）、有没有加到「构建」的变量里去：它们要加在 Worker 的「运行时变量和密钥」里。没加好之前谁也认领不了。
+
+### 一键部署页面提示 Failed to get repository contents
+
+Cloudflare 暂时读不到 GitHub 上的仓库，多半是你这个网络匿名访问 GitHub 的次数用完了。过一小时再打开，或者换个网络。
 
 ### 部署中止了
 

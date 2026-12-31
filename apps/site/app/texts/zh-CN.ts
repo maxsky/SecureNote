@@ -160,12 +160,12 @@ export default {
             },
             deploy: {
                 title: '部署',
-                body: 'fork 仓库，在 Cloudflare 控制台「Workers 和 Pages → 创建 → 导入仓库」选它，构建命令留空，部署命令填 `yarn deploy`。或者用命令行：',
+                body: '照帮助里的「一键部署」做：选好离你近的区域，换掉两个机密的示例文字。也可以 fork 仓库自己连，或者用命令行：',
                 cli: 'yarn install\nyarn wrangler login\nyarn deploy --r2-location apac\n# 不要附件：yarn deploy --no-r2',
             },
             secrets: {
                 title: '添加机密',
-                body: '在 Worker 的「设置 → 变量和机密」里添加 `INSTANCE_SECRET`（至少 32 个随机字符）和 `SETUP_TOKEN`（至少 24 个字符）。',
+                body: '一键部署时已经填好。别的方式在 Worker 的「设置 → 变量和机密」里添加 `INSTANCE_SECRET`（至少 32 个随机字符）和 `SETUP_TOKEN`（至少 24 个字符）。',
             },
             claim: {
                 title: '认领',
