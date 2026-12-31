@@ -64,6 +64,7 @@
     },
     "resolutions": {
         "@mapbox/node-pre-gyp/tar": "8.1.12",
-        "mermaid/katex": "0.19.4"
+        "mermaid/katex": "0.19.4",
+        "miniflare/ws": "8.23.4"
     }
 }

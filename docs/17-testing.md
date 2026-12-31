@@ -388,6 +388,7 @@ M11 结束时（2026-12-05）的快照：App 的部件测试和单元测试 179 
 | 覆盖 | 为什么 | 什么时候删 |
 |---|---|---|
 | `@mapbox/node-pre-gyp/tar` 换成 8.1.12（和 `node-gyp` 用的是同一个版本，树里只有一份 tar） | GHSA-25mm-r35j-6hgm：同步解包遇到出错的条目后一直不结束，7.5.22 起到 8.0 之前都有，只有 tar 8 修了。node-pre-gyp 经 Nuxt 构建用的 `@vercel/nft` 进来，最新版（2.0.3）还要求 tar 7。tar 8 是新的接口，但这里用到 tar 的代码不会运行（nft 只用 node-pre-gyp 找二进制文件的位置），用的也是异步解包，本来就碰不到这个漏洞 | `@mapbox/node-pre-gyp` 改用 tar 8 |
+| `miniflare/ws` 换成 8.23.4 | GHSA-25qv-j4h4-x525 等四条：构造的 WebSocket 数据能让进程卡住、崩溃或耗尽内存，8.23.4 修完。wrangler 4.177.0 带的 miniflare 钉着 8.23.1，只在本机开发、测试的模拟环境里用，不进部署的 Worker | wrangler 带的 miniflare 改用 8.23.4 以上 |
 | `mermaid/katex` 换成 0.19.4（和编辑器包用的同一个版本） | Mermaid 12.4 依赖 `^0.18.0`，构建里原来有两份 KaTeX：编辑器的 0.19.4，和 Mermaid 只在图表文字里写了 `$$公式$$` 时才动态加载的 0.18.11（约 250 KB，压缩后约 75 KB）。2026-12-03 定的：去掉 Mermaid 那份。Mermaid 只调用 `renderToString`（MathML 输出，不设 `strict`）；0.19.0 唯一的破坏性改动是 strict 模式下缺字的提示方式，碰不到。而且它画出来的公式在 `foreignObject` 里，清理 SVG 时本来就去掉了（[13](13-editor-spec.md) 第 4.5 节），换版本不影响显示。编辑器包 `viewer.spec.ts` 的「图表的文字里写公式」确认图照常画出来 | Mermaid 改成依赖 `^0.19`，或者编辑器包的 KaTeX 升到 Mermaid 依赖的范围之外又回到范围之内（两边一致了） |
 
 **CI 上偶发卡住的端到端**
