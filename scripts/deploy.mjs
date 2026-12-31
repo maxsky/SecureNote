@@ -27,6 +27,7 @@ import { BUILD_ENV, currentBuild, defineArgs } from './build-id.mjs';
 import { CONFIG_ENV, loadDeployConfig, takeConfigArg } from './deploy-config.mjs';
 import {
     bucketBinding,
+    bucketRegionArgs,
     chooseBucket,
     D1_LOCATION_ENV,
     databaseBinding,
@@ -299,8 +300,10 @@ if (useR2 === true) {
                 : 'or enable R2 and run yarn deploy --r2-location <region>.'),
     );
 }
+/** 存储桶所在的区域，ensureBucket 核对过之后才有。不带 R2、读不到时是 null */
+let bucketRegion = null;
 // 配置可能在首次部署时再变一次（写进新建的数据库 id），所以命令现拼
-const deploy = () => must(wrangler('deploy', [...extraArgs, ...defineArgs(build)]));
+const deploy = () => must(wrangler('deploy', [...extraArgs, ...defineArgs(build), ...bucketRegionArgs(bucketRegion)]));
 const migrateCommand = () => wrangler('d1 migrations apply DB --remote');
 const BOOKMARK = wrangler('d1 time-travel info DB');
 
@@ -383,7 +386,8 @@ function readBucket(bucket, j) {
 
 /**
  * 这次带 R2：存储桶不存在就在指定的区域建好，没指定区域就中止；已经存在的打印它所在的区域。
- * R2 的规矩：同名的存储桶删掉重建，用的是最初那个桶的区域，提示不起作用。所以建好之后核对一遍
+ * R2 的规矩：同名的存储桶删掉重建，用的是最初那个桶的区域，提示不起作用。所以建好之后核对一遍，
+ * 核对到的区域记在 bucketRegion 里，部署时交给 Worker
  */
 function ensureBucket() {
     const bucket = bucketBinding(finalConfig);
@@ -401,6 +405,7 @@ function ensureBucket() {
         must(wrangler(`r2 bucket create ${bucket.bucket_name} --location ${r2Location}${j} --update-config=false`, []));
     }
     const { region } = before.exists ? before : readBucket(bucket, j);
+    bucketRegion = region;
     if (!region) return;
     if (!r2Location || region.toLowerCase() === r2Location) {
         console.log(`\nBucket ${bucket.bucket_name} is in ${region}.`);

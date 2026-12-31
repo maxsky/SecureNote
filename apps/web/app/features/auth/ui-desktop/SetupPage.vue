@@ -1,9 +1,22 @@
 <!-- 桌面的认领页。 -->
 <script setup lang="ts">
+import IconLine from '../../shell/ui-desktop/IconLine.vue';
 import { useSetupPage } from '../core/useSetupPage';
 
-const { text, form, fieldErrors, errorMessage, submitting, stageText, submit, languages, language, changeLanguage } =
-    useSetupPage();
+const {
+    text,
+    regionsText,
+    regions,
+    form,
+    fieldErrors,
+    errorMessage,
+    submitting,
+    stageText,
+    submit,
+    languages,
+    language,
+    changeLanguage,
+} = useSetupPage();
 </script>
 
 <template>
@@ -75,6 +88,25 @@ const { text, form, fieldErrors, errorMessage, submitting, stageText, submit, la
                             />
                         </n-form-item>
                         <n-text depth="3">{{ text.passwordHint }}</n-text>
+                        <!-- 存储区域：建好以后改不了，认领之前让人看一眼 -->
+                        <n-card v-if="regions" embedded size="small" :bordered="false" data-testid="setup-regions">
+                            <n-flex vertical size="small">
+                                <n-flex justify="space-between">
+                                    <IconLine icon="lucide:database">{{ regionsText.database }}</IconLine>
+                                    <n-text data-testid="region-database">{{ regions.database }}</n-text>
+                                </n-flex>
+                                <n-flex justify="space-between">
+                                    <IconLine icon="lucide:paperclip">{{ regionsText.attachments }}</IconLine>
+                                    <n-text data-testid="region-attachments">{{ regions.attachments }}</n-text>
+                                </n-flex>
+                                <n-text depth="3" style="font-size: 12px">
+                                    {{ regionsText.hint }}
+                                    <n-a :href="regions.helpUrl" target="_blank" rel="noopener noreferrer">{{
+                                        regionsText.help
+                                    }}</n-a>
+                                </n-text>
+                            </n-flex>
+                        </n-card>
                         <n-button type="primary" block attr-type="submit" :loading="submitting" data-testid="submit">
                             {{ stageText ?? text.submit }}
                         </n-button>

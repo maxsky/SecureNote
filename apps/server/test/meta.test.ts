@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { env } from 'cloudflare:workers';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import type { ErrorBody } from '../src/errors';
 import type { InstanceMeta } from '../src/services/meta.service';
 import { EDITOR_SCHEMA_VERSION, SERVER_VERSION } from '../src/version';
-import { request } from './helpers';
+import { createClaimedApp, request, withFiles } from './helpers';
 
 describe('GET /api/v1/meta', () => {
     it('未认领的实例：claimed 为 false，实例 id 和规范源为 null', async () => {
@@ -69,6 +70,70 @@ describe('GET /api/v1/meta', () => {
         const res = await request('/api/v1/meta');
         expect(res.headers.get('X-App-Version')).toBe(SERVER_VERSION);
         expect(res.headers.get('Cache-Control')).toBe('no-store');
+    });
+});
+
+/** 本地模拟的 D1，查询结果里像线上那样带着答复的区域 */
+function databaseIn(region: string, primary = true): D1Database {
+    const served = <T extends D1Response>(result: T): T => ({
+        ...result,
+        meta: { ...result.meta, served_by_region: region, served_by_primary: primary },
+    });
+    const statement = (inner: D1PreparedStatement): D1PreparedStatement =>
+        new Proxy(inner, {
+            get(target, key) {
+                if (key === 'bind') return (...values: unknown[]) => statement(target.bind(...values));
+                if (key === 'all') return async () => served(await target.all());
+                const value: unknown = Reflect.get(target, key, target);
+                return typeof value === 'function' ? value.bind(target) : value;
+            },
+        });
+    return new Proxy((env as unknown as Env).DB, {
+        get(target, key) {
+            if (key === 'prepare') return (sql: string) => statement(target.prepare(sql));
+            const value: unknown = Reflect.get(target, key, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+        },
+    });
+}
+
+describe('meta 的 storage_regions', () => {
+    const BUCKET_REGION = '__BUCKET_REGION__';
+    const regions = async (bindings: Partial<Env> = {}) =>
+        ((await (await request('/api/v1/meta', undefined, bindings)).json()) as InstanceMeta).storage_regions;
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('还没认领：给出数据库和附件各在哪个区域', async () => {
+        vi.stubGlobal(BUCKET_REGION, 'WEUR');
+        expect(await regions({ DB: databaseIn('apac'), ...withFiles() })).toEqual({
+            database: 'APAC',
+            attachments: 'WEUR',
+        });
+    });
+
+    it('取不到时是 null：查询结果里没有区域，部署时没有注入存储桶的区域', async () => {
+        expect(await regions(withFiles())).toEqual({ database: null, attachments: null });
+    });
+
+    it('只读副本答复的不算数据库的区域', async () => {
+        expect((await regions({ DB: databaseIn('WEUR', false) }))?.database).toBeNull();
+    });
+
+    it('没有启用附件时 attachments 是 null，哪怕注入了区域', async () => {
+        vi.stubGlobal(BUCKET_REGION, 'APAC');
+        expect((await regions())?.attachments).toBeNull();
+    });
+
+    it('认领之后不再返回，登录与否都一样', async () => {
+        vi.stubGlobal(BUCKET_REGION, 'APAC');
+        const bindings = { DB: databaseIn('APAC'), ...withFiles() };
+        const { request: send, cookie } = await createClaimedApp(bindings);
+        for (const headers of [{}, { cookie }] as Record<string, string>[]) {
+            const body = (await (await send('/api/v1/meta', { headers })).json()) as InstanceMeta;
+            expect(body.claimed).toBe(true);
+            expect(body).not.toHaveProperty('storage_regions');
+        }
     });
 });
 

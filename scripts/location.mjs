@@ -115,6 +115,14 @@ export function withDatabaseId(config, id) {
     };
 }
 
+/**
+ * 交给 wrangler deploy 的参数：把存储桶所在的区域注入 Worker 的代码（apps/server/src/bucket-region.ts 的
+ * __BUCKET_REGION__），认领页上显示。Worker 自己问不到存储桶在哪里。命令经过 shell，值不像区域代码的不带
+ * @param {string | null} region
+ */
+export const bucketRegionArgs = (region) =>
+    typeof region === 'string' && /^[A-Z]{2,10}$/.test(region) ? [`--define __BUCKET_REGION__:'"${region}"'`] : [];
+
 /** `wrangler d1 info --json` 的输出里数据库所在的区域（大写，例如 APAC），取不到时是 null */
 export function regionOf(info) {
     const region = info?.running_in_region ?? info?.created_in_region ?? info?.primary_location_hint;

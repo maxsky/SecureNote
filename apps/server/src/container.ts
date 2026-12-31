@@ -227,7 +227,7 @@ export function createServices(
     return {
         clock,
         db,
-        meta: new MetaService(env, instances, instance, storage),
+        meta: new MetaService(env, db, instances, instance, storage),
         auth,
         vault,
         otp: new OtpService(

@@ -3,6 +3,7 @@
 import 'capability.dart';
 import 'instance_state.dart';
 import 'meta_client_hints.dart';
+import 'meta_storage_regions.dart';
 
 class Meta {
   const Meta({
@@ -17,6 +18,7 @@ class Meta {
     required this.state,
     required this.turnstileSiteKey,
     required this.clientHints,
+    this.storageRegions,
     this.additionalProperties = const {},
   });
 
@@ -42,6 +44,9 @@ class Meta {
       state: InstanceState.fromJson(json["state"]),
       turnstileSiteKey: json["turnstile_site_key"] as String?,
       clientHints: MetaClientHints.fromJson(json["client_hints"] as Map<String, Object?>),
+      storageRegions: json.containsKey("storage_regions")
+          ? MetaStorageRegions.fromJson(json["storage_regions"] as Map<String, Object?>)
+          : null,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -71,6 +76,8 @@ class Meta {
 
   final MetaClientHints clientHints;
 
+  final MetaStorageRegions? storageRegions;
+
   static const _knownKeys = <String>{
     "claimed",
     "title",
@@ -83,6 +90,7 @@ class Meta {
     "state",
     "turnstile_site_key",
     "client_hints",
+    "storage_regions",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -101,5 +109,6 @@ class Meta {
     "state": this.state.toJson(),
     "turnstile_site_key": this.turnstileSiteKey,
     "client_hints": this.clientHints.toJson(),
+    if (this.storageRegions != null) "storage_regions": this.storageRegions?.toJson(),
   };
 }

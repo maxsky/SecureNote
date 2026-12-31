@@ -1,7 +1,11 @@
 // 官网帮助文章的转换（apps/site/scripts/lib/help-content.mjs）：代码段的高亮、行内元素两边的空格。
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { parseHelpPage } from '../apps/site/scripts/lib/help-content.mjs';
+import { HELP_DIR, parseHelpPage } from '../apps/site/scripts/lib/help-content.mjs';
+import en from '../apps/web/app/features/auth/core/texts/en.ts';
+import zh from '../apps/web/app/features/auth/core/texts/zh-CN.ts';
 
 const html = (body) => parseHelpPage(`---\ndescription: d\n---\n\n# t\n\n${body}\n`, 'zh-CN', 'access').html;
 
@@ -36,4 +40,14 @@ test('图表源码和纯文字只转义，不高亮', () => {
 test('没写语言、不支持的语言报错', () => {
     assert.throws(() => html('```\nx\n```'), /language/);
     assert.throws(() => html('```ruby\nx\n```'), /language/);
+});
+
+test('网页认领页链到的「已经在用了，想换区域」一节，中英文都在', () => {
+    for (const [locale, text] of [
+        ['zh-CN', zh],
+        ['en', en],
+    ]) {
+        const source = readFileSync(join(HELP_DIR, locale, 'deploy.md'), 'utf8');
+        assert.ok(parseHelpPage(source, locale, 'deploy').anchors.has(text.regions.helpAnchor), locale);
+    }
 });

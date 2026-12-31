@@ -20,6 +20,23 @@ const en: Translation<typeof zh> = {
         submit: 'Claim and continue',
         alreadyClaimed: 'This instance has already been claimed. Sign in instead.',
     },
+    regions: {
+        database: 'Database region',
+        attachments: 'Attachment region',
+        disabled: 'Not enabled',
+        unknown: 'Unknown',
+        hint: 'Changing it later means moving your data.',
+        help: 'How to change it',
+        helpAnchor: 'change-the-region-of-an-instance-in-use',
+        names: {
+            WEUR: 'Western Europe',
+            EEUR: 'Eastern Europe',
+            APAC: 'Asia Pacific',
+            OC: 'Oceania',
+            WNAM: 'Western North America',
+            ENAM: 'Eastern North America',
+        },
+    },
     login: {
         title: 'Sign in',
         intro: 'Enter your master password to continue.',
@@ -66,6 +83,8 @@ const en: Translation<typeof zh> = {
         unsupportedKdf: "The server's key derivation parameters can't be used in this browser.",
         kdfFailed: 'Key derivation failed, possibly because of low memory. Close other tabs and try again.',
         wrongSetupToken: 'Incorrect setup token.',
+        setupNotConfigured:
+            'INSTANCE_SECRET or SETUP_TOKEN is missing, too short, or still the placeholder from the example. Change it in the Cloudflare dashboard under this Worker → Settings → Variables and Secrets, then reload this page.',
         wrongResetToken: 'Incorrect reset token.',
         wrongPassword: 'Incorrect master password.',
         resetTokenUsed:

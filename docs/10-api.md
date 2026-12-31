@@ -44,6 +44,7 @@ Web 前端和服务端一起部署，版本总是一致的。App 则是独立发
 ```
 
 - `state` 取 `normal`、`throttled`（节流）或 `write_protected`（写保护）。
+- `storage_regions` 只在实例还没认领时返回，例如 `{ "database": "APAC", "attachments": "APAC" }`：数据库和附件的存储桶各在哪个区域，认领页上显示（区域建好以后改不了，[16-deployment.md](16-deployment.md) 第 2.4 节）。值是 Cloudflare 的区域代码，客户端要容忍不认识的；取不到、没有启用附件时是 `null`。数据库的区域取自 D1 查询结果里的 `served_by_region`；存储桶的 Worker 里问不到，由部署脚本核对之后注入。
 - `turnstile_site_key` 是人机验证的站点密钥，没有开启时为 `null`（[07-auth.md](07-auth.md) 第 8.5 节）。`title` 见第 2.1 节。
 - `client_hints` 是客户端应当采用的保存和探测间隔。它来自主人的设置，节流时服务端会给出更长的值。客户端每次探测同步时顺带刷新。
 

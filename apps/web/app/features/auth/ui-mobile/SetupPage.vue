@@ -3,8 +3,21 @@
 import PaneAlert from '../../shell/ui-mobile/PaneAlert.vue';
 import { useSetupPage } from '../core/useSetupPage';
 
-const { text, form, fieldErrors, errorMessage, submitting, stageText, submit, languages, language, changeLanguage } =
-    useSetupPage();
+const {
+    text,
+    regionsText,
+    regions,
+    form,
+    fieldErrors,
+    errorMessage,
+    submitting,
+    stageText,
+    submit,
+    languages,
+    language,
+    changeLanguage,
+} = useSetupPage();
+const openRegionHelp = () => window.open(regions?.helpUrl, '_blank', 'noopener,noreferrer');
 </script>
 
 <template>
@@ -64,6 +77,24 @@ const { text, form, fieldErrors, errorMessage, submitting, stageText, submit, la
             </van-cell-group>
             <van-cell-group inset :border="false">
                 <van-cell :title="text.passwordHint" :border="false" />
+            </van-cell-group>
+            <!-- 存储区域：建好以后改不了，认领之前让人看一眼。帮助在新标签页里打开，不离开认领页 -->
+            <van-cell-group v-if="regions" inset data-testid="setup-regions">
+                <van-cell :title="regionsText.database" :value="regions.database" data-testid="region-database">
+                    <template #icon>
+                        <Icon name="lucide:database" style="margin-right: 8px" />
+                    </template>
+                </van-cell>
+                <van-cell
+                    :title="regionsText.attachments"
+                    :value="regions.attachments"
+                    data-testid="region-attachments"
+                >
+                    <template #icon>
+                        <Icon name="lucide:paperclip" style="margin-right: 8px" />
+                    </template>
+                </van-cell>
+                <van-cell :title="regionsText.help" :label="regionsText.hint" is-link center @click="openRegionHelp" />
             </van-cell-group>
             <van-row justify="center">
                 <van-col span="22">

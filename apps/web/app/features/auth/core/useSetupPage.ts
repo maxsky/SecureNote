@@ -12,6 +12,7 @@ import { type AuthStage, claimInstance } from './auth.service';
 import { deriveLoginAuthInWorker } from './kdf.client';
 import { rememberMasterPassword } from './master-password-check';
 import { useSessionStore } from './session.store';
+import { describeStorageRegions } from './storage-regions';
 import { AUTH_TEXT, describeAuthError } from './texts';
 import { hasErrors, type SetupForm, validateSetupForm } from './validation';
 
@@ -20,6 +21,9 @@ export function useSetupPage() {
     const notify = useNotify();
     const instance = useInstanceStore();
     const session = useSessionStore();
+
+    /** 打开页面时取一次：认领成功后重新读到的实例信息里没有它，跳走之前这一块不能先消失 */
+    const regions = describeStorageRegions(instance.meta);
 
     const form = reactive<SetupForm>({ setupToken: '', password: '', passwordConfirm: '' });
     /** 当前进行到哪一步；null 表示空闲 */
@@ -82,6 +86,8 @@ export function useSetupPage() {
 
     return {
         text: AUTH_TEXT.setup,
+        regionsText: AUTH_TEXT.regions,
+        regions,
         form,
         fieldErrors,
         errorMessage,

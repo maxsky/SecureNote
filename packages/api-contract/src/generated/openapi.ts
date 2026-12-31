@@ -1995,6 +1995,13 @@ export interface components {
                 autosave_max_interval_sec: number;
                 sync_poll_interval_sec: number;
             };
+            /** @description 数据库和附件各在哪个区域，值是 Cloudflare 的区域代码（大写，例如 APAC），客户端要能容忍不认识的值。只在还没认领时返回 */
+            storage_regions?: {
+                /** @description 数据库所在的区域。取不到时为 null */
+                database: string | null;
+                /** @description 附件的存储桶所在的区域。取不到、没有启用附件时为 null，有没有启用看能力 attachments */
+                attachments: string | null;
+            };
         };
         /**
          * @description 实例启用的能力。客户端要能容忍不认识的值

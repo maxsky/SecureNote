@@ -1,7 +1,7 @@
 // D1、R2 的区域和存储桶名（scripts/location.mjs，docs/16-deployment.md 第 2.4 节）。node --test scripts/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chooseBucket, regionOf, takeLocationArgs, withDatabaseId } from './location.mjs';
+import { bucketRegionArgs, chooseBucket, regionOf, takeLocationArgs, withDatabaseId } from './location.mjs';
 
 test('两个参数各自取出，两种写法都认，不再传给 wrangler', () => {
     assert.deepEqual(takeLocationArgs(['--r2-location', 'apac', '--dry-run'], {}), {
@@ -81,4 +81,11 @@ test('区域取自 d1 info 的输出', () => {
     assert.equal(regionOf({ created_in_region: 'WEUR' }), 'WEUR');
     assert.equal(regionOf({ name: 'x' }), null);
     assert.equal(regionOf(null), null);
+});
+
+test('存储桶的区域注入成字符串；没有、不像区域代码的不带', () => {
+    assert.deepEqual(bucketRegionArgs('APAC'), [`--define __BUCKET_REGION__:'"APAC"'`]);
+    for (const bad of [null, undefined, '', 'apac', 'A', `APAC"'; echo x`, 'APAC\nWEUR', '$(id)', 1]) {
+        assert.deepEqual(bucketRegionArgs(bad), [], String(bad));
+    }
 });

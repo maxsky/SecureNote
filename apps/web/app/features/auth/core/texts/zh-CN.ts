@@ -20,6 +20,24 @@ export default {
         submit: '认领并进入',
         alreadyClaimed: '这个实例已被认领，请直接登录。',
     },
+    regions: {
+        database: '数据库区域',
+        attachments: '附件区域',
+        disabled: '未启用',
+        unknown: '未知',
+        hint: '认领后再换区域，需要搬数据。',
+        help: '怎么换区域',
+        /** 帮助「部署和认领」里「已经在用了，想换区域」一节 */
+        helpAnchor: '已经在用了想换区域',
+        names: {
+            WEUR: '西欧',
+            EEUR: '东欧',
+            APAC: '亚太',
+            OC: '大洋洲',
+            WNAM: '北美西部',
+            ENAM: '北美东部',
+        },
+    },
     login: {
         title: '登录',
         intro: '输入主密码以继续。',
@@ -65,6 +83,8 @@ export default {
         unsupportedKdf: '服务器下发的密钥派生参数在这个浏览器里无法使用。',
         kdfFailed: '密钥派生失败，可能是内存不足。请关闭其它标签页后重试。',
         wrongSetupToken: '认领密钥不正确。',
+        setupNotConfigured:
+            'INSTANCE_SECRET 或 SETUP_TOKEN 没有设置、太短，或者还是示例里的占位文字。请在 Cloudflare 控制台里这个 Worker 的「设置 → 变量和机密」中修改，改完刷新本页。',
         wrongResetToken: '重置密钥不正确。',
         wrongPassword: '主密码不正确。',
         resetTokenUsed: 'RESET_TOKEN 已用过，请在 Cloudflare 控制台换个新值后重试。',

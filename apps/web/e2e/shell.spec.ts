@@ -123,6 +123,54 @@ test('全新实例：打开 / 被带到认领页', async () => {
     await expect(page.getByTestId('setup-page')).toContainText('认领实例');
 });
 
+test('认领页：显示数据库和附件各在哪个区域，取不到时不显示；机密没配好时说明去哪里改（接口响应是伪造的）', async ({
+    browser,
+}) => {
+    const isolated = await browser.newContext();
+    try {
+        const isolatedPage = await isolated.newPage();
+        const regionsBlock = isolatedPage.getByTestId('setup-regions');
+        // 本地的实例取不到区域：查询结果里没有，部署脚本也没有注入
+        await isolatedPage.goto('/setup');
+        await expect(isolatedPage.getByTestId('setup-page')).toBeVisible();
+        await expect(regionsBlock).toHaveCount(0);
+
+        let attachments = true;
+        await rewriteJson<{ capabilities: string[] }>(isolatedPage, '**/api/v1/meta', (meta) => ({
+            ...meta,
+            capabilities: meta.capabilities.filter((name) => attachments || name !== 'attachments'),
+            storage_regions: { database: 'APAC', attachments: attachments ? 'WEUR' : null },
+        }));
+        await isolatedPage.reload();
+        await expect(isolatedPage.getByTestId('region-database')).toContainText('亚太');
+        await expect(isolatedPage.getByTestId('region-attachments')).toContainText('西欧');
+
+        attachments = false;
+        await isolatedPage.reload();
+        await expect(isolatedPage.getByTestId('region-attachments')).toContainText('未启用');
+
+        // 帮助在新标签页里打开，停在换区域的那一节。不真的访问官网
+        await isolated.route('https://securenote.maxsky.cc/**', (route) =>
+            route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>help</title>' }),
+        );
+        const [help] = await Promise.all([isolated.waitForEvent('page'), regionsBlock.getByText('怎么换区域').click()]);
+        await expect
+            .poll(() => decodeURI(help.url()))
+            .toBe('https://securenote.maxsky.cc/zh/help/deploy/#已经在用了想换区域');
+        await help.close();
+
+        await isolatedPage.route('**/api/v1/setup', (route) => route.fulfill(errorResponse(503, 'not_configured')));
+        await fieldIn(isolatedPage, 'setup-token').fill(SETUP_TOKEN);
+        await fieldIn(isolatedPage, 'password').fill(PASSWORD);
+        await fieldIn(isolatedPage, 'password-confirm').fill(PASSWORD);
+        await isolatedPage.getByTestId('submit').click();
+        await expect(isolatedPage.getByTestId('form-error')).toContainText('设置 → 变量和机密');
+        await expect(regionsBlock).toBeVisible();
+    } finally {
+        await isolated.close();
+    }
+});
+
 test('认领：两次输入的主密码不一致时不提交', async () => {
     const before = recorder.requests.length;
     await field('setup-token').fill(SETUP_TOKEN);

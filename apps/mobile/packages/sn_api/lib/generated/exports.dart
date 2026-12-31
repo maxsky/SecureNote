@@ -64,6 +64,7 @@ export 'instance/models/limit_range.dart';
 export 'instance/models/limits.dart';
 export 'instance/models/meta.dart';
 export 'instance/models/meta_client_hints.dart';
+export 'instance/models/meta_storage_regions.dart';
 export 'instance/models/note_sort.dart';
 export 'instance/models/notification_counters.dart';
 export 'instance/models/notification_events.dart';

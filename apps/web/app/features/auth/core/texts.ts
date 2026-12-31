@@ -31,6 +31,7 @@ export function describeAuthError(error: unknown, flow: AuthFlow): string {
                 break;
             case 'not_configured':
                 if (flow === 'recover') return text.resetTokenMissing;
+                if (flow === 'setup') return text.setupNotConfigured;
                 break;
             case 'already_claimed':
                 return AUTH_TEXT.setup.alreadyClaimed;

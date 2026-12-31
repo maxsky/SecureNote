@@ -10,11 +10,24 @@ export class RowMeter {
     rowsWritten = 0;
     /** 最近一次查询返回的数据库大小（字节）。D1 在每次查询的结果里都会带上它 */
     databaseBytes: number | null = null;
+    /** 数据库（主库）所在的区域，大写的代码，例如 APAC。D1 在查询的结果里带上它，本地模拟的没有 */
+    databaseRegion: string | null = null;
 
-    add(meta: { rows_read?: number; rows_written?: number; size_after?: number } | undefined): void {
+    add(
+        meta:
+            | Pick<
+                  Partial<D1Meta>,
+                  'rows_read' | 'rows_written' | 'size_after' | 'served_by_region' | 'served_by_primary'
+              >
+            | undefined,
+    ): void {
         this.rowsRead += meta?.rows_read ?? 0;
         this.rowsWritten += meta?.rows_written ?? 0;
         if (typeof meta?.size_after === 'number') this.databaseBytes = meta.size_after;
+        // 只读副本答复的，区域是副本的，不算
+        if (meta?.served_by_region && meta.served_by_primary !== false) {
+            this.databaseRegion = meta.served_by_region.toUpperCase();
+        }
     }
 }
 

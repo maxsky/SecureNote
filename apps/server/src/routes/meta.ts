@@ -42,6 +42,18 @@ const MetaSchema = z
             autosave_max_interval_sec: z.int(),
             sync_poll_interval_sec: z.int(),
         }),
+        storage_regions: z
+            .object({
+                database: z.string().nullable().openapi({ description: '数据库所在的区域。取不到时为 null' }),
+                attachments: z.string().nullable().openapi({
+                    description: '附件的存储桶所在的区域。取不到、没有启用附件时为 null，有没有启用看能力 attachments',
+                }),
+            })
+            .optional()
+            .openapi({
+                description:
+                    '数据库和附件各在哪个区域，值是 Cloudflare 的区域代码（大写，例如 APAC），客户端要能容忍不认识的值。只在还没认领时返回',
+            }),
     })
     .openapi('Meta');
 

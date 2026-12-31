@@ -29,5 +29,6 @@ export const HELP_URL = pickLocale({
     en: 'https://securenote.maxsky.cc/help/',
 });
 
-/** 帮助里的一篇，slug 见 apps/site/app/utils/help.ts */
-export const helpArticle = (slug: string): string => `${HELP_URL}${slug}/`;
+/** 帮助里的一篇，slug 见 apps/site/app/utils/help.ts。anchor 是其中一节的锚点，中英文不同 */
+export const helpArticle = (slug: string, anchor?: string): string =>
+    `${HELP_URL}${slug}/${anchor ? `#${anchor}` : ''}`;

@@ -254,6 +254,12 @@ describe('错误提示', () => {
         expect(describeAuthError(api(code), 'setup')).toContain(expected);
     });
 
+    it('认领时机密没配置：说清哪几种情况、去哪里改；登录时是通用的说法', () => {
+        const message = describeAuthError(api('not_configured', 503), 'setup');
+        for (const part of ['SETUP_TOKEN', '占位文字', '设置 → 变量和机密', '刷新']) expect(message).toContain(part);
+        expect(describeAuthError(api('not_configured', 503), 'login')).not.toContain('占位文字');
+    });
+
     it('登录时的 not_found 表示实例还没有认领', () => {
         expect(describeAuthError(api('not_found', 404), 'login')).toBe('这个实例还没有被认领。');
     });
