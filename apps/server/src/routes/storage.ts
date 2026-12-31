@@ -21,6 +21,10 @@ const StorageStatusSchema = z
             })
             .nullable()
             .openapi({ description: '设置里填的那套密钥。Secret Access Key 不返回' }),
+        region: z.string().nullable().optional().openapi({
+            description:
+                '存储桶所在的区域，Cloudflare 的区域代码（大写，例如 APAC）。只有部署时绑定的存储桶知道；用设置里填的密钥、取不到时为 null',
+        }),
         s3_unreadable: z.boolean().openapi({
             description: '设置里填了密钥，但解不开（更换过 INSTANCE_SECRET），需要重新填一次',
         }),

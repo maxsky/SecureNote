@@ -91,6 +91,9 @@ const UsageSchema = z
             bytes: z.int().nullable().openapi({ description: '数据库大小。还没有统计到时为 null' }),
             warn_bytes: z.int(),
             max_bytes: z.int(),
+            region: z.string().nullable().optional().openapi({
+                description: '数据库所在的区域，Cloudflare 的区域代码（大写，例如 APAC）。取不到时为 null',
+            }),
         }),
         storage: z.object({
             enabled: z.boolean().openapi({ description: '实例是否启用了附件（是否绑定了 R2）' }),

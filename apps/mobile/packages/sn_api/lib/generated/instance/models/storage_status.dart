@@ -9,6 +9,7 @@ class StorageStatus {
     required this.enabled,
     required this.active,
     required this.s3,
+    this.region,
     required this.s3Unreadable,
     this.additionalProperties = const {},
   });
@@ -22,6 +23,7 @@ class StorageStatus {
       enabled: json["enabled"] as bool,
       active: json["active"] as bool,
       s3: json["s3"] == null ? null : StorageStatusS3.fromJson(json["s3"] as Map<String, Object?>),
+      region: json.containsKey("region") ? json["region"] as String? : null,
       s3Unreadable: json["s3_unreadable"] as bool,
       additionalProperties: {
         for (final entry in json.entries)
@@ -38,9 +40,11 @@ class StorageStatus {
 
   final StorageStatusS3? s3;
 
+  final String? region;
+
   final bool s3Unreadable;
 
-  static const _knownKeys = <String>{"source", "enabled", "active", "s3", "s3_unreadable"};
+  static const _knownKeys = <String>{"source", "enabled", "active", "s3", "region", "s3_unreadable"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -51,6 +55,7 @@ class StorageStatus {
     "enabled": this.enabled,
     "active": this.active,
     "s3": this.s3?.toJson(),
+    if (this.region != null) "region": this.region,
     "s3_unreadable": this.s3Unreadable,
   };
 }

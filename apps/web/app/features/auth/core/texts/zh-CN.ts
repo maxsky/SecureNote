@@ -29,14 +29,6 @@ export default {
         help: '怎么换区域',
         /** 帮助「部署和认领」里「已经在用了，想换区域」一节 */
         helpAnchor: '已经在用了想换区域',
-        names: {
-            WEUR: '西欧',
-            EEUR: '东欧',
-            APAC: '亚太',
-            OC: '大洋洲',
-            WNAM: '北美西部',
-            ENAM: '北美东部',
-        },
     },
     login: {
         title: '登录',

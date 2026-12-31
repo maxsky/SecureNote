@@ -157,11 +157,11 @@ GET /api/v1/notes?folder_id=…&limit=50&cursor=…
 | GET | `/instance/turnstile` | 会话 | 人机验证开没开、站点密钥。机密不返回 |
 | PUT | `/instance/turnstile` | 再验证 | 开启人机验证（或换一套密钥）：站点密钥、机密，以及用这个站点密钥当场通过的挑战的令牌（`action` 为 `settings`）。核对通过才保存 |
 | DELETE | `/instance/turnstile` | 再验证 | 关闭人机验证，密钥一并删除 |
-| GET | `/instance/storage` | 会话 | 附件存储的状态：来源（`binding`、`s3`、`none`）、总开关、现在能不能用、设置里填的那套密钥（账号 ID、存储桶名、Access Key ID，不含机密）、机密是不是解不开了（换过 `INSTANCE_SECRET`） |
+| GET | `/instance/storage` | 会话 | 附件存储的状态：来源（`binding`、`s3`、`none`）、总开关、现在能不能用、设置里填的那套密钥（账号 ID、存储桶名、Access Key ID，不含机密）、存储桶所在的区域（`region`，只有部署时绑定的桶知道，别的是 `null`）、机密是不是解不开了（换过 `INSTANCE_SECRET`） |
 | PATCH | `/instance/storage` | 再验证 | 附件总开关 `enabled`。关掉后附件和定期备份暂停，文件和记录都留着 |
 | PUT | `/instance/storage/s3` | 再验证 | 填一套 R2 的访问密钥（或换一套）：当场写入、读回、删除一个测试文件，都成功才保存，并打开总开关。失败时 `400 storage_check_failed`，`details.reason` 是 `credentials`、`bucket`、`permission`、`other`；连不上 R2 时 `503 storage_unreachable`；部署配置里已经有 R2 绑定时 `409 conflict` |
 | DELETE | `/instance/storage/s3` | 再验证 | 删掉设置里的密钥。文件和记录都留着 |
-| GET | `/usage` | 会话 | 当日用量与各项预算、数据库和存储占用、近 30 天趋势、当前状态（正常 / 节流 / 写保护） |
+| GET | `/usage` | 会话 | 当日用量与各项预算、数据库和存储占用、数据库所在的区域（`database.region`，取不到时是 `null`）、近 30 天趋势、当前状态（正常 / 节流 / 写保护） |
 | GET | `/instance/settings` | 会话 | 当前的各项限额，以及每项的可设范围（已考虑部署级封顶） |
 | PATCH | `/instance/settings` | 再验证 | 修改限额。超出可设范围的值被拒绝 |
 | PUT | `/instance/origin` | 再验证 | 修改规范源。必须从旧地址发起；修改后所有 Passkey 失效 |

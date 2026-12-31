@@ -30,6 +30,7 @@ import { useAppColorMode } from '../../shell/core/color-mode';
 import { useInstanceStore } from '../../shell/core/instance.store';
 import { useConfirm } from '../../shell/core/confirm';
 import { useNotify } from '../../shell/core/notify';
+import { regionName } from '../../shell/core/region';
 import { describeCommonError } from '../../shell/core/texts';
 import { useUiMode } from '../../../utils/helper/device';
 import { formatListTime } from '../../../utils/helper/time';
@@ -423,6 +424,8 @@ export function useUsageSection() {
                 ? text.databaseUnknown
                 : text.databaseOf(formatBytes(db.bytes), formatBytes(db.max_bytes));
         }),
+        /** 数据库所在的区域；不知道时是空的，不显示 */
+        databaseRegion: computed(() => (usage.value?.database.region ? regionName(usage.value.database.region) : '')),
         shares: computed(() => {
             const current = usage.value;
             if (!current) return '';

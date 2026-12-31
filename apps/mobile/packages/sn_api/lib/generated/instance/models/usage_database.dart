@@ -5,6 +5,7 @@ class UsageDatabase {
     required this.bytes,
     required this.warnBytes,
     required this.maxBytes,
+    this.region,
     this.additionalProperties = const {},
   });
 
@@ -16,6 +17,7 @@ class UsageDatabase {
       bytes: json["bytes"] as int?,
       warnBytes: json["warn_bytes"] as int,
       maxBytes: json["max_bytes"] as int,
+      region: json.containsKey("region") ? json["region"] as String? : null,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -29,7 +31,9 @@ class UsageDatabase {
 
   final int maxBytes;
 
-  static const _knownKeys = <String>{"bytes", "warn_bytes", "max_bytes"};
+  final String? region;
+
+  static const _knownKeys = <String>{"bytes", "warn_bytes", "max_bytes", "region"};
 
   final Map<String, Object?> additionalProperties;
 
@@ -39,5 +43,6 @@ class UsageDatabase {
     "bytes": this.bytes,
     "warn_bytes": this.warnBytes,
     "max_bytes": this.maxBytes,
+    if (this.region != null) "region": this.region,
   };
 }

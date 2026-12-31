@@ -245,6 +245,7 @@ const en: Translation<typeof zh> = {
         database: 'Database size',
         databaseOf: (used, max) => `${used} / limit ${max}`,
         databaseUnknown: 'Not measured yet',
+        databaseRegion: 'Database region',
         storage: 'Attachment storage',
         storageDisabled: "Not enabled (default deployments don't include attachments)",
         storageEnabled: (used, quota) => `${used} used / limit ${quota}`,
@@ -265,6 +266,7 @@ const en: Translation<typeof zh> = {
             binding: "Storage comes from the deployment's R2 binding.",
             s3: (bucket, accountId) =>
                 `Using the R2 access keys entered here: bucket ${bucket} (account ${accountId}).`,
+            region: (name) => `Storage region: ${name}`,
             activeTitle: 'Attachments enabled',
             pausedTitle: 'Attachments paused',
             pausedMessage:

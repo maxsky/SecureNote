@@ -8,6 +8,7 @@ import { api, isApiError, unwrap } from '../../shell/core/api';
 import { useConfirm } from '../../shell/core/confirm';
 import { useInstanceStore } from '../../shell/core/instance.store';
 import { useNotify } from '../../shell/core/notify';
+import { regionName } from '../../shell/core/region';
 import { describeCommonError } from '../../shell/core/texts';
 import { ReauthCancelledError, useReauthGuard } from './reauth';
 import { SETTINGS_TEXT } from './texts';
@@ -177,6 +178,8 @@ export function useStorageSource(onChange: () => void | Promise<void>) {
             if (current?.source === 's3' && current.s3) return text.source.s3(current.s3.bucket, current.s3.account_id);
             return '';
         }),
+        /** 存储桶所在的区域；不知道时是空的，不显示 */
+        regionHint: computed(() => (status.value?.region ? text.source.region(regionName(status.value.region)) : '')),
         /** 没有任何来源，或者正在换密钥：显示填密钥的表单 */
         showForm: computed(() => status.value !== null && (status.value.source === 'none' || editing.value)),
         form,

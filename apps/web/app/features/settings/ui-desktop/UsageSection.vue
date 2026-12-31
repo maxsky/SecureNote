@@ -4,8 +4,20 @@ import SettingsPane from './SettingsPane.vue';
 import type { DataTableColumns } from 'naive-ui';
 import { formatFileSize, useUsageSection } from '../core/useSettingsSections';
 
-const { text, usage, loading, refresh, meters, stateLabel, stateHint, resets, database, shares, history } =
-    useUsageSection();
+const {
+    text,
+    usage,
+    loading,
+    refresh,
+    meters,
+    stateLabel,
+    stateHint,
+    resets,
+    database,
+    databaseRegion,
+    shares,
+    history,
+} = useUsageSection();
 
 const columns: DataTableColumns<{ day: string; requests: string; rows_written: string; rows_read: string }> = [
     { title: text.day, key: 'day' },
@@ -47,6 +59,9 @@ const columns: DataTableColumns<{ day: string; requests: string; rows_written: s
             <n-descriptions :column="1" label-placement="left" bordered size="small">
                 <n-descriptions-item :label="text.database">
                     <n-text data-testid="usage-database">{{ database }}</n-text>
+                </n-descriptions-item>
+                <n-descriptions-item v-if="databaseRegion" :label="text.databaseRegion">
+                    <n-text data-testid="usage-database-region">{{ databaseRegion }}</n-text>
                 </n-descriptions-item>
                 <n-descriptions-item :label="text.storage">
                     <n-text data-testid="usage-storage">

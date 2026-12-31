@@ -2210,6 +2210,8 @@ export interface components {
                 bytes: number | null;
                 warn_bytes: number;
                 max_bytes: number;
+                /** @description 数据库所在的区域，Cloudflare 的区域代码（大写，例如 APAC）。取不到时为 null */
+                region?: string | null;
             };
             storage: {
                 /** @description 实例是否启用了附件（是否绑定了 R2） */
@@ -3356,6 +3358,8 @@ export interface components {
                 /** @description UTC 的 Unix 毫秒 */
                 enabled_at: number;
             } | null;
+            /** @description 存储桶所在的区域，Cloudflare 的区域代码（大写，例如 APAC）。只有部署时绑定的存储桶知道；用设置里填的密钥、取不到时为 null */
+            region?: string | null;
             /** @description 设置里填了密钥，但解不开（更换过 INSTANCE_SECRET），需要重新填一次 */
             s3_unreadable: boolean;
         };

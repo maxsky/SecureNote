@@ -35,6 +35,7 @@ const {
     loadError,
     reload,
     sourceHint,
+    regionHint,
     showForm,
     form: keys,
     busy,
@@ -70,6 +71,9 @@ const {
                 >
                     <template #label>
                         <span style="word-break: break-all">{{ sourceHint }}</span>
+                        <template v-if="regionHint"
+                            ><br /><span data-testid="storage-region">{{ regionHint }}</span></template
+                        >
                         <template v-if="!status.active"><br />{{ text.source.pausedMessage }}</template>
                     </template>
                 </van-cell>

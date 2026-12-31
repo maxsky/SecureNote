@@ -5,6 +5,7 @@
 // 另有一个总开关（设置里的 attachments.enabled，默认开），对两种来源都生效。
 //
 // 每个请求只判断一次。设置走实例信息的短时缓存，所以大多数请求不用为此读数据库。
+import { bucketRegion } from '../bucket-region';
 import type { Env } from '../env';
 import { AppError } from '../errors';
 import type { Clock } from '../infra/clock';
@@ -32,6 +33,8 @@ export interface StorageStatus {
     active: boolean;
     /** 设置里填的那套密钥（不含机密）。没填时为 null */
     s3: { account_id: string; bucket: string; access_key_id: string; enabled_at: number } | null;
+    /** 存储桶所在的区域。只有部署时绑定的桶知道（部署脚本核对过注入的），别的为 null */
+    region: string | null;
     /** 设置里填了密钥，但机密解不开（INSTANCE_SECRET 换过）：要重新填一次 */
     s3_unreadable: boolean;
 }
@@ -136,6 +139,7 @@ export class StorageService {
                       enabled_at: config.enabled_at,
                   }
                 : null,
+            region: source === 'binding' ? bucketRegion() : null,
             s3_unreadable: unreadable,
         };
     }

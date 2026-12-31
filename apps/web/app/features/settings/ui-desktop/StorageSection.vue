@@ -29,6 +29,7 @@ const {
     loadError,
     reload,
     sourceHint,
+    regionHint,
     showForm,
     form: keys,
     busy,
@@ -62,6 +63,7 @@ const {
             >
                 <n-flex vertical size="small">
                     <span>{{ sourceHint }}</span>
+                    <span v-if="regionHint" data-testid="storage-region">{{ regionHint }}</span>
                     <span v-if="!status.active">{{ text.source.pausedMessage }}</span>
                     <n-flex align="center">
                         <n-switch

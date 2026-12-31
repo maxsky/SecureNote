@@ -239,6 +239,7 @@ export default {
         database: '数据库大小',
         databaseOf: (used: string, max: string) => `${used} / 上限 ${max}`,
         databaseUnknown: '还没统计到',
+        databaseRegion: '数据库区域',
         storage: '附件存储',
         storageDisabled: '未启用（默认部署不带附件功能）',
         storageEnabled: (used: string, quota: string) => `已用 ${used} / 上限 ${quota}`,
@@ -259,6 +260,7 @@ export default {
             binding: '存储由部署配置里的 R2 绑定提供。',
             s3: (bucket: string, accountId: string) =>
                 `使用这里填的 R2 访问密钥：存储桶 ${bucket}（账号 ${accountId}）。`,
+            region: (name: string) => `存储区域：${name}`,
             activeTitle: '附件已启用',
             pausedTitle: '附件已暂停',
             pausedMessage: '上传、读取附件和定期备份都已暂停。已有的文件和记录都在，重新打开后一切照旧。',

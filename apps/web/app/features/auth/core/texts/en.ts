@@ -28,14 +28,6 @@ const en: Translation<typeof zh> = {
         hint: 'Changing it later means moving your data.',
         help: 'How to change it',
         helpAnchor: 'change-the-region-of-an-instance-in-use',
-        names: {
-            WEUR: 'Western Europe',
-            EEUR: 'Eastern Europe',
-            APAC: 'Asia Pacific',
-            OC: 'Oceania',
-            WNAM: 'Western North America',
-            ENAM: 'Eastern North America',
-        },
     },
     login: {
         title: 'Sign in',

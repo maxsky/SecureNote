@@ -2,6 +2,15 @@
 export default {
     bootFailedTitle: '无法启动',
     retry: '重试',
+    /** Cloudflare 的区域代码（D1、R2） */
+    regions: {
+        WEUR: '西欧',
+        EEUR: '东欧',
+        APAC: '亚太',
+        OC: '大洋洲',
+        WNAM: '北美西部',
+        ENAM: '北美东部',
+    },
     loadFailed: { title: '页面没有加载完', message: '请检查网络后重试。' },
     session: {
         title: '当前会话',

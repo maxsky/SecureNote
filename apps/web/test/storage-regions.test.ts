@@ -2,8 +2,8 @@
 import type { Capability, Meta } from '@securenote/api-contract';
 import { describe, expect, it } from 'vitest';
 import { describeStorageRegions } from '../app/features/auth/core/storage-regions';
-import en from '../app/features/auth/core/texts/en';
-import zh from '../app/features/auth/core/texts/zh-CN';
+import shellEn from '../app/features/shell/core/texts/en';
+import shellZh from '../app/features/shell/core/texts/zh-CN';
 
 const metaWith = (storage_regions: Meta['storage_regions'], capabilities: Capability[] = ['attachments']): Meta => ({
     claimed: false,
@@ -52,6 +52,6 @@ describe('describeStorageRegions', () => {
     });
 
     it('中英文认识的区域一样多', () => {
-        expect(Object.keys(en.regions.names)).toEqual(Object.keys(zh.regions.names));
+        expect(Object.keys(shellEn.regions)).toEqual(Object.keys(shellZh.regions));
     });
 });

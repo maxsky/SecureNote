@@ -144,7 +144,7 @@ export function createServices(
     const throttle = new ThrottleRepository(db);
     const usage = new UsageRepository(db);
     const storage = new StorageService(env, clock, runtime, instances, outbound);
-    const instance = new InstanceService(env, clock, runtime, instances, usage, storage);
+    const instance = new InstanceService(env, db, clock, runtime, instances, usage, storage);
     const notify = new NotifyService(env, clock, runtime, instances, instance, storage, new NotifyRepository(db));
     const syncMeta = new SyncRepository(db);
     const folders = new FolderRepository(db);

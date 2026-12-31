@@ -5,6 +5,14 @@ import type zh from './zh-CN';
 const en: Translation<typeof zh> = {
     bootFailedTitle: 'Could not start',
     retry: 'Retry',
+    regions: {
+        WEUR: 'Western Europe',
+        EEUR: 'Eastern Europe',
+        APAC: 'Asia Pacific',
+        OC: 'Oceania',
+        WNAM: 'Western North America',
+        ENAM: 'Eastern North America',
+    },
     loadFailed: { title: 'Page didn’t finish loading', message: 'Check your network and try again.' },
     session: {
         title: 'Current session',

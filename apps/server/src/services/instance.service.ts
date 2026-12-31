@@ -2,6 +2,7 @@
 // 设计见 docs/03-quota-budget.md 第 7 节和 docs/07-auth.md 第 11 节。
 import { DEFAULT_R2_QUOTA_BYTES } from '../config';
 import type { Env } from '../env';
+import type { Database } from '../infra/database';
 import { AppError } from '../errors';
 import { type Clock, utcDay } from '../infra/clock';
 import type { InstanceRepository, InstanceRow } from '../repositories/instance.repository';
@@ -75,6 +76,7 @@ export class InstanceService {
 
     constructor(
         private readonly env: Env,
+        private readonly db: Database,
         private readonly clock: Clock,
         private readonly runtime: Runtime,
         private readonly instances: InstanceRepository,
@@ -304,6 +306,8 @@ export class InstanceService {
                 bytes: this.runtime.usage.databaseBytes,
                 warn_bytes: status.limits.db_warn_bytes,
                 max_bytes: status.limits.db_max_bytes,
+                // 取自上面那些查询的结果，不多查一次
+                region: this.db.meter.databaseRegion,
             },
             storage: {
                 enabled: await this.storage.enabled(),

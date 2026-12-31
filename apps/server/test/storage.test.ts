@@ -1,8 +1,9 @@
 // 附件存储的设置接口：状态、总开关、在设置里填 R2 的访问密钥（docs/11-attachments.md 第 0 节）。
 import { env } from 'cloudflare:workers';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SESSION } from '../src/config';
 import type { Env } from '../src/env';
+import { databaseIn } from './database-region';
 import { createFakeS3, FAKE_S3 } from './fake-s3';
 import { createClaimedApp, ORIGIN, PASSWORD, resetBucket, resetDatabase, withFiles } from './helpers';
 import { type Claimed, get, id } from './notes-helpers';
@@ -86,6 +87,7 @@ describe('状态', () => {
             enabled: true,
             active: false,
             s3: null,
+            region: null,
             s3_unreadable: false,
         });
         expect(await capabilities()).not.toContain('attachments');
@@ -102,6 +104,42 @@ describe('状态', () => {
         })();
         const res = await get(bound, '/api/v1/instance/storage');
         expect(await res.json()).toMatchObject({ source: 'binding', enabled: true, active: true, s3: null });
+    });
+});
+
+describe('所在的区域', () => {
+    const BUCKET_REGION = '__BUCKET_REGION__';
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('部署时绑定的存储桶：给出部署脚本注入的区域，暂停时也给', async () => {
+        vi.stubGlobal(BUCKET_REGION, 'EEUR');
+        await resetDatabase();
+        t = await createClaimedApp(withFiles(), { outbound });
+        expect(await status()).toMatchObject({ source: 'binding', region: 'EEUR' });
+        await reauth();
+        expect(await (await setEnabled(false)).json()).toMatchObject({ active: false, region: 'EEUR' });
+    });
+
+    it('没有注入时是 null', async () => {
+        await resetDatabase();
+        t = await createClaimedApp(withFiles(), { outbound });
+        expect(await status()).toMatchObject({ source: 'binding', region: null });
+    });
+
+    it('用设置里填的密钥时是 null：注入的是别的桶的区域', async () => {
+        vi.stubGlobal(BUCKET_REGION, 'EEUR');
+        await reauth();
+        expect((await putS3(credentials())).status).toBe(200);
+        expect(await status()).toMatchObject({ source: 's3', region: null });
+    });
+
+    it('用量里给出数据库的区域，取不到时是 null', async () => {
+        const regionOf = async (claimed: Claimed) =>
+            ((await (await get(claimed, '/api/v1/usage')).json()) as { database: { region: string | null } }).database
+                .region;
+        expect(await regionOf(t)).toBeNull();
+        await resetDatabase();
+        expect(await regionOf(await createClaimedApp({ DB: databaseIn('apac') }))).toBe('APAC');
     });
 });
 

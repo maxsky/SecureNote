@@ -6,8 +6,20 @@ import PaneAlert from '../../shell/ui-mobile/PaneAlert.vue';
 import PaneNote from './PaneNote.vue';
 import SettingsPane from './SettingsPane.vue';
 
-const { text, usage, loading, refresh, meters, stateLabel, stateHint, resets, database, shares, history } =
-    useUsageSection();
+const {
+    text,
+    usage,
+    loading,
+    refresh,
+    meters,
+    stateLabel,
+    stateHint,
+    resets,
+    database,
+    databaseRegion,
+    shares,
+    history,
+} = useUsageSection();
 </script>
 
 <template>
@@ -59,6 +71,11 @@ const { text, usage, loading, refresh, meters, stateLabel, stateHint, resets, da
                 <van-cell :title="text.database">
                     <template #label
                         ><span data-testid="usage-database">{{ database }}</span></template
+                    >
+                </van-cell>
+                <van-cell v-if="databaseRegion" :title="text.databaseRegion">
+                    <template #label
+                        ><span data-testid="usage-database-region">{{ databaseRegion }}</span></template
                     >
                 </van-cell>
                 <van-cell :title="text.storage">

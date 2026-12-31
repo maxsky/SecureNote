@@ -830,6 +830,13 @@
                             },
                             "max_bytes": {
                                 "type": "integer"
+                            },
+                            "region": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "数据库所在的区域，Cloudflare 的区域代码（大写，例如 APAC）。取不到时为 null"
                             }
                         },
                         "required": [
@@ -4206,6 +4213,13 @@
                             "enabled_at"
                         ],
                         "description": "设置里填的那套密钥。Secret Access Key 不返回"
+                    },
+                    "region": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "存储桶所在的区域，Cloudflare 的区域代码（大写，例如 APAC）。只有部署时绑定的存储桶知道；用设置里填的密钥、取不到时为 null"
                     },
                     "s3_unreadable": {
                         "type": "boolean",

@@ -4,6 +4,7 @@ import type { Env } from '../src/env';
 import type { ErrorBody } from '../src/errors';
 import type { InstanceMeta } from '../src/services/meta.service';
 import { EDITOR_SCHEMA_VERSION, SERVER_VERSION } from '../src/version';
+import { databaseIn } from './database-region';
 import { createClaimedApp, request, withFiles } from './helpers';
 
 describe('GET /api/v1/meta', () => {
@@ -72,30 +73,6 @@ describe('GET /api/v1/meta', () => {
         expect(res.headers.get('Cache-Control')).toBe('no-store');
     });
 });
-
-/** 本地模拟的 D1，查询结果里像线上那样带着答复的区域 */
-function databaseIn(region: string, primary = true): D1Database {
-    const served = <T extends D1Response>(result: T): T => ({
-        ...result,
-        meta: { ...result.meta, served_by_region: region, served_by_primary: primary },
-    });
-    const statement = (inner: D1PreparedStatement): D1PreparedStatement =>
-        new Proxy(inner, {
-            get(target, key) {
-                if (key === 'bind') return (...values: unknown[]) => statement(target.bind(...values));
-                if (key === 'all') return async () => served(await target.all());
-                const value: unknown = Reflect.get(target, key, target);
-                return typeof value === 'function' ? value.bind(target) : value;
-            },
-        });
-    return new Proxy((env as unknown as Env).DB, {
-        get(target, key) {
-            if (key === 'prepare') return (sql: string) => statement(target.prepare(sql));
-            const value: unknown = Reflect.get(target, key, target);
-            return typeof value === 'function' ? value.bind(target) : value;
-        },
-    });
-}
 
 describe('meta 的 storage_regions', () => {
     const BUCKET_REGION = '__BUCKET_REGION__';
