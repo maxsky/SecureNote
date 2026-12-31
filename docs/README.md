@@ -1,6 +1,6 @@
 # SecureNote 设计文档
 
-> 状态：M1–M13 已完成，当前版本是 `v1.1.0`（[releases/v1.1.0.md](releases/v1.1.0.md)），Web 版和 Android App 用同一个版本号。生产从 `release` 分支部署（[19-decisions.md](19-decisions.md) 的 C24）。之后的计划见 18 第 3 节，还在等外部条件的项见第 5 节。
+> 状态：M1–M13 已完成，当前版本是 `v1.1.1`（[releases/v1.1.1.md](releases/v1.1.1.md)），Web 版和 Android App 用同一个版本号。生产从 `release` 分支部署（[19-decisions.md](19-decisions.md) 的 C24）。之后的计划见 18 第 3 节，还在等外部条件的项见第 5 节。
 
 **要部署自己的一份**，看官网的[帮助](https://securenote.maxsky.cc/zh/help/)，那是写给部署者和使用者的分步说明（文章在 `apps/site/content/help/`）；这里其余的文档是设计和实现记录。
 

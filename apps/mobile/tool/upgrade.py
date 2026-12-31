@@ -1,7 +1,7 @@
 # 升级测试（M12 阶段 8，docs/17-testing.md 第 10 节）：同一台设备上先装旧版本的 App 造数据，不卸载，再装这份代码的调试版核对。
 #
 #   source /tmp/env.sh   # 或者自己把 flutter、adb 放进 PATH，设好 ANDROID_SERIAL
-#   uv run --no-project python3.13 tool/upgrade.py [--app-ref v1.1.0] [--port 8791] [--keep]
+#   uv run --no-project python3.13 tool/upgrade.py [--app-ref v1.1.1] [--port 8791] [--keep]
 #
 # 1. 起一个全新的、开着附件的实例（这份代码的，tool/test-instance.ts），端口转给设备；卸掉设备上的 App。
 # 2. 旧版本：在系统临时目录建那个版本的工作树（和 tool/compat.py 同一套做法），把这份代码里的
@@ -13,7 +13,7 @@
 # 4. 结束时卸掉 App、去掉端口转发、停掉实例、删掉工作树（--keep 留着，下次直接用）。
 #
 # 设备要设了锁屏密码（库密钥要包起来）。截图放在 build/screens/upgrade-<旧版本>/。测试没过时退出码非零。
-# 每次发布前用上一个发布的版本跑一次（docs/16-deployment.md 第 6.3 节）：默认是 v1.1.0，发了新版本就把默认改成它。
+# 每次发布前用上一个发布的版本跑一次（docs/16-deployment.md 第 6.3 节）：默认是 v1.1.1，发了新版本就把默认改成它。
 import argparse
 import os
 import shutil
@@ -44,7 +44,7 @@ def log(message: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument('--app-ref', default='v1.1.0', help='the old app (tag or commit); default: v1.1.0, the last release')
+    parser.add_argument('--app-ref', default='v1.1.1', help='the old app (tag or commit); default: v1.1.1, the last release')
     parser.add_argument('--port', type=int, default=8791, help='port of the local test instance')
     parser.add_argument('--keep', action='store_true', help='keep the worktree of the old app for the next run')
     args = parser.parse_args()

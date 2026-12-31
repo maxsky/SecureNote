@@ -1,18 +1,18 @@
 {
-    "version": "1.1.0",
-    "build": 12,
-    "tag": "v1.1.0",
-    "commit": "e510f9a168cb5af76c94efb2c38eb578dea224c7",
-    "date": "2026-12-29",
+    "version": "1.1.1",
+    "build": 13,
+    "tag": "v1.1.1",
+    "commit": "d14bdbe08b5edee114898fe9eb520bec44de800b",
+    "date": "2026-12-31",
     "minSdk": 29,
     "minAndroid": "10",
     "certSha256": "B9:E5:6B:90:D7:09:C4:2C:20:6A:11:FB:62:DA:7A:AB:F3:07:DD:E1:AE:FC:FC:77:90:BC:12:AC:C0:5A:17:9B",
     "files": [
         {
             "abi": "arm64-v8a",
-            "name": "securenote-1.1.0-arm64-v8a.apk",
-            "size": 19517216,
-            "sha256": "b399f6b137cea997ac3fc87727b74ff42a73398043b0778c86afcdc520c755d3"
+            "name": "securenote-1.1.1-arm64-v8a.apk",
+            "size": 19517984,
+            "sha256": "9b039ce9ae3ccb9a63fdc0a2cfa1e9dce08b2ed4c805ff878ab2070025a42985"
         }
     ]
 }

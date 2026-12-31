@@ -18,7 +18,7 @@
 #
 # 测试或核对没过时退出码非零。设备是 ANDROID_SERIAL 指定的那台（不设时是 emulator-5554）。
 #
-# 每次发布前跑 --app-ref <上一个发布的版本> 和 --server-ref <上一个发布的版本>（现在是 v1.1.0），都应该是 works
+# 每次发布前跑 --app-ref <上一个发布的版本> 和 --server-ref <上一个发布的版本>（现在是 v1.1.1），都应该是 works
 # （docs/16-deployment.md 第 6.3 节）。仓库历史从 1.1.0 开始（D56），没有低于最低版本的旧版本，
 # server-too-old、app-too-old 要等以后的版本提高最低版本时再用。
 import argparse
