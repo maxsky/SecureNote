@@ -59,7 +59,7 @@ Cloudflare 免费计划就够用。
    openssl rand -base64 24   # SETUP_TOKEN
    ```
 
-2. 登录 Cloudflare，打开[一键部署页面](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote)。
+2. 登录 Cloudflare，打开[一键部署页面](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote/tree/release)。
 3. 选好 Git 账号。Cloudflare 会在里面新建一个仓库，建议勾上 **Create private Git repository**。
 4. 改这几项，其余不动：
 

@@ -15,7 +15,7 @@
 
 三种部署方式：按钮、连接 fork 的仓库（同一节末尾）、命令行，分步说明见 [部署和认领](https://securenote.maxsky.cc/zh/help/deploy/)。
 
-README 和官网的帮助里有「Deploy to Cloudflare」按钮（地址只能是公开的仓库，取默认分支 `master` 当时的提交）。点击后：
+README 和官网的帮助里有「Deploy to Cloudflare」按钮，地址指定了 `release` 分支（`…?url=https://github.com/maxsky/SecureNote/tree/release`），装的是最新发布的版本；不写分支时取默认分支 `master`，会带上还没发布的改动。地址只能是公开的仓库。点击后：
 
 1. 选 Git 账号（GitHub 或 GitLab，必选），Cloudflare 在里面新建一份仓库，可以选建成私有的。
 2. 根据 `wrangler.jsonc` 自动创建 D1 数据库并完成绑定。**区域在这一页的 Database location hint 里选**，默认是 Automatic。数据库在部署脚本运行之前就建好了，`SECURENOTE_D1_LOCATION` 对它不起作用。配置文件里特意不写 R2：按钮照着配置文件建资源，账号没开通 R2 时可能直接失败。

@@ -95,7 +95,7 @@ yarn dev
 
 **一键部署**：需要一个 GitHub 或 GitLab 账号。
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote/tree/release)
 
 点按钮之后、点「Deploy」之前，这几项要自己改：
 

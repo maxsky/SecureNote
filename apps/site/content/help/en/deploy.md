@@ -59,7 +59,7 @@ Pick one of three ways:
    openssl rand -base64 24   # SETUP_TOKEN
    ```
 
-2. Sign in to Cloudflare and open the [one-click deploy page](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote).
+2. Sign in to Cloudflare and open the [one-click deploy page](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote/tree/release).
 3. Choose a Git account. Cloudflare creates a new repository in it; we suggest checking **Create private Git repository**.
 4. Change these and leave the rest:
 

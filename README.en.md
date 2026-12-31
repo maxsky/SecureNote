@@ -97,7 +97,7 @@ Step-by-step guides are in [Help](https://securenote.maxsky.cc/help/) on the web
 
 **One click**: you need a GitHub or GitLab account.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/maxsky/SecureNote/tree/release)
 
 After opening the button, change these before you select "Deploy":
 
