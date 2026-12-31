@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "SecureNote API",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "description": "SecureNote 的接口契约。Web 和 App 的接口客户端都由这份文档生成。"
     },
     "components": {

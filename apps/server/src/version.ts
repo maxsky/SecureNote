@@ -1,7 +1,7 @@
 // 版本与兼容性常量。含义见 docs/10-api.md 第 1.1 节。
 
 /** 服务端版本，只在发版时改，怎么升见 docs/16-deployment.md 第 6.1 节。 */
-export const SERVER_VERSION = '1.1.0';
+export const SERVER_VERSION = '1.1.1';
 
 // 部署时注入的构建号（scripts/build-id.mjs 经 wrangler deploy --define）。本机开发、测试里没有
 declare const __SERVER_BUILD__: string | undefined;

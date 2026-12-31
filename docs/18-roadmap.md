@@ -2,7 +2,7 @@
 
 ## 1. 现状
 
-当前版本是 `v1.1.0`，Web 版和 Android App 用同一个版本号。macOS 桌面版正在开发，iOS 暂缓。每个版本改了什么见 [CHANGELOG.md](../CHANGELOG.md)。
+当前版本是 `v1.1.1`，Web 版和 Android App 用同一个版本号。macOS 桌面版正在开发，iOS 暂缓。每个版本改了什么见 [CHANGELOG.md](../CHANGELOG.md)。
 
 ## 2. 已完成的里程碑
 

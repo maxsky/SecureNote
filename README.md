@@ -4,7 +4,7 @@
 
 跑在 Cloudflare 免费计划上的自部署笔记系统。单用户、无注册、无团队，数据都在你自己的 Cloudflare 账号里。
 
-> 当前版本 1.1.0：Web 版（桌面和手机浏览器各有一套界面）和 Android App（需要 Android 10 起，在[官网](https://securenote.maxsky.cc/zh/#download)下载）。发布说明见 [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md)，改了什么见 [CHANGELOG.md](CHANGELOG.md)，之后的计划见 [docs/18-roadmap.md](docs/18-roadmap.md)。
+> 当前版本 1.1.1：Web 版（桌面和手机浏览器各有一套界面）和 Android App（需要 Android 10 起，在[官网](https://securenote.maxsky.cc/zh/#download)下载）。发布说明见 [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md)，改了什么见 [CHANGELOG.md](CHANGELOG.md)，之后的计划见 [docs/18-roadmap.md](docs/18-roadmap.md)。
 
 ## 是什么
 

@@ -1,0 +1,4 @@
+{
+    "zh": ["开源许可里 @ 开头的包排在最前，别的按 ASCII 排"],
+    "en": ["Open-source licenses: packages starting with @ come first, the rest in ASCII order"]
+}

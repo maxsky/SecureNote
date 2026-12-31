@@ -1,7 +1,7 @@
 // App 自己的版本，以及和服务端的版本号比较（docs/10-api.md 第 1.1 节：低于 min_client_version 就不能用）。
 
 /// 和 pubspec.yaml 的 version（去掉 + 后面的构建号）一致，test/instance_store_test.dart 核对。
-const appVersion = '1.1.0';
+const appVersion = '1.1.1';
 
 /// 官网的下载一节（M12 阶段 7）。设置 · 关于里链到这里，用浏览器打开；App 里的检查更新另走用户的实例（D57）
 const downloadPageZh = 'https://securenote.maxsky.cc/zh/#download';

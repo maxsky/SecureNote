@@ -2,7 +2,7 @@ name: securenote
 description: SecureNote 的 App（Flutter，M10 先做 Android）。设计见 docs/15-mobile-client.md。
 publish_to: none
 # 正式发布前再定版本号的规则（docs/15-mobile-client.md 第 9 节）
-version: 1.1.0+12
+version: 1.1.1+13
 
 environment:
   sdk: ^3.14.0

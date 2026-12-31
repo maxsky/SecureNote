@@ -2,7 +2,9 @@
 
 每个版本改了什么。版本号按[语义化版本](https://semver.org/lang/zh-CN/)，带 `-beta` 的是测试版。升级方法见[升级和回滚](https://securenote.maxsky.cc/zh/help/upgrade/)。
 
-## 未发布
+## 1.1.1 · 2026-12-31
+
+可以一键部署（[发布说明](docs/releases/v1.1.1.md)）。
 
 - 可以用「Deploy to Cloudflare」按钮一键部署，数据库和附件的区域都能在那一页选好，见[帮助](https://securenote.maxsky.cc/zh/help/deploy/)。
 - 「同步上游版本」支持用一键部署按钮建的仓库：第一次升级前把工作流文件加进自己的仓库，以后点一下就能升级，见[升级和回滚](https://securenote.maxsky.cc/zh/help/upgrade/)。

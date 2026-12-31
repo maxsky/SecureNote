@@ -4,7 +4,7 @@
 
 A self-hosted notes app that runs on Cloudflare's free plan. Single user, no sign-up, no teams: all your data stays in your own Cloudflare account.
 
-> Current version: 1.1.0: the web app (with separate interfaces for desktop and mobile browsers) and the Android app (Android 10 or later, download it from the [website](https://securenote.maxsky.cc/#download)). See [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md) for the release notes (in Chinese), [CHANGELOG.md](CHANGELOG.md) for changes and [docs/18-roadmap.md](docs/18-roadmap.md) for what comes next.
+> Current version: 1.1.1: the web app (with separate interfaces for desktop and mobile browsers) and the Android app (Android 10 or later, download it from the [website](https://securenote.maxsky.cc/#download)). See [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md) for the release notes (in Chinese), [CHANGELOG.md](CHANGELOG.md) for changes and [docs/18-roadmap.md](docs/18-roadmap.md) for what comes next.
 >
 > The design documents under `docs/` are written in Chinese for now.
 
