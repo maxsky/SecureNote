@@ -13,17 +13,20 @@ on:
       - 'apps/server/**'
       # 接口契约的检查拿服务端导出的文档和这里提交的 openapi.json 比
       - 'packages/api-contract/**'
-      # 部署脚本和它们的测试；部署配置的测试读 deploy/example.jsonc。ci-local.sh 是本机照跑各工作流的脚本，和这里无关
+      # 部署脚本和它们的测试；部署配置的测试读 deploy/example.jsonc，「同步上游版本」的测试读 wrangler.jsonc。ci-local.sh 是本机照跑各工作流的脚本，和这里无关
       - 'scripts/**'
       - '!scripts/ci-local.sh'
       - 'deploy/**'
       - 'package.json'
+      - 'wrangler.jsonc'
       - 'yarn.lock'
       - '.yarnrc.yml'
       - 'tsconfig.base.json'
       - '.prettierrc.json'
       - '.prettierignore'
       - '.github/workflows/server.yml'
+      # 「同步上游版本」的测试运行这个文件里的脚本（scripts/sync-upstream.test.mjs）
+      - '.github/workflows/sync-upstream.yml'
       - '!**/*.md'
   # 和 push 的路径一样
   pull_request:
@@ -35,12 +38,14 @@ on:
       - '!scripts/ci-local.sh'
       - 'deploy/**'
       - 'package.json'
+      - 'wrangler.jsonc'
       - 'yarn.lock'
       - '.yarnrc.yml'
       - 'tsconfig.base.json'
       - '.prettierrc.json'
       - '.prettierignore'
       - '.github/workflows/server.yml'
+      - '.github/workflows/sync-upstream.yml'
       - '!**/*.md'
 
 permissions:

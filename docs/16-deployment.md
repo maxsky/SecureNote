@@ -444,12 +444,17 @@ Worker 级的 Access 是 Cloudflare 在 2025 年 10 月加的。下面的步骤�
 
 - 用 `git ls-remote` 列出上游的 `v*` 标签，取版本号最大的正式版本 `vX.Y.Z`；勾了 `include_rc` 时也接受预发布的 `vX.Y.Z-beta.N`、`vX.Y.Z-rc.N`。排序用 `versionsort.suffix=-beta` 和 `-rc`：同号的 beta 排在 rc 之前，rc 排在正式版之前。
 - 合并进运行时选的分支（应当是 Workers Builds 部署的分支）并推送，Workers Builds 随之部署。合并提交写明版本号。
-- 已经包含这个版本时什么都不做。有冲突、和上游没有共同的历史时停下，不推送，列出冲突的文件。
-- 新版本改了 `.github/workflows/` 下的文件时，默认的 `GITHUB_TOKEN` 推不上去（它的权限里没有 `workflows`），工作流在推送前停下，提示配置仓库机密 `SYNC_TOKEN`（细粒度令牌，只给这个仓库的 Contents 和 Workflows 写权限）；配了就用它检出和推送。
+- 已经包含这个版本时什么都不做。有冲突时停下，不推送，列出冲突的文件。
+- 一键部署按钮建的仓库（分支 `main`）是上游某个提交的拷贝：只有一个提交，没有共同的历史，没有 `.github`，改了 `package.json` 和 `wrangler.jsonc` 的 `name`，`wrangler.jsonc` 里多了 `database_id`。部署者把工作流文件原样粘进自己的仓库后也能用，所以这个文件不能依赖仓库里别的文件。第一个提交不在上游历史里的仓库都按这种办：
+    - 在运行的机器上算出合并结果，只推一个普通的提交：唯一的父提交是原来的分支头，说明末尾用 `Upstream-Commit: <完整的提交号>` 记下升到了上游的哪个提交。不推上游的历史：里面有改过 `.github/workflows` 的提交，默认的 `GITHUB_TOKEN` 不一定能推。
+    - `.github` 一律保留自己的那份，不参与合并，也不需要 `SYNC_TOKEN`。
+    - 合并的起点只认上游的 `release` 分支、默认分支和发布标签的历史里有的提交。依次看：和上游的共同祖先（部署者在电脑上合并过上游的历史时才有）、分支上最近一次记下的 `Upstream-Commit`，两个都有时用新的；都没有时，找除了 `.github`、`package.json`、`wrangler.jsonc` 之外和第一个提交内容完全相同的上游提交，有几个时取这两个文件差得最少的。都找不到时停下，不推送。
+    - 被 `git revert` 撤回的升级不算（靠说明里的 `This reverts commit`），再运行时从更早的起点重新合并。`Upstream-Commit` 对不上时当没有，从更早的起点算，结果和现在的内容一样也会推一个提交，把记录补上。
+    - `package.json` 的 `name` 和 `version` 之间要隔着别的字段；`wrangler.jsonc` 里 `name` 的上下一行、D1 那一项最后一个字段的上下一行不要改，新字段加在别处：挨着的两处改动 git 会当成冲突。测试用仓库里真的这两个文件核对常见的改动。
+- fork 出来的仓库，新版本改了 `.github/workflows/` 下的文件时，默认的 `GITHUB_TOKEN` 推不上去（它的权限里没有 `workflows`），工作流在推送前停下，提示配置仓库机密 `SYNC_TOKEN`（细粒度令牌，只给这个仓库的 Contents 和 Workflows 写权限）；配了就用它检出和推送。
 - 用 `GITHUB_TOKEN` 推送的提交不会触发别的工作流，所以合并之后 CI 不跑；Workers Builds 是 GitHub App，不受影响。
 - 输入只经环境变量进脚本，上游名按 `owner/name` 校验；在上游仓库自己身上运行时什么都不做。
-- 2026-11-29 把脚本抽出来，在本地用模拟的上游和 fork 走过九种情况：只取正式版、包含 rc、已经是最新、输入不合法、在上游自己身上运行、有冲突（远端没变）、改了工作流文件（没有 `SYNC_TOKEN` 时停下、远端没变；有时推上去）、没有共同的历史。都符合预期。还没有在 GitHub 上实际运行过。
-- 一键部署创建的仓库是不是 fork、和上游有没有共同的历史，待实测。没有共同历史时，第一次要在自己的电脑上合并。
+- 测试在 `scripts/sync-upstream.test.mjs`：取出工作流文件里的脚本，在本地对着模拟的上游、fork 和按钮建的仓库运行，不联网。还没有在 GitHub 上实际运行过。
 
 上游自己的实例从 `release` 分支部署（[19](19-decisions.md) 的 C24），那是维护者的发布流程；fork 出来的仓库用默认的 `master` 就行，「同步上游版本」合进的也是它，不用另建 `release`。
 

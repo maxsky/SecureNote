@@ -9,7 +9,7 @@
 | 编辑器 | schema、Markdown 输出、粘贴清洗、版本降级为只读；真实浏览器里的编辑、预览和 App 的桥 | Vitest（Node 里，以及 jsdom 里的 `*.jsdom.test.ts`）+ Playwright（`packages/editor/e2e/`） |
 | 同步 | 多设备并发下数据最终一致、不丢失 | 服务端测试；`sn_store` 对内存里的假服务端；App 与「Web」对真实本地实例交替写；双端联合测试：App 的同步引擎和 Web 自己的代码对同一个本地实例，走冲突矩阵和按种子随机的多端操作（第 5 节） |
 | Web 端到端 | 完整的用户流程 | Playwright |
-| 部署脚本 | 部署配置的叠加规则、`--config` 和 `SECURENOTE_CONFIG`、拒绝写进配置的机密；数据库和存储桶的区域参数、选存储桶的规则（`location.test.mjs`）；依赖的检查在 `scripts/deps/`：pub 和 OTPWard 的 Rust 包的公告查询、pub 的年龄门（第 7 节） | `node --test`（`scripts/` 下的 `*.test.mjs`，含子目录，`yarn test:scripts`） |
+| 部署脚本 | 部署配置的叠加规则、`--config` 和 `SECURENOTE_CONFIG`、拒绝写进配置的机密；数据库和存储桶的区域参数、选存储桶的规则（`location.test.mjs`）；「同步上游版本」工作流里的脚本，对着本地模拟的上游、fork 和一键部署按钮建的仓库运行（`sync-upstream.test.mjs`）；依赖的检查在 `scripts/deps/`：pub 和 OTPWard 的 Rust 包的公告查询、pub 的年龄门（第 7 节） | `node --test`（`scripts/` 下的 `*.test.mjs`，含子目录，`yarn test:scripts`） |
 | 升级 | 在有数据的旧库上执行之后的迁移；从上一个版本升级上来，数据、会话、旧笔记都在 | 服务端测试（每个迁移边界）；`yarn e2e:upgrade`（Playwright，真的跑两个版本，见 [16](16-deployment.md) 第 6.3 节） |
 | 新旧版本兼容 | 旧 App 连新实例照常能用；新 App 连旧实例照常能用，实例太旧时提示先更新实例；App 太旧时提示先更新 App | 契约兼容检查（第 9 节）；`apps/mobile/tool/compat.py`（模拟器上真的跑两个版本，第 10 节） |
 | App（第二阶段） | 本地数据库（每条列表查询的查询计划里没有临时排序）、同步引擎、桥协议、加密、接口客户端、各页；设备上的平台通道、WebView、附件、应用锁；断网读写、联网后和 Web 一致的验收 | `flutter_test`、`dart test`（三个本地包）、`integration_test`（模拟器、真机）；桥的网页一侧用编辑器包的 Playwright。见第 9 节末尾 |
@@ -175,7 +175,7 @@ CPU 时间本地量不准，要在部署的实例上量：`wrangler tail --forma
 - 只有推送到 master、以及目标是 master 的合并请求才触发，dev 不触发。
 - 什么时候推 master（2026-12-08 定的，为了不超过每月 2000 分钟的免费额度，D44）：提交照常推 dev（备份、换电脑用），master 每天收尾或一个阶段做完时推一次，一批提交只跑一轮 CI。白天用 `scripts/ci-local.sh` 在本机自查（见下面）。12 月 1–8 日每个提交都推 master，8 天用了 2033 分钟（98 次推送、305 次运行，E2E 占 42%、Mobile 占 38%）；一天推一次、E2E 推送时只跑桌面，估计每月 1000 分钟左右。
 - 改什么跑什么：按部分分成几个工作流，各自只在自己用到的路径变了时才跑。除了 Site，各处的 Markdown 只算文档。
-  - `server.yml`（Server）：服务端（`apps/server/`）和根目录的部署脚本（`scripts/`）。格式、类型检查、测试（附件存储走 R2 绑定和 S3 接口各一遍）、契约、部署脚本的测试、服务端和根目录依赖的漏洞扫描。接口契约包（`packages/api-contract/`）和 `deploy/`（部署配置的测试读 `deploy/example.jsonc`）变了也跑。`scripts/ci-local.sh`（本机照跑各工作流的脚本，见本节的「生产的上线」）不算。
+  - `server.yml`（Server）：服务端（`apps/server/`）和根目录的部署脚本（`scripts/`）。格式、类型检查、测试（附件存储走 R2 绑定和 S3 接口各一遍）、契约、部署脚本的测试、服务端和根目录依赖的漏洞扫描。接口契约包（`packages/api-contract/`）和 `deploy/`（部署配置的测试读 `deploy/example.jsonc`）、`wrangler.jsonc` 和 `sync-upstream.yml`（「同步上游版本」的测试要用）变了也跑。`scripts/ci-local.sh`（本机照跑各工作流的脚本，见本节的「生产的上线」）不算。
   - `web.yml`（Web）：前端（`apps/web/`）和共用包（`packages/`）。格式、代码检查、类型检查、单元测试、构建前端、它们依赖的漏洞扫描。服务端的 `src/version.ts`、`package.json` 和根目录的 `LICENSE` 变了也跑：前端的单元测试核对版本号、协议和作者。
   - `e2e.yml`（E2E）：端到端。测的是服务端、前端和共用包连起来的样子，哪一处变了都跑；根目录的 `wrangler.jsonc` 和 `scripts/` 里的两个部署配置脚本也算，`e2e/run.mjs` 用它们拼本地实例的配置。各处的单元测试（服务端、前端、共用包各自的 `test/`）不算，这里不跑它们；编辑器包的 `test/fixtures/` 例外，它的浏览器测试要用（2026-12-08 起）。
   - `site.yml`（Site）：官网的格式、代码检查、类型检查、构建和依赖漏洞扫描。触发的路径和 Workers Builds 里官网的构建监视路径一致（[19](19-decisions.md) D36），另加 `tsconfig.base.json`（官网的工具脚本继承它），以及官网用到的前端两个文件 `apps/web/build/source-url.ts`、`apps/web/scripts/lib/headers.mjs`。它不排除 Markdown：`apps/site/` 下的 Markdown 变了也跑。

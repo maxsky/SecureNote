@@ -165,7 +165,7 @@ M12 阶段 8，维护者要求的。三块各请了一个只读的审查（不�
 
 | 说法 | 证据 | 结论 |
 |---|---|---|
-| 升级只跟正式版本的标签 | `.github/workflows/sync-upstream.yml`：不勾 `include_rc` 时只认 `vX.Y.Z`，按标签取提交，只能手动触发，不跑上游的代码 | 通过。标签没有签名，上游账号被攻破时照样能新建一个标签：接受的局限。还没有在 GitHub 上真跑过 |
+| 升级只跟正式版本的标签 | `.github/workflows/sync-upstream.yml`：不勾 `include_rc` 时只认 `vX.Y.Z`，按标签取提交，只能手动触发，不跑上游的代码。一键部署按钮建的仓库，合并的起点（包括提交说明里记的 `Upstream-Commit`）只认上游的 `release` 分支、默认分支、发布标签的历史里有的提交，合并进来的仍然只有发布标签，不需要 `SYNC_TOKEN` | 通过。标签没有签名，上游账号被攻破时照样能新建一个标签：接受的局限。还没有在 GitHub 上真跑过 |
 | 依赖锁定 | npm：`yarn.lock` 带校验和，`--immutable`，不跑第三方的安装脚本，不装发布不满 1 天的；pub：`pubspec.lock` 带 sha256，CI 用 `--enforce-lockfile`，SQLite3MultipleCiphers 按写死的 SHA-256 核对；Gradle：版本写死，没有哈希校验 | Gradle 的发行包：这次修了（见 6.4 第 14 条）。Gradle 的依赖只固定了版本：留下的事项 |
 | 已知漏洞 | `yarn npm audit --all --recursive --severity moderate`：没有高危；中危两条（`minimatch` 经 Nuxt 的构建工具、`node-domexception` 经 wrangler）都不进产物。pub 的 188 个包用 OSV 查过，没有公告 | 通过。原来只在相关路径改了时才扫，pub 不扫：这次修了（见 6.4 第 14 条） |
 | 签名的密码不进命令行和日志；证书指纹写死 | `apps/mobile/tool/release.py`：从钥匙串取、只放进子进程的环境变量、不打印；`CERT_SHA256` 写死，签名方案、签名者个数、证书集合都要对上，构建时和上传前各核对一次 | 通过。编辑页的包可以用现成的、不受「工作区干净」约束：这次修了（见 6.4 第 13 条） |

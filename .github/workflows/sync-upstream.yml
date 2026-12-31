@@ -3,6 +3,9 @@
 # - 只跟随打了标签的发布版本，不跟主干上没发布的提交（docs/05-threat-model.md 第 3 节）。
 # - 合并进运行时选的那个分支（「Use workflow from」），应当是 Workers Builds 部署的分支；推送后它自动部署。
 # - 有冲突时什么都不推，列出冲突的文件，要在自己的电脑上合并。
+# - 「Deploy to Cloudflare」按钮建的仓库也能用：把这个文件原样放进仓库的 .github/workflows/sync-upstream.yml。
+#   那种仓库是一份拷贝，不带上游的历史：每次升级只推一个普通的提交，说明末尾的 Upstream-Commit 记着升到了上游的哪个提交，
+#   下次从那里接着合并。仓库里的 .github 一直用自己那份，不跟上游变，也用不着下面说的 SYNC_TOKEN。
 # - 新版本改了 .github/workflows/ 下的文件时，默认的 GITHUB_TOKEN 推不上去（GitHub 的限制），
 #   要加一个仓库机密 SYNC_TOKEN：细粒度令牌，只给这个仓库的 Contents 和 Workflows 写权限。
 # - 用 GITHUB_TOKEN 推送的提交不会触发别的工作流（CI），Workers Builds 不受影响。
@@ -79,14 +82,105 @@ jobs:
           git fetch --no-tags upstream "refs/tags/$tag"
           target=$(git rev-parse 'FETCH_HEAD^{commit}')
 
+          # 最早的提交不在上游的历史里：不是 fork，是「Deploy to Cloudflare」按钮建的那种拷贝。
+          # 只推一个普通的提交，不带上游的历史：里面有改过工作流文件的提交，GITHUB_TOKEN 不能推
+          root=$(git rev-list --first-parent HEAD | tail -n 1)
+          if ! git merge-base --is-ancestor "$root" "$target"; then
+            # 合并的起点只认上游的 release 分支、默认分支和发布标签里的提交
+            refspecs=('+HEAD:refs/sync-upstream/default' '+refs/tags/v*:refs/sync-upstream/tags/v*')
+            if [[ -n "$(git ls-remote upstream refs/heads/release)" ]]; then
+              refspecs+=('+refs/heads/release:refs/sync-upstream/release')
+            fi
+            git fetch --quiet --no-tags upstream "${refspecs[@]}"
+            while read -r ref; do
+              git update-ref -d "$ref"
+            done < <(git for-each-ref --format='%(refname)' refs/sync-upstream/tags \
+              | grep -vE '/v[0-9]+\.[0-9]+\.[0-9]+(-(beta|rc)\.[0-9]+)?$' || true)
+
+            # 一、和上游的共同祖先：部署者在自己的电脑上合并过上游的历史时才有
+            base=$(git merge-base HEAD $(git for-each-ref --format='%(refname)' refs/sync-upstream) || true)
+
+            # 二、最近一次升级记下的上游提交。从新到旧看，被 git revert 撤回的升级不算（撤回又被撤回的照算）
+            recorded=''
+            reverted=''
+            while [[ -z "$recorded" ]] && read -r commit; do
+              [[ "$reverted" != *"$commit"* ]] || continue
+              undone=$(git log -1 --format=%B "$commit" | grep -oE '^This reverts commit [0-9a-f]{40}' || true)
+              if [[ -n "$undone" ]]; then
+                reverted+=" $undone"
+                continue
+              fi
+              sha=$(git log -1 --format='%(trailers:key=Upstream-Commit,valueonly)' "$commit" | grep -E '^[0-9a-f]{40}$' | tail -n 1 || true)
+              if [[ -n "$sha" && -n "$(git for-each-ref --contains "$sha" refs/sync-upstream 2> /dev/null)" ]]; then
+                recorded=$sha
+              fi
+            done < <(git rev-list --topo-order --grep='^This reverts commit ' --grep='^Upstream-Commit: ' HEAD --not --glob=refs/sync-upstream)
+            # 两个都有时用新的
+            if [[ -n "$recorded" ]] && { [[ -z "$base" ]] || ! git merge-base --is-ancestor "$recorded" "$base"; }; then
+              base=$recorded
+            fi
+
+            # 三、第一次升级：找第一个提交是从上游哪个提交拷来的。按钮只去掉了 .github、改了 package.json 和 wrangler.jsonc，
+            # 所以比这三样之外的全部内容（目录的编号由里面的全部内容算出来）
+            if [[ -z "$base" ]]; then
+              content_of() { git ls-tree "$1" | grep -vE $'\t(\\.github|package\\.json|wrangler\\.jsonc)$' || true; }
+              content=$(content_of "$root")
+              fewest=''
+              # 从新到旧。内容相同的可能有几个（之间只改了那三样）：取 package.json 和 wrangler.jsonc 差得最少的，一样少时取新的
+              while [[ -n "$content" ]] && read -r commit; do
+                [[ "$(content_of "$commit")" == "$content" ]] || continue
+                lines=$(git diff --numstat "$commit" "$root" -- package.json wrangler.jsonc | awk '{ n += $1 + $2 } END { print n + 0 }')
+                if [[ -z "$fewest" ]] || (( lines < fewest )); then
+                  fewest=$lines
+                  base=$commit
+                fi
+              done < <(git rev-list --topo-order --glob=refs/sync-upstream)
+            fi
+            if [[ -z "$base" ]]; then
+              echo "::error::$BRANCH and $UPSTREAM have no common history, and the first commit does not match any upstream commit, so $tag cannot be merged automatically. See https://securenote.maxsky.cc/help/upgrade/."
+              exit 1
+            fi
+
+            if git merge-base --is-ancestor "$target" "$base"; then
+              echo "Already up to date: $BRANCH contains $tag."
+              echo "Already up to date: \`$BRANCH\` contains \`$tag\`." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            base=$(git merge-base "$base" "$target")
+            echo "Upgrading from upstream commit $base"
+
+            # .github 不参与合并：起点和新版本里的都先换成这个仓库现在的那份
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            with_own_github() {
+              { git ls-tree "$1" | grep -v $'\t\\.github$'; git ls-tree HEAD -- .github; } | git mktree \
+                | xargs -I {} git commit-tree {} -m 'merge input'
+            }
+            from=$(with_own_github "$base")
+            to=$(with_own_github "$target")
+            status=0
+            merged=$(git merge-tree --write-tree --name-only --no-messages --merge-base="$from" HEAD "$to") || status=$?
+            if (( status == 1 )); then
+              echo "Conflicting files:"
+              tail -n +2 <<< "$merged" | sed 's/^/  /'
+              echo "::error::Merging $tag conflicts with changes in this repository. Nothing was pushed; merge it on your own computer, starting from upstream commit $base (https://securenote.maxsky.cc/help/upgrade/)."
+              exit 1
+            elif (( status != 0 )); then
+              echo "::error::git merge-tree failed ($status)."
+              exit 1
+            fi
+
+            commit=$(git commit-tree "$merged" -p HEAD -m "chore: upgrade to upstream release $tag" -m "Upstream-Commit: $target")
+            git push origin "$commit:refs/heads/$BRANCH"
+            echo "Merged $tag into $BRANCH."
+            echo "Merged \`$tag\` into \`$BRANCH\`." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           if git merge-base --is-ancestor "$target" HEAD; then
             echo "Already up to date: $BRANCH contains $tag."
             echo "Already up to date: \`$BRANCH\` contains \`$tag\`." >> "$GITHUB_STEP_SUMMARY"
             exit 0
-          fi
-          if ! git merge-base HEAD "$target" > /dev/null; then
-            echo "::error::$BRANCH and $UPSTREAM have no common history, so $tag cannot be merged automatically. See https://securenote.maxsky.cc/help/upgrade/."
-            exit 1
           fi
 
           git config user.name 'github-actions[bot]'
