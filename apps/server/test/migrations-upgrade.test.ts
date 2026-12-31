@@ -5,7 +5,8 @@
 // - 抄过去的每一行、每一列原样还在；
 // - 后来加的列取的是它的默认值；
 // - 最后的表结构和全新安装的一样；
-// - 数据用到的表那时都有了的边界：现在的接口读出来和 env.DB 上一样，还能登录、写入、创建私密笔记本。
+// - 现在的接口读出来和 env.DB 上一样，还能登录、写入、创建私密笔记本。
+// 第一个迁移是 1.1.0 的完整表结构，之后没有新的迁移时没有边界要试。
 // 数据是现在的代码造的（只取那时有的列），所以这里测的是迁移本身。旧版本的代码真实写出来的数据由 yarn e2e:upgrade 覆盖。
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
@@ -66,23 +67,14 @@ async function rowsOf(database: D1Database, table: string, columns: string[]): P
     return results.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 }
 
-/** 删掉 UPGRADE_DB 里的全部表。有外键的边界上要先删子表：删不掉的留到下一轮 */
+/** 删掉 UPGRADE_DB 里的全部表 */
 async function emptyUpgradeDb(): Promise<void> {
-    for (let round = 0; round < 10; round++) {
-        const { results } = await upgradeDb
-            .prepare(
-                `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'`,
-            )
-            .all<{ name: string }>();
-        if (results.length === 0) return;
-        for (const { name } of results) {
-            await upgradeDb
-                .prepare(`DROP TABLE "${name}"`)
-                .run()
-                .catch(() => {});
-        }
-    }
-    throw new Error('could not empty UPGRADE_DB');
+    const { results } = await upgradeDb
+        .prepare(
+            `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'`,
+        )
+        .all<{ name: string }>();
+    for (const { name } of results) await upgradeDb.prepare(`DROP TABLE "${name}"`).run();
 }
 
 /** 迁移之后列的默认值（PRAGMA 给出的是 SQL 字面量） */
@@ -184,7 +176,7 @@ beforeAll(async () => {
     expect(
         (await t.post(`/api/v1/notes/${id(11)}/shares`, { expires_in_hours: 168 }, { cookie: t.cookie })).status,
     ).toBe(200);
-    // 验证码器：启用、两条条目（停在验证码器之后的边界上，otp 那一行要带着后来加的列升上去）。
+    // 验证码器：启用、两条条目。
     // 时钟先走一秒：会话列表按登录时间排，同一时刻登录的两个会话先后不定
     t.clock.advance(1000);
     const phone = await appSession(t, '手机');
@@ -238,25 +230,25 @@ describe('在有数据的旧库上执行之后的迁移', () => {
         );
     });
 
+    it('第一个迁移的名字没变：1.1.0 起的实例靠它跳过建表，改了名，它们升级时会因为表已经存在而失败', () => {
+        expect(MIGRATIONS[0]!.name).toBe('20261216124143_otp_slot_signature/migration.sql');
+    });
+
     for (let applied = 1; applied < MIGRATIONS.length; applied++) {
         const boundary = MIGRATIONS[applied - 1]!.name.split('/')[0]!;
         it(`停在 ${boundary} 的库：数据原样还在，新列是默认值`, async () => {
             await emptyUpgradeDb();
             await applyD1Migrations(upgradeDb, MIGRATIONS.slice(0, applied));
 
-            // 按那时的表和列把数据抄过去。那时还有外键，子表可能排在父表前面：放进同一批，外键检查推迟到提交时
+            // 按那时的表和列把数据抄过去
             const columnsByTable: Record<string, string[]> = {};
-            const inserts: D1PreparedStatement[] = [upgradeDb.prepare('PRAGMA defer_foreign_keys = ON')];
-            const tables = await tablesOf(upgradeDb);
-            // 验证码器之前的边界：那时的代码不会写 otp 这条流（sync_meta 的 CHECK 也不认它），这一行由迁移补上
-            const beforeOtp = !tables.includes('otp');
-            for (const table of tables) {
+            const inserts: D1PreparedStatement[] = [];
+            for (const table of await tablesOf(upgradeDb)) {
                 const columns = (await columnsOf(upgradeDb, table)).map((column) => column.name);
                 columnsByTable[table] = columns;
                 const list = columns.map((name) => `"${name}"`).join(', ');
                 const marks = columns.map((_, i) => `?${i + 1}`).join(', ');
                 for (const row of await rowsOf(db, table, columns)) {
-                    if (beforeOtp && table === 'sync_meta' && row.scope === 'otp') continue;
                     inserts.push(
                         upgradeDb
                             .prepare(`INSERT INTO "${table}" (${list}) VALUES (${marks})`)
@@ -273,15 +265,7 @@ describe('在有数据的旧库上执行之后的迁移', () => {
             await applyD1Migrations(upgradeDb, MIGRATIONS);
 
             for (const [table, before] of Object.entries(old)) {
-                let after = await rowsOf(upgradeDb, table, before.columns);
-                if (beforeOtp && table === 'sync_meta') {
-                    // 已经认领的实例，迁移给它补上 otp 这条流，序号从 0 开始
-                    expect(after.filter((row) => row.scope === 'otp')).toEqual(
-                        before.rows.length > 0 ? [{ scope: 'otp', seq: 0, min_valid_seq: 0 }] : [],
-                    );
-                    after = after.filter((row) => row.scope !== 'otp');
-                }
-                expect(after, table).toEqual(before.rows);
+                expect(await rowsOf(upgradeDb, table, before.columns), table).toEqual(before.rows);
                 for (const column of await columnsOf(upgradeDb, table)) {
                     if (before.columns.includes(column.name)) continue;
                     const values = (await rowsOf(upgradeDb, table, [column.name])).map((row) => row[column.name]);
@@ -302,8 +286,7 @@ describe('在有数据的旧库上执行之后的迁移', () => {
             expect(await schema(upgradeDb)).toEqual(await schema(db));
             expect(await orphanRows(upgradeDb)).toEqual([]);
 
-            // 数据用到的表那时都有了（分享是最后加的）：现在的代码读写升级后的库
-            if (!MIGRATIONS.slice(0, applied).some((migration) => migration.name.includes('_shares/'))) return;
+            // 现在的代码读写升级后的库
             const u: Claimed = {
                 ...createTestApp({ DB: upgradeDb, ...withFiles() }),
                 cookie: t.cookie,
