@@ -5,6 +5,7 @@
 ## 未发布
 
 - 可以用「Deploy to Cloudflare」按钮一键部署，数据库和附件的区域都能在那一页选好，见[帮助](https://securenote.maxsky.cc/zh/help/deploy/)。
+- 「同步上游版本」支持用一键部署按钮建的仓库：第一次升级前把工作流文件加进自己的仓库，以后点一下就能升级，见[升级和回滚](https://securenote.maxsky.cc/zh/help/upgrade/)。
 - 认领页显示数据库和附件各在哪个区域；机密没设好时，写明去哪里改。
 - 开源许可里 `@` 开头的包排在最前，别的按 ASCII 排，网页、App 和官网一样。
 

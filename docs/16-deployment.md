@@ -34,7 +34,7 @@ README 和官网的帮助里有「Deploy to Cloudflare」按钮，地址指定�
 
 **在控制台里「创建应用 → 导入仓库」也是一样**：构建命令留空，部署命令填 `yarn deploy`。
 
-- 按钮建出来的仓库（2026-12-31 实测）：分支是 `main`，只有一个提交，和上游没有共同的历史；`.github` 目录不带过去，所以没有「同步上游版本」；`package.json` 和 `wrangler.jsonc` 的 `name` 改成用户填的项目名，`wrangler.jsonc` 里写进数据库的 id。锁文件里的名字因此对不上，`.yarnrc.yml` 关掉了默认的严格检查（`enableImmutableInstalls: false`），我们的 CI 明确写 `--immutable`。
+- 按钮建出来的仓库（2026-12-31 实测）：分支是 `main`，只有一个提交，和上游没有共同的历史；`.github` 目录不带过去，所以没有「同步上游版本」，要自己把工作流文件加进去（第 6.1 节）；`package.json` 和 `wrangler.jsonc` 的 `name` 改成用户填的项目名，`wrangler.jsonc` 里写进数据库的 id。锁文件里的名字因此对不上，`.yarnrc.yml` 关掉了默认的严格检查（`enableImmutableInstalls: false`），我们的 CI 明确写 `--immutable`。
 - 设置页读仓库时用的是浏览器所在网络的 GitHub 匿名访问次数（每小时 60 次），用完了会报 Failed to get repository contents，过一小时或换个网络就好（按现象推断的，官方没有写）。
 - 根目录的 `package.json` 特意没有叫 `build` 的脚本（构建前端是 `yarn build:web`）：控制台会把 `build` 脚本自动填成构建命令，有它的话每个人都得手动改一遍。
 - 部署命令不要用默认的 `npx wrangler deploy`：它不执行数据库迁移，第一次部署后数据库是空的。
