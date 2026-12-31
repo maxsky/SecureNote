@@ -164,7 +164,7 @@ test('认领页：显示数据库和附件各在哪个区域，取不到时不�
         await fieldIn(isolatedPage, 'password').fill(PASSWORD);
         await fieldIn(isolatedPage, 'password-confirm').fill(PASSWORD);
         await isolatedPage.getByTestId('submit').click();
-        await expect(isolatedPage.getByTestId('form-error')).toContainText('设置 → 变量和机密');
+        await expect(isolatedPage.getByTestId('form-error')).toContainText('设置 → 运行时变量和密钥');
         await expect(regionsBlock).toBeVisible();
     } finally {
         await isolated.close();

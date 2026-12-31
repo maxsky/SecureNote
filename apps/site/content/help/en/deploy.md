@@ -188,7 +188,7 @@ Be careful about renaming things after you have deployed. A new `name` creates a
 
 ### The claim page says a secret is missing
 
-The message is "The INSTANCE_SECRET or SETUP_TOKEN secret is missing or too short." Check that you added both, that they are long enough, that neither still holds the example text from the one-click page (it starts with `replace-with`), and that they are not among the build variables: they belong under the Worker's own Variables and Secrets. Until both are right, nobody can claim the instance.
+The message is "INSTANCE_SECRET or SETUP_TOKEN is missing, too short, or still the placeholder from the example." Check that you added both, that they are long enough, that neither still holds the example text from the one-click page (it starts with `replace-with`), and that they are not among the build variables: they belong under the Worker's own Variables and Secrets. Until both are right, nobody can claim the instance.
 
 ### The one-click page says "Failed to get repository contents"
 
@@ -219,12 +219,14 @@ If you changed it by mistake, put the old value back and everything works again,
 
 ### Change the region of an instance in use
 
-You can delete the database and create it again under the same name in a new region. Buckets are different: a bucket recreated under the same name stays in its original region, so a new region means a new bucket. Change both together if you can, because with only a new bucket the import leaves you with two copies of every note. If the instance has no attachments yet, you can change just the bucket region and deploy; there is nothing to move.
+**Not claimed yet**: there is no data to move, so the easiest way is to deploy again. Delete the new Worker, database and bucket, and the new repository too if you used one-click deploy, then start over from [step 2](#step-2-deploy). A bucket in another region has a different name, so the old one can also stay.
+
+**Already claimed**: follow the steps below. You can delete the database and create it again under the same name in a new region. Buckets are different: a bucket recreated under the same name stays in its original region, so a new region means a new bucket. Change both together if you can, because with only a new bucket the import leaves you with two copies of every note. If the instance has no attachments yet, you can change just the bucket region and deploy; there is nothing to move.
 
 1. Let all devices finish syncing, then export: under Settings · Export and import, select **Include attachment files**, unlock the vault first, and choose **Export encrypted**. If you use the authenticator, export an encrypted backup in the app as well; it is not part of this file.
 2. Open the export and check that everything is there. **The next step deletes the database for good.**
 3. Delete the database but keep the Worker: run `yarn wrangler d1 delete <database name>`, or delete it on the D1 page of the dashboard.
-4. Set the new region, in the build variables if you use GitHub or in the options on the command line, and deploy again. If the bucket changes, you get a warning that attachments in the old one will no longer show up. This is expected.
+4. Set the new region, in the build variables if you use GitHub or in the options on the command line. If you used one-click deploy, first remove the `"database_id"` entry from `wrangler.jsonc` in your repository; it points to the database you deleted. Then deploy again. If the bucket changes, you get a warning that attachments in the old one will no longer show up. This is expected.
 5. The new database is empty. Add `SETUP_TOKEN` again, claim the instance, and delete the token.
 6. If the export includes a vault, create a new vault and unlock it. Then [import](backup.md) the file from step 1.
 7. Add your passkeys again. In the app, remove the instance and add it again, then import the authenticator from the encrypted backup you made in step 1.

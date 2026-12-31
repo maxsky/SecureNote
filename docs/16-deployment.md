@@ -230,6 +230,8 @@ D1 数据库的主库、R2 存储桶都固定在一个区域里，Worker 在离�
 
 **为什么桶的区域必须指定、桶名带上区域**：R2 文档说「Location Hints are only honored the first time a bucket with a given name is created」，同名的桶删掉再建，用的一律是第一次的区域，没有时间限制（实测：先在 APAC 建过的名字，删掉后指定 ENAM 重建，结果还在 APAC）。数据库建错了能删掉重来，桶建错了这个名字就废了。所以不让它悄悄落在构建机附近；名字带上区域，一眼看得出它在哪里，换区域就是换名字。
 
+**认领页列出实际的区域**：数据库的取自 D1 的查询结果；存储桶的由部署脚本核对后用 `--define __BUCKET_REGION__` 注入。读不到时写「未知」，两个都读不到时不显示。区域不对的，认领之前重新部署一份最省事。
+
 **部署脚本怎么做**：
 
 - 设了 `SECURENOTE_R2_LOCATION` 就等于要带 R2，不用再设 `SECURENOTE_R2=true`。`SECURENOTE_R2=false` 或 `--no-r2` 优先。

@@ -165,7 +165,7 @@ export default {
             },
             secrets: {
                 title: '添加机密',
-                body: '一键部署时已经填好。别的方式在 Worker 的「设置 → 变量和机密」里添加 `INSTANCE_SECRET`（至少 32 个随机字符）和 `SETUP_TOKEN`（至少 24 个字符）。',
+                body: '一键部署时已经填好。别的方式在 Worker 的「设置 → 运行时变量和密钥」里添加 `INSTANCE_SECRET`（至少 32 个随机字符）和 `SETUP_TOKEN`（至少 24 个字符）。',
             },
             claim: {
                 title: '认领',

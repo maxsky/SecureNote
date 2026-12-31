@@ -256,7 +256,8 @@ describe('错误提示', () => {
 
     it('认领时机密没配置：说清哪几种情况、去哪里改；登录时是通用的说法', () => {
         const message = describeAuthError(api('not_configured', 503), 'setup');
-        for (const part of ['SETUP_TOKEN', '占位文字', '设置 → 变量和机密', '刷新']) expect(message).toContain(part);
+        for (const part of ['SETUP_TOKEN', '占位文字', '设置 → 运行时变量和密钥', '刷新'])
+            expect(message).toContain(part);
         expect(describeAuthError(api('not_configured', 503), 'login')).not.toContain('占位文字');
     });
 

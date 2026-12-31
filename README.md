@@ -122,7 +122,7 @@ yarn deploy --r2-location apac      # 不要附件就换成 yarn deploy --no-r2
 
 ### 要设的东西
 
-**机密**（Worker → 设置 → 变量和机密，类型选「机密」；或者 `yarn wrangler secret put <名字>`）：
+**机密**（Worker → 设置 → 运行时变量和密钥，类型选「密钥」；或者 `yarn wrangler secret put <名字>`）：
 
 | 名字 | 必填 | 说明 |
 |---|---|---|

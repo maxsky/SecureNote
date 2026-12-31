@@ -84,7 +84,7 @@ export default {
         kdfFailed: '密钥派生失败，可能是内存不足。请关闭其它标签页后重试。',
         wrongSetupToken: '认领密钥不正确。',
         setupNotConfigured:
-            'INSTANCE_SECRET 或 SETUP_TOKEN 没有设置、太短，或者还是示例里的占位文字。请在 Cloudflare 控制台里这个 Worker 的「设置 → 变量和机密」中修改，改完刷新本页。',
+            'INSTANCE_SECRET 或 SETUP_TOKEN 没有设置、太短，或者还是示例里的占位文字。请在 Cloudflare 控制台里这个 Worker 的「设置 → 运行时变量和密钥」中修改，改完刷新本页。',
         wrongResetToken: '重置密钥不正确。',
         wrongPassword: '主密码不正确。',
         resetTokenUsed: 'RESET_TOKEN 已用过，请在 Cloudflare 控制台换个新值后重试。',
