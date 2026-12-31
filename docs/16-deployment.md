@@ -32,6 +32,7 @@
 
 **在控制台里「创建应用 → 导入仓库」也是一样**：构建命令留空，部署命令填 `yarn deploy`。
 
+- 按钮建出来的仓库（2026-12-31 实测）：分支是 `main`，只有一个提交，和上游没有共同的历史；`.github` 目录不带过去，所以没有「同步上游版本」；`package.json` 和 `wrangler.jsonc` 的 `name` 改成用户填的项目名，`wrangler.jsonc` 里写进数据库的 id。锁文件里的名字因此对不上，`.yarnrc.yml` 关掉了默认的严格检查（`enableImmutableInstalls: false`），我们的 CI 明确写 `--immutable`。
 - 根目录的 `package.json` 特意没有叫 `build` 的脚本（构建前端是 `yarn build:web`）：控制台会把 `build` 脚本自动填成构建命令，有它的话每个人都得手动改一遍。
 - 部署命令不要用默认的 `npx wrangler deploy`：它不执行数据库迁移，第一次部署后数据库是空的。
 - `yarn deploy` 也不要填进构建命令：没有关掉「非生产分支的构建」时，构建命令在别的分支上也会执行，等于从那些分支部署到正式环境。
