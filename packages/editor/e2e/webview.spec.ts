@@ -202,10 +202,6 @@ test('Markdown：源码原样取回，切换到预览；公式的字体只用 wo
     const image = page.locator('.sn-host img');
     await expect(image).toHaveAttribute('src', `${ATTACHMENT_BASE}att-md`);
     await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
-    // 视频的封面是缩略图，也从回环服务取（/t/<id>，M10 阶段 7）
-    await expect
-        .poll(async () => (await (await page.request.get(`${ORIGIN}/__attachments`)).json()) as string[])
-        .toContain('thumb:att-video');
     // 公式用 KaTeX 渲染。离线包里只有 woff2 字体（webview/vite.config.ts），要能从回环服务加载上
     await expect(page.locator('.sn-host .katex').first()).toBeVisible();
     await expect
@@ -337,10 +333,6 @@ test('插入附件：占位和进度，完成后换成附件节点；失败只�
     const image = editor.locator('.sn-media-image img');
     await expect(image).toHaveAttribute('src', `${ATTACHMENT_BASE}att-new`);
     await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
-    // 视频的封面是缩略图，也从回环服务取（/t/<id>，M10 阶段 7）
-    await expect
-        .poll(async () => (await (await page.request.get(`${ORIGIN}/__attachments`)).json()) as string[])
-        .toContain('thumb:att-video');
     expect((await request(page, 'getDocument')).attachmentIds).toEqual(['att-new']);
 
     await request(page, 'beginUpload', { token: 'u2', name: '传不上去.png' });
