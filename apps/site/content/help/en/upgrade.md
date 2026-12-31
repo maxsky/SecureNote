@@ -15,14 +15,14 @@ Your current version is shown under Settings · About.
 
 ## Upgrade through GitHub
 
-Use this if you connected a GitHub repository when you [deployed](deploy.md). The repository includes a workflow that merges the latest release into your fork, and Cloudflare then deploys it.
+Use this if you connected a GitHub repository when you [deployed](deploy.md). If you used the one-click deploy button, do [the step below](#if-you-used-the-one-click-deploy-button) first. The repository includes a workflow that merges the latest release into your fork, and Cloudflare then deploys it.
 
 1. Open the **Actions** page of your fork. The first time, you have to enable workflows there.
 2. Select **Sync upstream release** on the left, then **Run workflow**. Fill in the form and run it.
 
    | Field | Value |
    |---|---|
-   | Use workflow from | The branch your instance is deployed from, usually `master` |
+   | Use workflow from | The branch your instance is deployed from, usually `master`, or `main` with the one-click deploy button |
    | Upstream repository | Keep the default, `maxsky/SecureNote` |
    | Include pre-releases | Off by default. Select it to get beta versions too |
 
@@ -32,15 +32,25 @@ Use this if you connected a GitHub repository when you [deployed](deploy.md). Th
 
 > Do not use the **Sync fork** button on GitHub. It brings in the latest unreleased code, which may be unstable.
 
+### If you used the one-click deploy button
+
+The repository created by the button does not include this workflow. Add it before your first upgrade; you only do this once:
+
+1. Open the [raw workflow file](https://raw.githubusercontent.com/maxsky/SecureNote/release/.github/workflows/sync-upstream.yml) and copy all of it.
+2. Open your repository on GitHub, select **Add file → Create new file**, and enter `.github/workflows/sync-upstream.yml` as the file name.
+3. Paste the file unchanged and commit it to the `main` branch.
+
+Then upgrade with the steps above and set **Use workflow from** to `main`. Each upgrade is a single commit and never changes the `.github` directory of your repository.
+
 ### If the workflow stops
 
 In these cases it pushes nothing and your instance is not affected:
 
 | The message contains | Cause | What to do |
 |---|---|---|
-| `conflicts with changes in this repository` | The new version changes a file you edited | [Merge on your computer](#upgrade-on-your-computer). Keep your settings in a deploy config instead of `wrangler.jsonc` and this does not happen |
+| `conflicts with changes in this repository` | The new version changes a file you edited | [Merge on your computer](#upgrade-on-your-computer), or follow [these steps](#conflicts-in-a-one-click-repository) for a one-click repository. Keep your settings in a deploy config instead of `wrangler.jsonc` and this does not happen |
 | `changes files under .github/workflows` | The new version changes a workflow file, which the default token may not push | Add a token as described below and run it again |
-| `no common history` | Your repository is not a fork | Merge once on your computer |
+| `no common history` | Your repository is not a fork, and its first commit matches nothing upstream | [Merge once on your computer](#upgrade-on-your-computer) with `--allow-unrelated-histories` |
 | `No release tag found` | There is no stable release to use | Check the upstream repository name. If only beta versions exist, include pre-releases |
 
 To add a token:
@@ -60,9 +70,32 @@ yarn install
 yarn deploy --r2-location apac
 ```
 
-- If there are conflicts, resolve and commit them before you continue. If the repositories have no common history, add `--allow-unrelated-histories` to the merge command and expect more conflicts.
+- If there are conflicts, resolve and commit them before you continue.
+- If the one-click deploy button created your repository, do not use `git merge`. Follow [the steps below](#conflicts-in-a-one-click-repository) instead.
+- For any other repository without common history, add `--allow-unrelated-histories` to the merge command and expect more conflicts.
 - Use the same `yarn deploy` options as for your first deploy: `--r2-location <region>` with attachments, `--config <file>` with a deploy config.
 - If you connected a GitHub repository, run `git push` instead of the last line and Cloudflare deploys it.
+
+### Conflicts in a one-click repository
+
+When the workflow stops because of a conflict, the end of its log shows a 40-character commit ID after `starting from upstream commit`. This is the starting point. Clone your repository to your computer and run this in its directory, with the version you want:
+
+```bash
+git remote add upstream https://github.com/maxsky/SecureNote.git   # only once
+git fetch upstream --tags
+git diff --binary --output=.git/upgrade.patch <starting point> v1.2.0 -- . ":(exclude).github"
+git apply --3way .git/upgrade.patch
+```
+
+Open the files with conflicts, keep what you need, and remove the conflict markers. Then commit and push, and Cloudflare deploys it:
+
+```bash
+git add -A
+git commit -m "chore: upgrade to upstream release v1.2.0" -m "Upstream-Commit: $(git rev-parse 'v1.2.0^{commit}')"
+git push
+```
+
+Keep the `Upstream-Commit` line: the next upgrade continues from it. After that, use the workflow again as usual.
 
 ## Instances with attachments
 

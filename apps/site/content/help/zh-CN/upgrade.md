@@ -15,14 +15,14 @@ description: 把实例升级到新版本，升级出了问题怎么退回去。
 
 ## 用 GitHub 升级
 
-[部署](deploy.md)时连接了 GitHub 仓库的用这个办法。仓库里自带一个工作流，把最新的发布版本合并进你的仓库，Cloudflare 随后自动部署。
+[部署](deploy.md)时连接了 GitHub 仓库的用这个办法。用一键部署按钮部署的，先做[下面那一步](#用一键部署按钮部署的)。仓库里自带一个工作流，把最新的发布版本合并进你的仓库，Cloudflare 随后自动部署。
 
 1. 打开你 fork 的仓库的 **Actions** 页面。第一次要先点一下启用工作流。
 2. 左边选 **Sync upstream release**，点 **Run workflow**，填好后运行：
 
    | 项目 | 填什么 |
    |---|---|
-   | Use workflow from | 实例部署用的那个分支，通常是 `master` |
+   | Use workflow from | 实例部署用的那个分支，通常是 `master`；一键部署的是 `main` |
    | 上游仓库 / Upstream repository | 默认的 `maxsky/SecureNote`，不用改 |
    | 也接受预发布版本 / Include pre-releases | 默认不勾。勾上后也会升级到测试版 |
 
@@ -32,15 +32,25 @@ description: 把实例升级到新版本，升级出了问题怎么退回去。
 
 > 不要用 GitHub 页面上的 **Sync fork** 按钮。它同步的是还没发布的最新代码，可能不稳定。
 
+### 用一键部署按钮部署的
+
+按钮建的仓库里没有这个工作流，第一次升级前自己加上，只需要一次：
+
+1. 打开[工作流的原始文件](https://raw.githubusercontent.com/maxsky/SecureNote/release/.github/workflows/sync-upstream.yml)，全选复制。
+2. 在 GitHub 上打开你的仓库，点 **Add file → Create new file**，文件名填 `.github/workflows/sync-upstream.yml`。
+3. 原样粘贴，提交到 `main` 分支。
+
+以后照上面的步骤升级，**Use workflow from** 选 `main`。每次升级是一个提交，不会改动仓库里的 `.github` 目录。
+
 ### 工作流停下来了
 
 遇到下面几种情况，它什么都不会推送，实例不受影响：
 
 | 提示里有 | 原因 | 怎么办 |
 |---|---|---|
-| `conflicts with changes in this repository` | 你改过的文件，新版本也改了 | [在电脑上合并](#在电脑上升级)。自己的设置写在部署配置里、不改 `wrangler.jsonc`，就不会冲突 |
+| `conflicts with changes in this repository` | 你改过的文件，新版本也改了 | [在电脑上合并](#在电脑上升级)，一键部署的仓库照[这几步](#一键部署的仓库有冲突时)。自己的设置写在部署配置里、不改 `wrangler.jsonc`，就不会冲突 |
 | `changes files under .github/workflows` | 新版本改了工作流文件，默认的令牌没有权限推送 | 按下面的步骤加一个令牌，再运行一次 |
-| `no common history` | 你的仓库不是 fork 出来的 | 在电脑上合并一次 |
+| `no common history` | 仓库不是 fork，第一个提交也和上游的都对不上 | [在电脑上合并](#在电脑上升级)一次，加上 `--allow-unrelated-histories` |
 | `No release tag found` | 没找到正式版本 | 检查上游仓库的名字；只有测试版可用时，勾上预发布版本 |
 
 加令牌：
@@ -60,9 +70,32 @@ yarn install
 yarn deploy --r2-location apac
 ```
 
-- 合并时有冲突，先解决、提交，再往下做。没有共同历史的仓库，合并那一行加上 `--allow-unrelated-histories`，要解决的冲突可能比较多。
+- 合并时有冲突，先解决、提交，再往下做。
+- 仓库是一键部署按钮建的，不要用 `git merge`，照[下面的步骤](#一键部署的仓库有冲突时)做。
+- 别的没有共同历史的仓库，合并那一行加上 `--allow-unrelated-histories`，要解决的冲突可能比较多。
 - `yarn deploy` 的参数和第一次部署时一样：带附件的加 `--r2-location <区域>`，有部署配置的加 `--config <文件>`。
 - 连接了 GitHub 仓库的，把最后一行换成 `git push`，由 Cloudflare 部署。
+
+### 一键部署的仓库有冲突时
+
+工作流因为冲突停下时，日志最后的 `starting from upstream commit` 后面有一串 40 位的提交号，这是起点。把仓库克隆到电脑上，在仓库目录里运行，版本号换成要升级到的：
+
+```bash
+git remote add upstream https://github.com/maxsky/SecureNote.git   # 只需要一次
+git fetch upstream --tags
+git diff --binary --output=.git/upgrade.patch <起点> v1.2.0 -- . ":(exclude).github"
+git apply --3way .git/upgrade.patch
+```
+
+打开有冲突的文件，留下要的内容，去掉冲突标记。然后提交并推送，Cloudflare 会自动部署：
+
+```bash
+git add -A
+git commit -m "chore: upgrade to upstream release v1.2.0" -m "Upstream-Commit: $(git rev-parse 'v1.2.0^{commit}')"
+git push
+```
+
+`Upstream-Commit` 那一行不要省，下次升级从它接着合并。以后照样用工作流。
 
 ## 带附件的实例
 
